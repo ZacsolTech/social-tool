@@ -426,7 +426,16 @@ def _skipped(platform_id: str, source: str) -> bool:
 
 
 def _proxy_for(platform_id: str, settings: Settings) -> str | None:
-    return settings.youtube_proxy if platform_id == "youtube" and settings.youtube_proxy else None
+    """YouTube's second route: CF_YOUTUBE_PROXY, or Cloudflare WARP once start.sh has checked that it carries
+    traffic (it writes the proxy address to a file then, and removes it if WARP stops)."""
+    if platform_id != "youtube":
+        return None
+    if settings.youtube_proxy:
+        return settings.youtube_proxy
+    try:
+        return settings.warp_proxy_file.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
 
 
 def _new_ydl(settings: Settings, platform_id: str, source: str) -> Any:
@@ -482,6 +491,8 @@ def resolve(url: str, platform: Platform, settings: Settings) -> Resolved:
         cand = _new_ydl(settings, platform.id, src)
         try:
             info, ydl, source = _ytdlp_extract(cand, url), cand, src
+            if src != "ytdlp":
+                log.info("resolved via %s: %s", src, url)
             break
         except (DownloadError, ExtractorError) as exc:
             cand.close()
