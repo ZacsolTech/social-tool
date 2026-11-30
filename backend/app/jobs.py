@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .config import DATA_DIR, Settings
 from .extractor import Item, Option, Resolved
-from .stream import _ffmpeg_cmd, ffmpeg_slots
+from .stream import StreamError, _ffmpeg_cmd, ffmpeg_slots
 
 log = logging.getLogger("uvicorn.error")
 JOBS_DIR = DATA_DIR / "jobs"
@@ -73,16 +73,18 @@ def start(r: Resolved, item: Item, opt: Option, settings: Settings) -> Job:
     tmp = path.with_suffix(path.suffix + ".part")
     cmd = _ffmpeg_cmd(r, item, opt, settings, dest=str(tmp), extra=["-progress", "pipe:1", "-nostats"])
     r.active += 1   # keep the link's session (cookies, relay) alive while ffmpeg reads from it
-    threading.Thread(target=_run, args=(r, opt, job, cmd, tmp, slots), daemon=True).start()
+    threading.Thread(target=_run, args=(r, item, opt, job, cmd, tmp, slots, settings), daemon=True).start()
     return job
 
 
 ATTEMPTS = 2   # platforms (YouTube on data-centre IPs) refuse requests in short bursts: retry once
 
 
-def _run(r: Resolved, opt: Option, job: Job, cmd: list[str], tmp: Path, slots) -> None:
+def _run(r: Resolved, item: Item, opt: Option, job: Job, cmd: list[str], tmp: Path, slots, settings: Settings) -> None:
     try:
-        for attempt in range(ATTEMPTS):
+        attempt, attempts = 0, ATTEMPTS
+        while True:
+            source = r.source
             for fid in opt.formats:
                 r.relay_errors.pop(fid, None)
             job.progress = 0.0 if job.duration else None
@@ -91,12 +93,24 @@ def _run(r: Resolved, opt: Option, job: Job, cmd: list[str], tmp: Path, slots) -
                 return
             relay = next((r.relay_errors[f] for f in opt.formats if f in r.relay_errors), None)
             log.warning("prepare %s/%s attempt %d failed: %s | relay: %s", r.platform.id, opt.id, attempt + 1, detail, relay)
-            if attempt + 1 < ATTEMPTS:
-                time.sleep(3)
+            attempt += 1
+            if r.source != source and attempts == ATTEMPTS:
+                attempts += 1   # the link switched to the fallback API during this attempt: one more go
+            if attempt < attempts:
+                # The link may have switched to the fallback API, which can replace this option's files.
+                cur = next((o for o in item.options if o.id == opt.id), None)
+                if cur is not None and cur is not opt:
+                    try:
+                        cmd = _ffmpeg_cmd(r, item, cur, settings, dest=str(tmp), extra=["-progress", "pipe:1", "-nostats"])
+                        opt = cur
+                    except StreamError as e:
+                        log.warning("prepare %s/%s: couldn't rebuild after switch: %s", r.platform.id, opt.id, e.message)
+                time.sleep(0 if r.source != source else 3)
                 continue
             # The relay's reason ("platform refused...") is clearer than ffmpeg's "Input/output error".
             job.error = relay or ("Couldn't prepare this file." + (f" ({detail[:160]})" if detail else ""))
             job.state = "error"
+            return
     finally:
         r.active -= 1
         slots.give()

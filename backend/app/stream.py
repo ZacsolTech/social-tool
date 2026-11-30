@@ -19,7 +19,7 @@ from typing import Any
 from yt_dlp.networking import Request
 from yt_dlp.networking.exceptions import HTTPError, TransportError
 
-from .extractor import Item, Resolved, refresh_item
+from .extractor import Item, Resolved, can_switch_to_api, refresh_item, switch_to_api
 
 CHUNK = 256 * 1024
 
@@ -70,36 +70,73 @@ def _open(resolved: Resolved, f: dict[str, Any], rng: str | None):
     return resolved.ydl.urlopen(req)   # cookies come from the session's cookie jar
 
 
+REFUSED = "The platform refused the download. Please paste the link again."
+
+
+def _reopen(resolved: Resolved, item: Item, format_id: str, rng: str | None, old: dict[str, Any]):
+    """Open the format again after the link was re-extracted (fresh URLs, or switched to the API)."""
+    f = item.format(format_id)
+    if f is None:
+        # The option was replaced by one with other files: the job / page starts it again.
+        raise StreamError("This video changed on the platform. Please try again.", 410)
+    a, b = old.get("filesize"), f.get("filesize")
+    if a and b and a != b:
+        # A different file under the same id: continuing would mix two files into one download.
+        raise StreamError("This video changed on the platform. Please try again.", 410)
+    for attempt in range(2):
+        try:
+            return f, _open(resolved, f, rng)
+        except HTTPError as e:
+            raise StreamError(REFUSED) from e
+        except TransportError as e:
+            if attempt == 1:
+                raise StreamError("We couldn't reach the platform. Please try again in a moment.") from e
+            time.sleep(1.5)
+    raise AssertionError("unreachable")
+
+
 def _open_with_refresh(resolved: Resolved, item: Item, format_id: str, rng: str | None):
     """Open the media URL. A 403 is often brief (YouTube's availability window), so retry a
-    few times; if it persists or the URL expired (404/410), re-extract once and retry."""
+    few times. If it persists, YouTube is refusing this server's IP: switch the link to the
+    fallback API (its media links work from any IP). If the URL expired (404/410), re-extract."""
     f = item.format(format_id)
     if f is None:
         raise StreamError("Format not found", 404)
-    for attempt in range(5):
+    switchable = can_switch_to_api(resolved)
+    tries = 3 if switchable else 5   # the API is a sure fix: don't make the visitor wait for more 403s
+    status = None
+    for attempt in range(tries):
         try:
             return f, _open(resolved, f, rng)
         except HTTPError as e:
             if e.status not in (403, 404, 410):
                 raise StreamError(f"The platform returned an error ({e.status}).") from e
-            if e.status != 403 or attempt == 4:
+            status = e.status
+            if e.status != 403 or attempt == tries - 1:
                 break
             time.sleep(2)
         except TransportError as e:   # connection reset / timeout: these come in short bursts
-            if attempt == 4:
+            if attempt == tries - 1:
                 raise StreamError("We couldn't reach the platform. Please try again in a moment.") from e
             time.sleep(1.5 * (attempt + 1))
+    if status == 403 and switchable and switch_to_api(resolved):
+        return _reopen(resolved, item, format_id, rng, f)
+    if resolved.source == "api" and f is not item.format(format_id):
+        # Another request switched this link to the API while this one was retrying.
+        return _reopen(resolved, item, format_id, rng, f)
     try:
         refresh_item(resolved, item.index)
     except Exception as e:  # noqa: BLE001
-        raise StreamError("The platform refused the download. Please paste the link again.") from e
-    f = item.format(format_id)
-    if f is None:
-        raise StreamError("This video changed on the platform. Please paste the link again.", 410)
+        if switchable and switch_to_api(resolved):
+            return _reopen(resolved, item, format_id, rng, f)
+        raise StreamError(REFUSED) from e
     try:
-        return f, _open(resolved, f, rng)
-    except (HTTPError, TransportError) as e:
-        raise StreamError("The platform refused the download. Please paste the link again.") from e
+        return _reopen(resolved, item, format_id, rng, f)
+    except StreamError:
+        # Fresh yt-dlp URLs refused too: the IP is blocked, not the URL expired.
+        if switchable and switch_to_api(resolved):
+            return _reopen(resolved, item, format_id, rng, f)
+        raise
 
 
 _RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)$")

@@ -6,7 +6,8 @@ video on its own network and returns media links that work from anywhere. Its an
 turned into a yt-dlp style info dict, so options, virtual MP4 merging, MP3 and resumable
 downloads work exactly as with yt-dlp.
 
-Costs 1 API credit per call, so it only runs when yt-dlp fails (see extractor.resolve).
+Costs 1 API credit per call, so it only runs when yt-dlp fails: either reading the link
+(extractor.resolve) or, for YouTube, downloading its files (extractor.switch_to_api).
 """
 
 from __future__ import annotations
@@ -108,14 +109,24 @@ def _format(f: dict[str, Any], fid: str, is_audio: bool, chunked: bool, post_has
     return out
 
 
-def _formats(content: dict[str, Any], prefix: str, chunked: bool, post_has_audio: bool | None) -> list[dict[str, Any]]:
+def _itag(f: dict[str, Any]) -> str:
+    tag = (f.get("metadata") or {}).get("itag")
+    return str(tag) if isinstance(tag, int) or (isinstance(tag, str) and tag.isdigit()) else ""
+
+
+def _formats(content: dict[str, Any], prefix: str, chunked: bool, post_has_audio: bool | None,
+             itag_ids: bool = False) -> list[dict[str, Any]]:
+    """itag_ids (YouTube): name each format by its YouTube itag ("137", "140"), the same id yt-dlp uses,
+    so a link that switches from yt-dlp to the API mid-download (extractor.switch_to_api) keeps its
+    formats. Same itag of the same video = the same file, byte for byte."""
+    videos, audios = content.get("videos") or [], content.get("audios") or []
+    tags = [_itag(f) for f in (*videos, *audios)]
     fmts = []
-    for i, f in enumerate(content.get("videos") or []):
-        x = _format(f, f"{prefix}v{i}", False, chunked, post_has_audio)
-        if x:
-            fmts.append(x)
-    for i, f in enumerate(content.get("audios") or []):
-        x = _format(f, f"{prefix}a{i}", True, chunked, post_has_audio)
+    for n, (i, f, is_audio) in enumerate([(i, f, False) for i, f in enumerate(videos)]
+                                         + [(i, f, True) for i, f in enumerate(audios)]):
+        tag = tags[n]
+        fid = tag if itag_ids and tag and tags.count(tag) == 1 else f"{prefix}{'a' if is_audio else 'v'}{i}"
+        x = _format(f, fid, is_audio, chunked, post_has_audio)
         if x:
             fmts.append(x)
     # yt-dlp lists formats worst -> best; build_options relies on that order for ties.
@@ -143,7 +154,7 @@ def _youtube(url: str, settings: Settings) -> dict[str, Any]:
     data = _call("/youtube/v3/video/details", {"videoId": vid}, settings)
     md = data.get("metadata") or {}
     content = data["contents"][0]
-    formats = _formats(content, "", True, None)
+    formats = _formats(content, "", True, None, itag_ids=True)
     dur_ms = next((f.get("metadata", {}).get("approx_duration_ms") for f in content.get("videos") or []
                    if f.get("metadata", {}).get("approx_duration_ms")), None)
     author = md.get("author") if isinstance(md.get("author"), dict) else {}

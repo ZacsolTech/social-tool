@@ -96,6 +96,7 @@ class Resolved:
     vmux: dict = field(default_factory=dict)   # (item, option) -> planned virtual MP4 (or None)
     source: str = "ytdlp"         # "ytdlp" or "api" (fallback.py): decides how expired URLs are refreshed
     relay_errors: dict = field(default_factory=dict)   # format id -> last relay error (shown when ffmpeg fails)
+    api_failed: bool = False      # switch_to_api already tried and the API failed: don't spend more credits
 
     def item(self, index: int) -> Item:
         if not 0 <= index < len(self.items):
@@ -491,6 +492,68 @@ def refresh_item(resolved: Resolved, index: int) -> None:
         entries = [e for e in info.get("entries") or [] if e]
         info = entries[index] if index < len(entries) else entries[0]
     item.info = info
+
+
+def can_switch_to_api(resolved: Resolved) -> bool:
+    return (resolved.source == "ytdlp" and not resolved.api_failed and resolved.platform.id == "youtube"
+            and len(resolved.items) == 1 and fallback.available("youtube", get_settings()))
+
+
+def switch_to_api(resolved: Resolved) -> bool:
+    """yt-dlp read this YouTube link, but YouTube refuses to send its files to this server's IP (every
+    media request gets 403: data-centre IPs such as Railway's). Re-extract the link through the fallback
+    API, whose media links work from any IP, and serve the rest of its downloads from there.
+
+    The API names formats by itag like yt-dlp does (fallback._formats), so options whose files exist in
+    both answers with the same size keep working unchanged, even mid-download. The other options are
+    replaced by the API's option with the same id. Returns True if the link uses the API now.
+    """
+    settings = get_settings()
+    with resolved.lock:
+        if resolved.source == "api":
+            return True   # another request switched it while this one waited for the lock
+        if not can_switch_to_api(resolved):
+            return False
+        try:
+            info = fallback.fetch(resolved.url, "youtube", settings)
+        except Exception as e:  # noqa: BLE001
+            resolved.api_failed = True
+            log.warning("downloads refused for %s and the fallback API failed too: %s", resolved.url, e)
+            return False
+        item = resolved.items[0]
+        new_formats = {f.get("format_id"): f for f in info.get("formats") or []}
+
+        def same_file(fid: str) -> bool:
+            old, new = item.format(fid), new_formats.get(fid)
+            if old is None or new is None:
+                return False
+            a, b = old.get("filesize"), new.get("filesize")
+            return not a or not b or a == b
+
+        new_options = {o.id: o for o in build_options(info, settings.max_filesize_mb * 1024 * 1024, "youtube")}
+        options, kept = [], 0
+        for o in item.options:
+            if all(same_file(fid) for fid in o.formats):
+                options.append(o)
+                kept += 1
+            else:
+                resolved.vmux.pop((item.index, o.id), None)   # planned from the old files
+                if o.id in new_options:
+                    new = new_options[o.id]
+                    new.best = o.best
+                    options.append(new)
+        if not any(o.kind == "video" for o in options):
+            resolved.api_failed = True
+            log.warning("fallback API has no usable video for %s; keeping yt-dlp", resolved.url)
+            return False
+        item.info = info
+        item.options = options
+        resolved.source = "api"
+        # New links on this platform go straight to the API for a while (saves the failed attempts).
+        _api_first_until["youtube"] = time.monotonic() + _API_FIRST_SEC
+        log.warning("youtube refused downloads for %s: switched the link to the fallback API "
+                    "(%d of %d options unchanged)", resolved.url, kept, len(options))
+        return True
 
 
 def safe_filename(title: str, suffix: str, ext: str) -> str:

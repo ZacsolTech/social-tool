@@ -148,7 +148,7 @@ Data-centre IPs (Railway, AWS, etc.) are often blocked. Typical errors: *"Sign i
 - **`CF_RAPIDAPI_KEY`**: your key from RapidAPI, from the "Social Media Video Downloader" API (publisher `emmanueldavidyou`). It is the `x-rapidapi-key` value in that API's Code snippet tab.
 - **`CF_RAPIDAPI_HOST`**: `social-media-video-downloader.p.rapidapi.com`. This is the default, so this variable is optional.
 
-How it works (`backend/app/fallback.py`): yt-dlp still runs first, for free. If YouTube or Instagram blocks it (bot check, login wall, 403), the link is extracted through the API instead. After a block, that platform goes straight to the API for 10 minutes. Each link costs 1 API credit. Downloads, MP3, merging and resume all work the same way. Keep an eye on usage in the RapidAPI dashboard.
+How it works (`backend/app/fallback.py`): yt-dlp still runs first, for free. If YouTube or Instagram blocks it (bot check, login wall, 403), the link is extracted through the API instead. YouTube can also let yt-dlp read the link but then refuse to send the video files to Railway's IP (every download 403, "The platform refused the download"); the backend then switches that link to the API in the middle of the download, without starting over (`extractor.switch_to_api`; log line `youtube refused downloads for ... switched the link to the fallback API`). After either kind of block, that platform goes straight to the API for 10 minutes. Each link costs 1 API credit. Downloads, MP3, merging and resume all work the same way. Keep an eye on usage in the RapidAPI dashboard.
 
 Other options (no API cost, more upkeep):
 
