@@ -19,7 +19,9 @@ from typing import Any
 from yt_dlp.networking import Request
 from yt_dlp.networking.exceptions import HTTPError, TransportError
 
-from .extractor import Item, Resolved, can_switch_to_api, refresh_item, switch_to_api
+from . import fallback
+from .config import get_settings
+from .extractor import SOURCES, Item, Resolved, can_switch_source, refresh_item, switch_source
 
 CHUNK = 256 * 1024
 
@@ -63,26 +65,31 @@ def _wait_until_available(f: dict[str, Any]) -> None:
 
 def _open(resolved: Resolved, f: dict[str, Any], rng: str | None):
     _wait_until_available(f)
+    try:
+        url = fallback.media_url(f, get_settings())   # fastsaver: the download link is fetched on first use
+    except fallback.FallbackError as e:
+        raise StreamError("The download service couldn't prepare this video. Please try again in a minute.") from e
     headers = _request_headers(resolved, f)
     if rng:
         headers["Range"] = rng
-    req = Request(f["url"], headers=headers, extensions=_extensions(resolved, f))
+    req = Request(url, headers=headers, extensions=_extensions(resolved, f))
     return resolved.ydl.urlopen(req)   # cookies come from the session's cookie jar
 
 
 REFUSED = "The platform refused the download. Please paste the link again."
+CHANGED = "This video changed on the platform. Please try again."
 
 
 def _reopen(resolved: Resolved, item: Item, format_id: str, rng: str | None, old: dict[str, Any]):
-    """Open the format again after the link was re-extracted (fresh URLs, or switched to the API)."""
+    """Open the format again after the link was re-extracted (fresh URLs, or another source)."""
     f = item.format(format_id)
     if f is None:
         # The option was replaced by one with other files: the job / page starts it again.
-        raise StreamError("This video changed on the platform. Please try again.", 410)
+        raise StreamError(CHANGED, 410)
     a, b = old.get("filesize"), f.get("filesize")
     if a and b and a != b:
         # A different file under the same id: continuing would mix two files into one download.
-        raise StreamError("This video changed on the platform. Please try again.", 410)
+        raise StreamError(CHANGED, 410)
     for attempt in range(2):
         try:
             return f, _open(resolved, f, rng)
@@ -96,14 +103,15 @@ def _reopen(resolved: Resolved, item: Item, format_id: str, rng: str | None, old
 
 
 def _open_with_refresh(resolved: Resolved, item: Item, format_id: str, rng: str | None):
-    """Open the media URL. A 403 is often brief (YouTube's availability window), so retry a
-    few times. If it persists, YouTube is refusing this server's IP: switch the link to the
-    fallback API (its media links work from any IP). If the URL expired (404/410), re-extract."""
+    """Open the media URL. A 403 is often brief (YouTube's availability window), so retry a few times.
+    If it persists, YouTube is refusing this server's IP: switch the link to the next source (the YouTube
+    proxy / WARP, then the fallback APIs, whose links work from any IP). If the URL expired (404/410),
+    re-extract from the same source."""
     f = item.format(format_id)
     if f is None:
         raise StreamError("Format not found", 404)
-    switchable = can_switch_to_api(resolved)
-    tries = 3 if switchable else 5   # the API is a sure fix: don't make the visitor wait for more 403s
+    gen = resolved.generation
+    tries = 3 if can_switch_source(resolved) else 5   # another source is a surer fix than more waiting
     status = None
     for attempt in range(tries):
         try:
@@ -119,24 +127,48 @@ def _open_with_refresh(resolved: Resolved, item: Item, format_id: str, rng: str 
             if attempt == tries - 1:
                 raise StreamError("We couldn't reach the platform. Please try again in a moment.") from e
             time.sleep(1.5 * (attempt + 1))
-    if status == 403 and switchable and switch_to_api(resolved):
-        return _reopen(resolved, item, format_id, rng, f)
-    if resolved.source == "api" and f is not item.format(format_id):
-        # Another request switched this link to the API while this one was retrying.
-        return _reopen(resolved, item, format_id, rng, f)
-    try:
-        refresh_item(resolved, item.index)
-    except Exception as e:  # noqa: BLE001
-        if switchable and switch_to_api(resolved):
+
+    refreshed = False
+    if resolved.generation != gen:
+        # Another request re-extracted or switched this link while this one was retrying: use that.
+        try:
             return _reopen(resolved, item, format_id, rng, f)
-        raise StreamError(REFUSED) from e
-    try:
-        return _reopen(resolved, item, format_id, rng, f)
-    except StreamError:
-        # Fresh yt-dlp URLs refused too: the IP is blocked, not the URL expired.
-        if switchable and switch_to_api(resolved):
+        except StreamError as e:
+            if e.status == 410:
+                raise
+        gen = resolved.generation
+    elif status in (404, 410):
+        # Expired URL: fresh URLs from the same source.
+        refreshed = True
+        try:
+            refresh_item(resolved, item.index)
             return _reopen(resolved, item, format_id, rng, f)
-        raise
+        except StreamError as e:
+            if e.status == 410:
+                raise
+        except Exception:  # noqa: BLE001
+            pass
+        gen = resolved.generation
+
+    # Still refused: YouTube blocks this IP. Move the link to the next source, one at a time.
+    for _ in range(len(SOURCES) + 1):
+        if not switch_source(resolved, gen):
+            break
+        gen = resolved.generation
+        try:
+            return _reopen(resolved, item, format_id, rng, f)
+        except StreamError as e:
+            if e.status == 410:
+                raise
+
+    if not refreshed:
+        # Nowhere left to switch to: fresh URLs from the current source, as a last try.
+        try:
+            refresh_item(resolved, item.index)
+        except Exception as e:  # noqa: BLE001
+            raise StreamError(REFUSED) from e
+        return _reopen(resolved, item, format_id, rng, f)
+    raise StreamError(REFUSED)
 
 
 _RANGE_RE = re.compile(r"bytes=(\d*)-(\d*)$")

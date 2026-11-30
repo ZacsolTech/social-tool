@@ -143,12 +143,22 @@ Test after deploying: open `/auto-caption-generator`, upload a short talking vid
 
 Data-centre IPs (Railway, AWS, etc.) are often blocked. Typical errors: *"Sign in to confirm you're not a bot"*, *"The platform is blocking our server"*, *"This post is private or needs a login"*.
 
-**Easiest fix for YouTube and Instagram: the fallback API.** Add these to the **backend** variables, then redeploy:
+For YouTube the backend tries these in order, cheapest first, both when reading a link and when YouTube refuses to send the video files (every download 403, "The platform refused the download"). In the second case it switches the link in the middle of the download (`extractor.switch_source`, log line `youtube refused downloads for ... switched the link to ...`):
 
-- **`CF_RAPIDAPI_KEY`**: your key from RapidAPI, from the "Social Media Video Downloader" API (publisher `emmanueldavidyou`). It is the `x-rapidapi-key` value in that API's Code snippet tab.
-- **`CF_RAPIDAPI_HOST`**: `social-media-video-downloader.p.rapidapi.com`. This is the default, so this variable is optional.
+| Order | Route | Cost | Setup |
+|---|---|---|---|
+| 1 | yt-dlp from Railway's IP, with **PO tokens** (bgutil server inside the image, started by `start.sh`) | free | nothing; logs show `[start] PO token server starting` and `[pot] ...` lines |
+| 2 | yt-dlp through **Cloudflare WARP** (another IP) | free | backend variable `CF_WARP` = `true`; logs show `[start] WARP proxy ready` |
+| 3 | **API 1**, "Social Media Video Downloader" | 1 request per link (BASIC: 200/month) | `CF_RAPIDAPI_KEY` |
+| 4 | **API 2**, "Auto Download All In One" | 2 credits per link + 15 per downloaded file (BASIC: 1,000/month, about 55 downloads) | same key, subscribe to the API; `CF_RAPIDAPI_HOST2` has the right default |
 
-How it works (`backend/app/fallback.py`): yt-dlp still runs first, for free. If YouTube or Instagram blocks it (bot check, login wall, 403), the link is extracted through the API instead. YouTube can also let yt-dlp read the link but then refuse to send the video files to Railway's IP (every download 403, "The platform refused the download"); the backend then switches that link to the API in the middle of the download, without starting over (`extractor.switch_to_api`; log line `youtube refused downloads for ... switched the link to the fallback API`). After either kind of block, that platform goes straight to the API for 10 minutes. Each link costs 1 API credit. Downloads, MP3, merging and resume all work the same way. Keep an eye on usage in the RapidAPI dashboard.
+A route that was blocked goes last for the next 10 minutes; an API that is out of quota (HTTP 429) or rejects the key is skipped for an hour (log line `fallback API ... paused`). Instagram uses yt-dlp, then API 1.
+
+- **`CF_RAPIDAPI_KEY`**: your RapidAPI key (the `x-rapidapi-key` value in an API's Code snippet tab). One key works for every API the RapidAPI app is subscribed to.
+- **`CF_WARP`**: `true` turns WARP on. A new free WARP account is made at every start. To keep one, copy `/tmp/warp/wgcf-profile.conf` from a running container into `CF_WARP_PROFILE`.
+- PO tokens need no variable (`CF_POT_SERVER=false` turns the server off).
+
+Downloads, MP3 and merging work the same way on every route. API 2 files can't be resumed (the API doesn't support it). Keep an eye on usage in the RapidAPI dashboard.
 
 Other options (no API cost, more upkeep):
 

@@ -39,6 +39,15 @@ class Settings(BaseSettings):
     # Empty key = no fallback. 1 credit per call, used only when yt-dlp fails.
     rapidapi_key: str | None = None
     rapidapi_host: str = "social-media-video-downloader.p.rapidapi.com"
+    # Second YouTube API on the same RapidAPI key ("Auto Download All In One"), used when the first fails or
+    # is out of quota. 2 credits per link + 15 per downloaded file. Empty = off.
+    rapidapi_host2: str = "instagram-tiktok-youtube-downloader.p.rapidapi.com"
+    # Second route for YouTube before the paid APIs: yt-dlp through this proxy (another IP) when YouTube blocks
+    # the server. The Docker image starts Cloudflare WARP and sets it when CF_WARP=true (see start.sh).
+    youtube_proxy: str | None = None
+    # PO token provider (bgutil-ytdlp-pot-provider). The Docker image runs it on this address; if nothing
+    # listens there, yt-dlp just works without PO tokens.
+    pot_url: str = "http://127.0.0.1:4416"
     cors_origins: list[str] = ["http://localhost:3000"]
     # One URL (or URL fragment, e.g. a video id) per line. Used for DMCA takedowns.
     blocklist_file: Path = BACKEND_DIR / "blocklist.txt"
