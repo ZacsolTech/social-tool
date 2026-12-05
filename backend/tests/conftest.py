@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 
 os.environ.setdefault("CF_CAPTIONS_WARM_MODEL", "false")   # tests don't download the 480 MB speech model
+os.environ.setdefault("CF_PERSIST_JOBS", "false")         # test_persist.py turns it on for its own tests
 # Tests must not depend on (or spend) the keys in your backend/.env. KLY_LIVE_KEYS=1 keeps them for the
 # live tests in test_captions_live.py.
 if not os.environ.get("KLY_LIVE_KEYS"):

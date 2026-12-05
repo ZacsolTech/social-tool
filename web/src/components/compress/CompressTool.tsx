@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, formatDuration } from "@/lib/api";
+import { ApiError, formatDuration, isExpired } from "@/lib/api";
 import {
   ACTIVE,
   COMPRESS_HANDOFF_KEY,
@@ -157,7 +157,7 @@ export function CompressTool({ preset }: { preset?: CompressPreset }) {
           setSettings(j.settings);
           setTrim({ start: j.trim[0], end: j.trim[1] });
         })
-        .catch(() => writeSession(COMPRESS_JOB_KEY, null));
+        .catch((e) => isExpired(e) && writeSession(COMPRESS_JOB_KEY, null));
     }
   }, []);
 

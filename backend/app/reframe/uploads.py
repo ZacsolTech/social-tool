@@ -17,6 +17,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .. import persist
 from ..config import DATA_DIR, get_settings
 from .media import MediaError, MediaInfo, probe
 
@@ -52,6 +53,9 @@ class Upload:
 
 _uploads: dict[str, Upload] = {}
 _guard = threading.Lock()
+STORE = persist.register(persist.Store(
+    "upload", _uploads, lambda uid: UPLOADS_DIR / f"{uid}.state", transient={"lock": asyncio.Lock},
+    active=lambda u: u.info is None))   # while it's arriving, so a restart keeps what was received
 
 
 def free_gb() -> float:
@@ -67,6 +71,8 @@ def clean_name(name: str) -> str:
 
 def create(filename: str, size: int, ip: str) -> Upload:
     s = get_settings()
+    if persist.closing:
+        raise UploadError("We're updating the site. Please try again in a minute.", 503)
     if size <= 0:
         raise UploadError("This file is empty.")
     if size > s.upload_max_mb * 1024 * 1024:
@@ -82,6 +88,7 @@ def create(filename: str, size: int, ip: str) -> Upload:
         up = Upload(id=uid, path=UPLOADS_DIR / f"{uid}.bin", filename=clean_name(filename), size=size, ip=ip)
         up.path.touch()
         _uploads[uid] = up
+    STORE.save(up)
     return up
 
 
@@ -89,6 +96,7 @@ def get(uid: str) -> Upload:
     up = _uploads.get(uid) if _ID.match(uid or "") else None
     if up is None or not up.path.exists():
         raise UploadError("This upload has expired. Please choose the file again.", 404)
+    STORE.touch(uid)
     return up
 
 
@@ -134,6 +142,7 @@ async def complete(up: Upload) -> MediaInfo:
         if info.duration > 4 * 3600:
             raise UploadError("This video is longer than 4 hours. Please cut out the part you need first.")
         up.info = info
+        STORE.save(up)
         return info
 
 
@@ -142,6 +151,7 @@ def delete(uid: str) -> None:
         up = _uploads.pop(uid, None)
     if up is not None and up.used_by == 0:
         up.path.unlink(missing_ok=True)
+    STORE.forget(uid)
 
 
 def prune(max_age: float) -> None:
@@ -152,8 +162,34 @@ def prune(max_age: float) -> None:
             if (now - up.created > max_age or stale_partial) and up.used_by == 0:
                 _uploads.pop(uid, None)
                 up.path.unlink(missing_ok=True)
-        known = {u.path.name for u in _uploads.values()}
+                STORE.forget(uid)
+        known = {n for u in _uploads.values() for n in (u.path.name, f"{u.id}.state")}
     if UPLOADS_DIR.exists():
         for p in UPLOADS_DIR.iterdir():
             if p.name not in known and now - p.stat().st_mtime > max_age:
                 p.unlink(missing_ok=True)
+
+
+def restore() -> int:
+    """Load the uploads saved before a restart (call once at start-up, before the tools restore their jobs:
+    they count again which uploads they use)."""
+    if not persist.enabled() or not UPLOADS_DIR.exists():
+        return 0
+    n = 0
+    for up in STORE.load(sorted(UPLOADS_DIR.glob("*.state"))):
+        if not up.path.exists():
+            STORE.forget(up.id)
+            continue
+        up.received = min(up.received, up.path.stat().st_size)   # bytes not yet on disk when it stopped
+        up.used_by = 0
+        with _guard:
+            _uploads[up.id] = up
+        n += 1
+    return n
+
+
+def claim(uid: str | None) -> None:
+    """A restored job uses this upload again (it isn't deleted while used)."""
+    up = _uploads.get(uid or "")
+    if up is not None:
+        up.used_by += 1

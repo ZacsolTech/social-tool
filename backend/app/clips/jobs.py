@@ -25,6 +25,7 @@ from ..captions import jobs as cjobs
 from ..captions import languages, stt, verify
 from ..captions.styles import Style
 from ..captions.transcript import Transcript, build_lines, normalize, to_srt
+from .. import persist
 from ..config import DATA_DIR, get_settings
 from ..reframe import jobs as rjobs
 from ..reframe import uploads
@@ -195,12 +196,15 @@ _queue: queue.Queue[Job] = queue.Queue()
 _waiting: list[str] = []
 _lock = threading.Lock()
 _workers: list[threading.Thread] = []
+STORE = persist.job_store("clips", _jobs, lambda: JOBS_DIR, ACTIVE, transient={"lock": threading.RLock},
+                          guard=lambda j: j.lock)
 
 
 def get(jid: str) -> Job:
     job = _jobs.get(jid) if _ID.match(jid or "") else None
     if job is None:
         raise JobError("This clips project has expired. Please start again.", 404)
+    STORE.touch(jid)
     return job
 
 
@@ -235,6 +239,8 @@ def _ensure_workers() -> None:
 
 def submit(job: Job, task: str, params: dict[str, Any] | None = None, *, new: bool = False) -> None:
     s = get_settings()
+    if persist.closing:
+        raise JobError("We're updating the site. Please try again in a minute.", 503)
     with _lock:
         if job.state in ACTIVE and not new:
             raise JobError("Please wait for the current step to finish.", 409)
@@ -252,6 +258,7 @@ def submit(job: Job, task: str, params: dict[str, Any] | None = None, *, new: bo
     job.cancel.clear()
     _queue.put(job)
     _ensure_workers()
+    STORE.save(job)
 
 
 def cancel(job: Job) -> None:
@@ -260,6 +267,7 @@ def cancel(job: Job) -> None:
         if job.id in _waiting:
             _waiting.remove(job.id)
             _settle(job, cancelled=True)
+    STORE.save(job)
 
 
 def delete(job: Job) -> None:
@@ -268,6 +276,7 @@ def delete(job: Job) -> None:
         _jobs.pop(job.id, None)
     _release_upload(job)
     shutil.rmtree(job.dir, ignore_errors=True)
+    STORE.forget(job.id)
 
 
 def _settle(job: Job, cancelled: bool = False, ok: bool = False) -> None:
@@ -323,6 +332,7 @@ def _worker() -> None:
                     submit(job, "render")      # an edit arrived just as this task ended
                 except JobError:
                     _settle(job)
+            STORE.save(job)
             continue
         except (Cancelled, stt.Cancelled, ReframeCancelled, cjobs.Cancelled):
             _settle(job, cancelled=True)
@@ -334,6 +344,7 @@ def _worker() -> None:
             log.exception("clips %s %s crashed: %s", job.id, task, e)
             job.error = "Something went wrong. Please try again."
             _settle(job)
+        STORE.save(job)
 
 
 def _phase(job: Job, lo: float, hi: float) -> Callable[[float], None]:
@@ -691,7 +702,41 @@ def prune(max_age: float) -> None:
     for j in stale:
         _release_upload(j)
         shutil.rmtree(j.dir, ignore_errors=True)
+        STORE.forget(j.id)
     if JOBS_DIR.exists():
         for d in JOBS_DIR.iterdir():
             if d.name not in known and now - d.stat().st_mtime > max_age:
                 shutil.rmtree(d, ignore_errors=True)
+
+
+def restore() -> int:
+    """Load the projects saved before a restart (after uploads.restore()). The transcript, the clips found and
+    the clips already made are kept; the step that was waiting or working runs again: listening only if it
+    hadn't finished, finding only if no clip was found yet, and only the clips not made yet are rendered."""
+    loaded = persist.load_jobs(STORE, JOBS_DIR)
+    requeued = []
+    for job in loaded:
+        uploads.claim(job.upload_ref)
+        for c in job.clips:
+            if c.status == "rendering":
+                c.status, c.progress = "queued", 0.0
+        if job.state in ACTIVE:
+            if job.task == "process" and job.clips:
+                job.task, job.pending = "render", {}      # the clips are found: only make the missing ones
+            if job.task == "render" and not any(c.status == "queued" for c in job.clips):
+                _settle(job, ok=True)
+            elif job.task in TASKS:
+                job.state, job.stage, job.progress, job.error = "queued", "Waiting in line", 0.0, None
+                job.started = None
+                requeued.append(job)
+            else:
+                _settle(job)
+        with _lock:
+            _jobs[job.id] = job
+            if job.state == "queued":
+                _waiting.append(job.id)
+    for job in requeued:
+        _queue.put(job)
+    if requeued:
+        _ensure_workers()
+    return len(loaded)

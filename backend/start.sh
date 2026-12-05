@@ -78,4 +78,7 @@ if [ "${CF_WARP:-false}" = "true" ] && [ -z "${CF_YOUTUBE_PROXY:-}" ]; then
   (warp_setup) &
 fi
 
-exec uvicorn app.main:app --host :: --port "${PORT:-8000}" --proxy-headers --forwarded-allow-ips='*'
+# On a deploy Railway sends SIGTERM: stop taking connections, give open requests (downloads) up to
+# CF_SHUTDOWN_GRACE_SEC to finish, then save every job (app/persist.py) and exit. Set Railway's
+# RAILWAY_DEPLOYMENT_DRAINING_SECONDS a bit higher (e.g. 30) so it doesn't kill the process before that.
+exec uvicorn app.main:app --host :: --port "${PORT:-8000}" --proxy-headers --forwarded-allow-ips='*'   --timeout-graceful-shutdown "${CF_SHUTDOWN_GRACE_SEC:-15}"

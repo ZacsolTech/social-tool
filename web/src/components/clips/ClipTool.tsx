@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, formatBytes, formatDuration, resolveUrl, type Resolved } from "@/lib/api";
+import { ApiError, isExpired, formatBytes, formatDuration, resolveUrl, type Resolved } from "@/lib/api";
 import { CAPTIONS_HANDOFF_KEY, type CaptionsHandoff } from "@/lib/captions";
 import { CAPTIONS_SLUG } from "@/lib/captionTools";
 import type { ClipPreset } from "@/lib/clipTools";
@@ -105,7 +105,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
     if (saved) {
       getClipsJob(saved)
         .then(setJob)
-        .catch(() => writeSession(CLIPS_JOB_KEY, null));
+        .catch((e) => isExpired(e) && writeSession(CLIPS_JOB_KEY, null));
     }
   }, []);
 

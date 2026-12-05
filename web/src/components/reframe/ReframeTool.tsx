@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, formatBytes, formatDuration } from "@/lib/api";
+import { ApiError, isExpired, formatBytes, formatDuration } from "@/lib/api";
 import {
   ACTIVE,
   type Aspect,
@@ -133,7 +133,7 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
           setSettings((s) => ({ ...s, mode: j.mode, aspects: j.aspects, quality: j.quality, smart: j.smart, look: j.look, position: j.position }));
           setPreviewAspect(j.aspects[0]);
         })
-        .catch(() => writeSession(JOB_KEY, null));
+        .catch((e) => isExpired(e) && writeSession(JOB_KEY, null));
     }
   }, []);
 

@@ -54,6 +54,10 @@ export type Resolved = {
 
 export class ApiError extends Error {}
 
+/** The server no longer has this job (deleted after 24 h). Any other error, such as the API being briefly
+ * unreachable during a deploy, is not a reason to forget the job. */
+export const isExpired = (e: unknown) => e instanceof ApiError && /expired/i.test(e.message);
+
 async function asJson<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => null);
   if (!res.ok) {

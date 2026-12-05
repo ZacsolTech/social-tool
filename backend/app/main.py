@@ -21,7 +21,7 @@ from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
-from . import platforms
+from . import persist, platforms
 from .config import get_settings
 from .extractor import Option, Resolved, ResolveError, resolve, safe_filename
 from . import jobs, vmux
@@ -63,15 +63,39 @@ def _warm_models() -> None:
             log.error("reframe model %s unavailable: %s", key, e)
 
 
+def _restore_jobs() -> None:
+    """Bring back the uploads and jobs saved before the last restart or deploy (app/persist.py)."""
+    if not settings.persist_jobs:
+        return
+    t = time.monotonic()
+    counts = {"uploads": reframe_uploads.restore()}   # first: the tools count which uploads they still use
+    for name, mod in (("reframe", reframe_jobs), ("captions", captions_jobs), ("clips", clips_jobs),
+                      ("compress", compress_jobs)):
+        try:
+            counts[name] = mod.restore()
+        except Exception as e:  # noqa: BLE001  never keep the server from starting
+            log.exception("restoring %s jobs failed: %s", name, e)
+    if any(counts.values()):
+        log.info("restored after restart: %s (%.1fs)", ", ".join(f"{v} {k}" for k, v in counts.items()),
+                 time.monotonic() - t)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.http = httpx.AsyncClient(follow_redirects=True, timeout=30)
+    await asyncio.to_thread(_restore_jobs)
+    persist.start()
     janitor = asyncio.create_task(_janitor())
     asyncio.get_running_loop().run_in_executor(None, _warm_models)
     # Captions without a Groq key: fetch the local speech model now, not when the first visitor needs it.
     from .captions import stt as captions_stt
     asyncio.get_running_loop().run_in_executor(None, captions_stt.warm_local_model)
     yield
+    # Shutting down (a deploy or restart): accept no new work, save every job as it is now. Work that was in
+    # progress continues from its last saved step after the restart.
+    saved = await asyncio.to_thread(persist.shutdown)
+    if saved:
+        log.info("saved %d jobs/uploads before shutting down", saved)
     janitor.cancel()
     for r in cache.values():
         r.close()

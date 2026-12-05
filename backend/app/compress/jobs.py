@@ -15,6 +15,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .. import persist
 from ..config import DATA_DIR, get_settings
 from ..reframe import jobs as rjobs
 from ..reframe import uploads
@@ -121,12 +122,14 @@ _queue: queue.Queue[Job] = queue.Queue()
 _waiting: list[str] = []
 _lock = threading.Lock()
 _workers: list[threading.Thread] = []
+STORE = persist.job_store("compress", _jobs, lambda: JOBS_DIR, ACTIVE)
 
 
 def get(jid: str) -> Job:
     job = _jobs.get(jid) if _ID.match(jid or "") else None
     if job is None:
         raise JobError("This compression has expired. Please start again.", 404)
+    STORE.touch(jid)
     return job
 
 
@@ -147,6 +150,8 @@ def _ensure_workers() -> None:
 
 def _check_capacity(job: Job) -> None:
     s = get_settings()
+    if persist.closing:
+        raise JobError("We're updating the site. Please try again in a minute.", 503)
     if len(_waiting) >= s.compress_queue_max:
         raise JobError("Lots of people are compressing right now. Please try again in a few minutes.", 503)
     mine = [j for j in _jobs.values() if j.ip == job.ip and j.state in ACTIVE and j.id != job.id]
@@ -179,6 +184,7 @@ def _enqueue(job: Job) -> None:
     job.cancel.clear()
     _queue.put(job)
     _ensure_workers()
+    STORE.save(job)
 
 
 def cancel(job: Job) -> None:
@@ -187,6 +193,7 @@ def cancel(job: Job) -> None:
         if job.id in _waiting:
             _waiting.remove(job.id)
             job.state, job.stage = "cancelled", "Cancelled"
+    STORE.save(job)
 
 
 def delete(job: Job) -> None:
@@ -195,6 +202,7 @@ def delete(job: Job) -> None:
         _jobs.pop(job.id, None)
     _release_upload(job)
     shutil.rmtree(job.dir, ignore_errors=True)
+    STORE.forget(job.id)
 
 
 def new_job(**kw: Any) -> Job:
@@ -240,6 +248,7 @@ def _worker() -> None:
             log.exception("compress %s crashed: %s", job.id, e)
         finally:
             job.finished = time.time()
+            STORE.save(job)
 
 
 def _phase(job: Job, lo: float, hi: float) -> Callable[[float], None]:
@@ -340,7 +349,23 @@ def prune(max_age: float) -> None:
     for j in stale:
         _release_upload(j)
         shutil.rmtree(j.dir, ignore_errors=True)
+        STORE.forget(j.id)
     if JOBS_DIR.exists():
         for d in JOBS_DIR.iterdir():
             if d.name not in known and now - d.stat().st_mtime > max_age:
                 shutil.rmtree(d, ignore_errors=True)
+
+
+def restore() -> int:
+    """Load the jobs saved before a restart (after uploads.restore()). Finished ones are as they were; one that
+    was waiting or working starts again from its last saved step."""
+    loaded = persist.load_jobs(STORE, JOBS_DIR)
+    for job in loaded:
+        uploads.claim(job.upload_ref)
+        with _lock:
+            _jobs[job.id] = job
+        if job.state in ACTIVE:
+            with _lock:
+                _waiting.append(job.id)
+            _enqueue(job)
+    return len(loaded)

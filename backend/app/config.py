@@ -62,6 +62,10 @@ class Settings(BaseSettings):
     reframe_queue_max: int = 25              # waiting jobs before new ones are refused
     reframe_daily_per_ip: int = 40           # new jobs per visitor per 24 h (re-renders don't count)
     reframe_ttl_sec: int = 24 * 3600         # uploads and results are deleted after this long
+    # Save every tool's jobs and uploads next to their files (app/persist.py) and load them again at start-up,
+    # so a restart or deploy loses nothing. Needs DATA_DIR (/.tmp in Docker) on a persistent disk: a Railway
+    # Volume mounted at /.tmp.
+    persist_jobs: bool = True
     reframe_min_free_gb: float = 2.0         # refuse new uploads below this much free disk
     reframe_render_max_height: int = 1440    # source frames are decoded at most this tall (4K -> 1440p)
     reframe_threads: int = 2                 # CPU threads for the AI models (ffmpeg uses its own)

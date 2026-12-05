@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import jobs as dl_jobs
+from .. import persist
 from ..config import DATA_DIR, get_settings
 from . import uploads
 from .analyze import Analysis, Cancelled, analyze, focus_pass, track_point
@@ -26,6 +27,7 @@ from .render import Look, RenderError, render_smart_multi, render_static
 log = logging.getLogger("uvicorn.error")
 JOBS_DIR = DATA_DIR / "reframe"
 _ID = re.compile(r"^[A-Za-z0-9_-]{12,40}$")
+ACTIVE = ("queued", "importing", "analysing", "rendering")
 
 
 class JobError(Exception):
@@ -133,12 +135,15 @@ _waiting: list[str] = []
 _lock = threading.Lock()
 _workers: list[threading.Thread] = []
 link_lookup: Callable[[str], Any] | None = None   # set by main.py: token -> Resolved (the downloader's cache)
+# The AI analysis can be large: it's saved to its own file once, not with every progress change.
+STORE = persist.job_store("reframe", _jobs, lambda: JOBS_DIR, ACTIVE, heavy=("analysis",))
 
 
 def get(jid: str) -> Job:
     job = _jobs.get(jid) if _ID.match(jid or "") else None
     if job is None:
         raise JobError("This job has expired. Please start again.", 404)
+    STORE.touch(jid)
     return job
 
 
@@ -159,10 +164,12 @@ def _ensure_workers() -> None:
 
 def submit(job: Job) -> None:
     s = get_settings()
+    if persist.closing:
+        raise JobError("We're updating the site. Please try again in a minute.", 503)
     with _lock:
         if len(_waiting) >= s.reframe_queue_max:
             raise JobError("Lots of people are converting right now. Please try again in a few minutes.", 503)
-        mine = [j for j in _jobs.values() if j.ip == job.ip and j.state in ("queued", "importing", "analysing", "rendering")]
+        mine = [j for j in _jobs.values() if j.ip == job.ip and j.state in ACTIVE]
         if len(mine) >= 2:
             raise JobError("You already have 2 videos converting. Please wait for one to finish.", 429)
         _jobs[job.id] = job
@@ -171,11 +178,14 @@ def submit(job: Job) -> None:
     job.cancel.clear()
     _queue.put(job)
     _ensure_workers()
+    STORE.save(job)
 
 
 def requeue(job: Job) -> None:
+    if persist.closing:
+        raise JobError("We're updating the site. Please try again in a minute.", 503)
     with _lock:
-        if job.id in _waiting or job.state in ("queued", "importing", "analysing", "rendering"):
+        if job.id in _waiting or job.state in ACTIVE:
             raise JobError("This video is still being processed.", 409)
         _waiting.append(job.id)
     job.state, job.stage, job.progress, job.error = "queued", "Waiting in line", 0.0, None
@@ -183,6 +193,7 @@ def requeue(job: Job) -> None:
     job.version += 1
     _queue.put(job)
     _ensure_workers()
+    STORE.save(job)
 
 
 def cancel(job: Job) -> None:
@@ -191,6 +202,7 @@ def cancel(job: Job) -> None:
         if job.id in _waiting:
             _waiting.remove(job.id)
             job.state, job.stage = "cancelled", "Cancelled"
+    STORE.save(job)
 
 
 def delete(job: Job) -> None:
@@ -199,6 +211,7 @@ def delete(job: Job) -> None:
         _jobs.pop(job.id, None)
     _release_upload(job)
     shutil.rmtree(job.dir, ignore_errors=True)
+    STORE.forget(job.id)
 
 
 def new_job(**kw: Any) -> Job:
@@ -234,6 +247,7 @@ def _worker() -> None:
             log.exception("reframe %s crashed: %s", job.id, e)
         finally:
             job.finished = time.time()
+            STORE.save(job)
 
 
 def _phase(job: Job, lo: float, hi: float) -> Callable[[float], None]:
@@ -395,16 +409,40 @@ def prune(max_age: float) -> None:
         if j.analysis is not None and j.finished and j.state in ("done", "error", "cancelled")                 and now - j.finished > EDIT_WINDOW_SEC:
             j.analysis = None      # results stay downloadable; only re-editing needs a new conversion
             j.points.clear()
+            STORE.save(j)          # and its saved copy is deleted
     with _lock:
         stale = [j for j in _jobs.values()
-                 if now - j.created > max_age and j.state not in ("queued", "importing", "analysing", "rendering")]
+                 if now - j.created > max_age and j.state not in ACTIVE]
         for j in stale:
             _jobs.pop(j.id, None)
         known = set(_jobs)
     for j in stale:
         _release_upload(j)
         shutil.rmtree(j.dir, ignore_errors=True)
+        STORE.forget(j.id)
     if JOBS_DIR.exists():
         for d in JOBS_DIR.iterdir():
             if d.name not in known and now - d.stat().st_mtime > max_age:
                 shutil.rmtree(d, ignore_errors=True)
+
+
+def restore() -> int:
+    """Load the jobs saved before a restart (after uploads.restore()). Finished ones keep their results and
+    shot editor; one that was waiting or working starts again (reusing its analysis when it was finished)."""
+    loaded = persist.load_jobs(STORE, JOBS_DIR)
+    requeued = []
+    for job in loaded:
+        uploads.claim(job.upload_ref)
+        if job.state in ACTIVE:
+            job.state, job.stage, job.progress, job.error = "queued", "Waiting in line", 0.0, None
+            job.started = job.finished = None
+            requeued.append(job)
+        with _lock:
+            _jobs[job.id] = job
+            if job.state == "queued":
+                _waiting.append(job.id)
+    for job in requeued:
+        _queue.put(job)
+    if requeued:
+        _ensure_workers()
+    return len(loaded)

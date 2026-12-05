@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, formatBytes, formatDuration, resolveUrl, type Resolved } from "@/lib/api";
+import { ApiError, isExpired, formatBytes, formatDuration, resolveUrl, type Resolved } from "@/lib/api";
 import {
   ACTIVE,
   CAPTIONS_HANDOFF_KEY,
@@ -182,7 +182,7 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
     if (saved) {
       getCaptionJob(saved)
         .then((j) => applyJob(j, { force: true }))
-        .catch(() => writeSession(CAPTIONS_JOB_KEY, null));
+        .catch((e) => isExpired(e) && writeSession(CAPTIONS_JOB_KEY, null));
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

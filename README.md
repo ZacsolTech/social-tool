@@ -119,7 +119,7 @@ See `backend/.env.example`. YouTube is **on** (videos, Shorts, up to 4K, MP3). I
 - **Instagram and X**: public posts work via yt-dlp, but Instagram often requires cookies from server IPs (`CF_COOKIES_FILE`).
 - Vimeo now needs a login and Threads has no yt-dlp extractor, so both are excluded.
 - uvicorn `--reload` on Windows sometimes stops picking up changes; restart the backend window if an edit doesn't apply.
-- Rate limiting and the link cache are in-memory (single process). Move them to Redis when scaling to several workers (proposal §3).
+- Rate limiting and the link cache are in-memory (single process); jobs are saved to disk (`app/persist.py`). When scaling to several servers, move job state to Redis/Postgres (only `persist.py` changes) and files to R2 (proposal §3).
 - Replace `SITE.email` / `NEXT_PUBLIC_SITE_URL` in `web/src/lib/site.ts` with the real domain.
 
 ## Deploy (Railway)
@@ -131,7 +131,14 @@ Two services from this repo, both built from their Dockerfiles:
 | `backend` | `/backend` | `PORT=8000`, optional `CF_PROXY`, `CF_COOKIES_TXT`, `CF_ENABLE_YOUTUBE`, `CF_REFRAME_*`, `CF_GROQ_API_KEY` + `CF_ANTHROPIC_API_KEY` (Captions, recommended), `CF_CAPTIONS_*`, `CF_CLIPS_*`, `CF_COMPRESS_*` (see `.env.example`) | No (private only) |
 | `web` | `/web` | `PORT=3000`, `API_ORIGIN=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000`, `NEXT_PUBLIC_SITE_URL=https://<your domain>` | Yes |
 
-Backend health check: `/api/health`. Keep 1 replica (link cache and Reframe jobs are in memory). Update yt-dlp regularly: `uv lock --upgrade-package yt-dlp`, commit, push.
+Backend health check: `/api/health`. Keep 1 replica (the link cache and rate limits are in memory).
+
+**Jobs survive deploys and restarts** (`backend/app/persist.py`): every tool's jobs and uploads are saved next to their files and loaded again at start-up. Finished work stays downloadable and editable; work that was in progress runs again from its last saved step (a transcript is never transcribed twice, a Reframe analysis is reused, AI Clips only makes the clips not made yet). For this the files must survive too, so on Railway:
+
+1. Backend service → Settings → Volumes → add a volume mounted at **`/.tmp`** (that's `DATA_DIR` in Docker).
+2. Backend variable **`RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30`**: on a deploy the server stops taking connections, gives open downloads up to `CF_SHUTDOWN_GRACE_SEC` (15 s) to finish, saves every job and exits.
+
+A service with a volume can't run two copies at once, so each deploy has ~10-30 s where the API is down; the pages keep polling and carry on by themselves. Turn saving off with `CF_PERSIST_JOBS=false`. Not kept across a restart: pasted links (the downloader's link cache), so a job still waiting to fetch a link asks for it again. Update yt-dlp regularly: `uv lock --upgrade-package yt-dlp`, commit, push.
 
 ## AI Clips tool (`backend/app/clips/`, `web/src/components/clips/`)
 

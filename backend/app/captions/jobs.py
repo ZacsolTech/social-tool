@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .. import persist
 from ..config import DATA_DIR, get_settings
 from ..reframe import jobs as rjobs
 from ..reframe import uploads
@@ -126,12 +127,14 @@ _queue: queue.Queue[Job] = queue.Queue()
 _waiting: list[str] = []
 _lock = threading.Lock()
 _workers: list[threading.Thread] = []
+STORE = persist.job_store("captions", _jobs, lambda: JOBS_DIR, ACTIVE)
 
 
 def get(jid: str) -> Job:
     job = _jobs.get(jid) if _ID.match(jid or "") else None
     if job is None:
         raise JobError("This caption project has expired. Please start again.", 404)
+    STORE.touch(jid)
     return job
 
 
@@ -150,6 +153,7 @@ def new_job(**kw: Any) -> Job:
 def register(job: Job) -> None:
     with _lock:
         _jobs[job.id] = job
+    STORE.save(job)
 
 
 def _ensure_workers() -> None:
@@ -164,6 +168,8 @@ def _ensure_workers() -> None:
 
 def submit(job: Job, task: str, params: dict[str, Any] | None = None, *, new: bool = False) -> None:
     s = get_settings()
+    if persist.closing:
+        raise JobError("We're updating the site. Please try again in a minute.", 503)
     with _lock:
         if job.state in ACTIVE and not new:
             raise JobError("Please wait for the current step to finish.", 409)
@@ -181,6 +187,7 @@ def submit(job: Job, task: str, params: dict[str, Any] | None = None, *, new: bo
     job.cancel.clear()
     _queue.put(job)
     _ensure_workers()
+    STORE.save(job)
 
 
 def cancel(job: Job) -> None:
@@ -189,6 +196,7 @@ def cancel(job: Job) -> None:
         if job.id in _waiting:
             _waiting.remove(job.id)
             _settle(job, cancelled=True)
+    STORE.save(job)
 
 
 def delete(job: Job) -> None:
@@ -197,6 +205,7 @@ def delete(job: Job) -> None:
         _jobs.pop(job.id, None)
     _release_upload(job)
     shutil.rmtree(job.dir, ignore_errors=True)
+    STORE.forget(job.id)
 
 
 def _settle(job: Job, cancelled: bool = False) -> None:
@@ -250,6 +259,7 @@ def _worker() -> None:
             log.exception("captions %s %s crashed: %s", job.id, task, e)
             job.error = "Something went wrong. Please try again."
             _settle(job)
+        STORE.save(job)
 
 
 class Cancelled(Exception):
@@ -558,10 +568,36 @@ def prune(max_age: float) -> None:
     for j in stale:
         _release_upload(j)
         shutil.rmtree(j.dir, ignore_errors=True)
+        STORE.forget(j.id)
     if JOBS_DIR.exists():
         for d in JOBS_DIR.iterdir():
             if d.name not in known and now - d.stat().st_mtime > max_age:
                 shutil.rmtree(d, ignore_errors=True)
+
+
+def restore() -> int:
+    """Load the projects saved before a restart (after uploads.restore()). The transcript and edits are kept;
+    a step that was waiting or working (listening, translating, exporting...) runs again."""
+    loaded = persist.load_jobs(STORE, JOBS_DIR)
+    requeued = []
+    for job in loaded:
+        uploads.claim(job.upload_ref)
+        if job.state in ACTIVE:
+            if job.task in TASKS:
+                job.state, job.stage, job.progress, job.error = "queued", "Waiting in line", 0.0, None
+                job.started = None
+                requeued.append(job)
+            else:
+                _settle(job)
+        with _lock:
+            _jobs[job.id] = job
+            if job.state == "queued":
+                _waiting.append(job.id)
+    for job in requeued:
+        _queue.put(job)
+    if requeued:
+        _ensure_workers()
+    return len(loaded)
 
 
 __all__ = ["Job", "JobError", "RenderSpec", "Word"]
