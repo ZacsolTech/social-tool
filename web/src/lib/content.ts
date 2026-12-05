@@ -21,7 +21,7 @@ const common = (name: string): Faq[] => [
   },
   {
     q: "Do you keep a copy of my videos?",
-    a: "No. Downloads stream straight from the platform to your device and are never saved on our servers. We don't build galleries or index anything you download.",
+    a: "No. Most downloads stream straight from the platform to your device and are never saved on our servers. Formats we have to convert first (like MP3) are kept only so you can download them, then deleted automatically within 30 minutes. We don't build galleries or index anything you download.",
   },
   {
     q: "Can I download private posts?",
@@ -264,7 +264,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "What happens to my videos?",
-    a: "Downloads stream straight to your device and are never saved on our servers. Videos you upload to AI Clips, Captions, Reframe or the Video Compressor are processed privately, never shared or used to train AI, and deleted automatically within 24 hours.",
+    a: "Most downloads stream straight to your device and are never saved on our servers; files we have to convert (like MP3) are deleted within 30 minutes. Videos you upload to AI Clips, Captions, Reframe or the Video Compressor are processed privately, never shared or used to train AI, and deleted automatically within 24 hours.",
   },
   {
     q: "Is downloading and reposting videos legal?",
@@ -296,7 +296,7 @@ export const DOWNLOADER_FAQS: Faq[] = [
   },
   {
     q: "Do you store my videos or links?",
-    a: "No. Downloads stream straight to your device and are never saved on our servers. Your recent links are kept only in your own browser, and you can clear them anytime.",
+    a: "No. Most downloads stream straight to your device and are never saved on our servers; files we have to convert (like MP3) are deleted within 30 minutes. Your recent links are kept only in your own browser, and you can clear them anytime.",
   },
   {
     q: "Is downloading videos legal?",

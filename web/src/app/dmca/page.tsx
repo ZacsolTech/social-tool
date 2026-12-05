@@ -7,10 +7,10 @@ export const metadata: Metadata = pageMeta({ title: "Copyright & DMCA", descript
 
 export default function Page() {
   return (
-    <LegalPage title="Copyright & DMCA" updated="November 27, 2026">
+    <LegalPage title="Copyright & DMCA" updated="December 5, 2026">
       <p>
-        {SITE.name} does not host or publish videos. Downloads are streamed from public posts only when a user asks, and are
-        never stored on our servers. Videos people upload to our tools (AI Clips, Captions, Reframe, Video Compressor) are private to them,
+        {SITE.name} does not host or publish videos. Downloads are streamed from public posts only when a user asks. Files that
+        have to be converted (such as MP3) are kept only until the user downloads them, at most 30 minutes. Videos people upload to our tools (AI Clips, Captions, Reframe, Video Compressor) are private to them,
         never listed or shared, and deleted automatically within 24 hours. We respect creators&apos; rights and respond quickly
         to valid notices.
       </p>

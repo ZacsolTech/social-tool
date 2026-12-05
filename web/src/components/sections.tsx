@@ -187,7 +187,7 @@ export function Features() {
           starts on its own.
         </Bento>
         <Bento className="md:col-span-3" icon={ShieldCheck} title="Private by design">
-          Downloads stream straight to you and are never stored on our servers. Your recent links stay in your browser only. We don&apos;t keep galleries and we
+          Downloads stream straight to you. Files we convert (like MP3) are deleted within 30 minutes. Your recent links stay in your browser only. We don&apos;t keep galleries and we
           don&apos;t track what you download.
         </Bento>
       </div>
@@ -229,7 +229,7 @@ export function StudioFeatures() {
           Install {SITE.name} from the browser (no app store). Then in TikTok or Instagram tap Share → {SITE.name} and it opens here.
         </Bento>
         <Bento className="md:col-span-3" icon={ShieldCheck} title="Private by design">
-          Downloads stream straight to you and are never stored. Videos you upload are processed privately, never used to train AI, and
+          Downloads stream straight to you; converted files are deleted within 30 minutes. Videos you upload are processed privately, never used to train AI, and
           deleted automatically within 24 hours.
         </Bento>
       </div>

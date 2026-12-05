@@ -3,17 +3,22 @@ import { pageMeta } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta({ title: "Privacy Policy", description: `How ${SITE.name} handles your data: downloads are never stored, uploads are deleted within 24 hours and never used to train AI.`, path: "/privacy" });
+export const metadata: Metadata = pageMeta({ title: "Privacy Policy", description: `How ${SITE.name} handles your data: most downloads stream straight to you, converted files are deleted within 30 minutes, uploads within 24 hours, and nothing is used to train AI.`, path: "/privacy" });
 
 export default function Page() {
   return (
-    <LegalPage title="Privacy Policy" updated="December 4, 2026">
+    <LegalPage title="Privacy Policy" updated="December 5, 2026">
       <p>This policy explains what {SITE.name} collects when you use the site and what we do with it. The short version: as little as possible.</p>
       <h2>Links and files</h2>
       <p>
-        When you paste a link, our server fetches the public post to list download options. If you choose a download, the file is
-        streamed straight to your device. <strong>We never save the file on our servers</strong>. We don&apos;t keep copies, build
-        galleries or index what you download.
+        When you paste a link, our server fetches the public post to list download options. The list of options is kept in our
+        server&apos;s memory for 30 minutes so the download buttons work, then forgotten. Most downloads are streamed straight to
+        your device and are <strong>never saved on our servers</strong>.
+      </p>
+      <p>
+        Some formats have to be converted first (for example MP3, or Facebook videos converted so they play everywhere). For these,
+        the converted file is saved on our server only so you can download it, and is <strong>deleted automatically within 30
+        minutes</strong>. We don&apos;t keep copies, build galleries or index what you download.
       </p>
       <h2>Videos you upload (Reframe)</h2>
       <p>
@@ -45,7 +50,7 @@ export default function Page() {
         Styles you save with &quot;Save as my style&quot; and your last-used style are kept only in your browser (local storage).
       </p>
       <h2>Your recent links</h2>
-      <p>The &quot;Recent&quot; list is stored only in your browser (local storage). It is never sent to us, and you can clear it anytime.</p>
+      <p>The &quot;Recent&quot; list and your light/dark theme choice are stored only in your browser (local storage). They are never sent to us, and you can clear them anytime.</p>
       <h2>Logs</h2>
       <p>
         Like most websites, our servers keep short-lived technical logs (IP address, time, request path, error messages) to prevent

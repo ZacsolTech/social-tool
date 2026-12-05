@@ -56,8 +56,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-          © {SITE.year} {SITE.name}. Free video tools for creators. Downloads stream straight to you; uploaded videos are deleted
-          automatically within 24 hours.
+          © {SITE.year} {SITE.name}. Free video tools for creators. Downloads stream straight to you; converted files are deleted within 30 minutes
+          and uploaded videos within 24 hours.
         </p>
       </div>
     </footer>

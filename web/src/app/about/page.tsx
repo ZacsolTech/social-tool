@@ -39,7 +39,7 @@ export default function Page() {
         <li>One clear action per page. No dark patterns, no fake buttons.</li>
         <li>Free means free: no watermark on what you make, no &quot;upgrade to export&quot;.</li>
         <li>Accuracy you can check: the AI tells you when it isn&apos;t sure, instead of guessing silently.</li>
-        <li>Private by design: downloads are never stored, uploads are deleted within 24 hours and never used to train AI.</li>
+        <li>Private by design: most downloads stream straight to you, converted files are deleted within 30 minutes, uploads within 24 hours, and nothing is used to train AI.</li>
         <li>Respect creators: only download or edit content you own or have permission to use.</li>
       </ul>
     </LegalPage>
