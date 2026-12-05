@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   CircleAlert,
-  CloudUpload,
   Download,
   Eye,
   EyeOff,
@@ -14,14 +13,14 @@ import {
   LoaderCircle,
   RefreshCw,
   Settings2,
+  Shrink,
   Sparkles,
   Subtitles,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, formatBytes, formatDuration, resolveUrl, type Resolved } from "@/lib/api";
-import { extractUrl } from "@/lib/platforms";
+import { ApiError, formatBytes, formatDuration } from "@/lib/api";
 import {
   ACTIVE,
   type Aspect,
@@ -51,7 +50,9 @@ import {
 } from "@/lib/reframe";
 import { CAPTIONS_HANDOFF_KEY, type CaptionsHandoff } from "@/lib/captions";
 import { CAPTIONS_SLUG } from "@/lib/captionTools";
+import { compressHref } from "@/lib/compress";
 import type { ToolPreset } from "@/lib/tools";
+import { SourcePicker } from "../SourcePicker";
 import { PhonePreview, type PreviewSource } from "./PhonePreview";
 import { SettingsPanel } from "./SettingsPanel";
 import { ShotEditor } from "./ShotEditor";
@@ -301,7 +302,15 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
     <div ref={rootRef} className="scroll-mt-24">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0 space-y-5 rounded-3xl border border-line bg-elev p-4 shadow-card sm:p-6">
-          {!source && !job && <SourcePicker config={config} onFile={startUpload} onLink={(l) => setSource({ kind: "link", link: l })} />}
+          {!source && !job && (
+            <SourcePicker
+              allowLinks={config?.allow_links !== false}
+              maxUploadMb={config?.max_upload_mb ?? 1024}
+              dropTitle="Drop your landscape video here"
+              onFile={startUpload}
+              onLink={(l) => setSource({ kind: "link", link: l })}
+            />
+          )}
 
           {(source || job) && (
             <SourceCard source={source} job={job} onClear={clearSource} lockedTrim={!!job} />
@@ -381,6 +390,10 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
                 writeSession(CAPTIONS_HANDOFF_KEY, h);
                 router.push(`/${CAPTIONS_SLUG}?from=reframe`);
               }}
+              onCompress={() => {
+                const out = job.outputs.find((o) => o.aspect === previewAspect) ?? job.outputs[0];
+                router.push(compressHref({ kind: "reframe", job: job.id, aspect: out.aspect.replace(":", "x"), title: job.title, url: out.url }));
+              }}
             />
           )}
         </div>
@@ -436,144 +449,6 @@ function numKeys(o: Record<string, Override>): Record<number, Override> {
 }
 
 /* ------------------------------------------------------------------ source */
-
-function SourcePicker({ config, onFile, onLink }: { config: Config | null; onFile: (f: File) => void; onLink: (l: LinkHandoff) => void }) {
-  const [tab, setTab] = useState<"upload" | "link">("upload");
-  const [over, setOver] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <div>
-      {config?.allow_links !== false && (
-        <div role="tablist" className="mb-4 flex gap-1 rounded-xl bg-line/60 p-1">
-          {(
-            [
-              ["upload", "Upload a video", CloudUpload],
-              ["link", "Paste a link", Link2],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              role="tab"
-              type="button"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
-            >
-              <Icon className="size-4" /> {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {tab === "upload" ? (
-        <label
-          onDragOver={(e) => {
-            e.preventDefault();
-            setOver(true);
-          }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setOver(false);
-            const f = e.dataTransfer.files?.[0];
-            if (f) onFile(f);
-          }}
-          className={clsx(
-            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition",
-            over ? "border-accent bg-accent-soft/50" : "border-line-strong hover:border-fg",
-          )}
-        >
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent">
-            <CloudUpload className="size-7" />
-          </span>
-          <span className="text-lg font-semibold">Drop your landscape video here</span>
-          <span className="text-sm text-muted">
-            or <span className="font-medium text-accent underline underline-offset-2">choose a file</span> · MP4, MOV, WebM, MKV · up to {config?.max_upload_mb ?? 1024} MB
-          </span>
-          <input
-            ref={input}
-            type="file"
-            accept="video/*,.mkv,.mov,.m4v"
-            className="sr-only"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) onFile(f);
-              e.target.value = "";
-            }}
-          />
-        </label>
-      ) : (
-        <LinkInput onLink={onLink} />
-      )}
-    </div>
-  );
-}
-
-function LinkInput({ onLink }: { onLink: (l: LinkHandoff) => void }) {
-  const [value, setValue] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [choices, setChoices] = useState<Resolved | null>(null);
-
-  const pick = (r: Resolved, index: number) => {
-    const it = r.items[index];
-    onLink({ token: r.token, index, title: it.title || r.title, thumbnail: it.thumbnail, duration: it.duration, width: it.width, height: it.height });
-  };
-
-  async function go(e: React.FormEvent) {
-    e.preventDefault();
-    const url = extractUrl(value) ?? value.trim();
-    if (!url) return;
-    setBusy(true);
-    setErr(null);
-    setChoices(null);
-    try {
-      const r = await resolveUrl(url);
-      const usable = r.items.filter((it) => !it.error && it.options.some((o) => o.kind === "video"));
-      if (!usable.length) throw new ApiError(r.items[0]?.error ?? "This post has no video we can use.");
-      if (usable.length === 1) pick(r, usable[0].index);
-      else setChoices(r);
-    } catch (e2) {
-      setErr(e2 instanceof ApiError ? e2.message : "Couldn't read this link.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="space-y-3">
-      <form onSubmit={go} className="flex gap-2 rounded-2xl border border-line-strong bg-bg p-1.5 focus-within:border-accent">
-        <input
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Paste a YouTube, TikTok, Instagram, Facebook or X link"
-          inputMode="url"
-          className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none"
-        />
-        <button type="submit" disabled={busy || !value.trim()} className="inline-flex items-center gap-1.5 rounded-xl bg-fg px-4 text-sm font-medium text-bg disabled:opacity-50">
-          {busy ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowRight className="size-4" />} Use
-        </button>
-      </form>
-      {err && <p className="text-sm text-danger">{err}</p>}
-      {choices && (
-        <div>
-          <p className="mb-2 text-sm text-muted">This post has several videos. Pick one:</p>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {choices.items
-              .filter((it) => !it.error)
-              .map((it) => (
-                <button key={it.index} type="button" onClick={() => pick(choices, it.index)} className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg border-2 border-transparent bg-line hover:border-accent">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {it.thumbnail && <img src={it.thumbnail} alt="" className="size-full object-cover" />}
-                  <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] text-white">{it.index + 1}</span>
-                </button>
-              ))}
-          </div>
-        </div>
-      )}
-      <p className="text-xs text-subtle">Only use videos you own or have permission to repost.</p>
-    </div>
-  );
-}
 
 function SourceCard({ source, job, onClear, lockedTrim }: { source: SourceState; job: Job | null; onClear: () => void; lockedTrim: boolean }) {
   const title =
@@ -677,6 +552,7 @@ function Results({
   onEdit,
   onNew,
   onCaptions,
+  onCompress,
 }: {
   job: Job;
   previewAspect: Aspect;
@@ -684,6 +560,7 @@ function Results({
   onEdit: () => void;
   onNew: () => void;
   onCaptions: () => void;
+  onCompress: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -716,6 +593,9 @@ function Results({
         </button>
         <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
           <RefreshCw className="size-4" /> Convert another video
+        </button>
+        <button type="button" onClick={onCompress} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+          <Shrink className="size-4" /> Compress {job.outputs.length > 1 ? previewAspect : ""} for WhatsApp & more
         </button>
       </div>
       <button

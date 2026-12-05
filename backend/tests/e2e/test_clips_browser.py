@@ -161,6 +161,9 @@ def test_clips_page_on_a_phone(browser):
     page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     page.goto(f"{BASE}/youtube-video-to-shorts", wait_until="networkidle")
     assert page.get_by_role("heading", level=1).is_visible()
+    # The YouTube page opens on the link tab; the upload tab is one tap away.
+    assert page.get_by_role("tab", name="Paste a link").get_attribute("aria-selected") == "true"
+    page.get_by_role("tab", name="Upload a video").click()
     assert page.get_by_text("Drop your long video here").is_visible()
     width = page.evaluate("() => document.documentElement.scrollWidth")
     assert width <= 392, f"page scrolls sideways on a phone ({width}px)"

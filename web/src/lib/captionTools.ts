@@ -278,6 +278,66 @@ export const CAPTION_PAGES: CaptionPage[] = [
     ],
     faqs: common,
   },
+  {
+    slug: "add-subtitles-to-video",
+    nav: "Add subtitles",
+    title: "Add Subtitles to Video Online, Free (AI)",
+    h1: "Add subtitles to your video in a minute",
+    highlight: "in a minute",
+    description:
+      "Add subtitles to any video online for free. AI writes them with exact timing, you fix any word, then burn them into the MP4 or download SRT. No watermark.",
+    intro:
+      "No typing, no timing by hand. Upload the video and AI writes every subtitle in sync with the speech. Fix any word, pick a simple or animated style, and download the MP4 or the SRT.",
+    preset: { style: "classic" },
+    howTo: steps("Upload your video (MP4, MOV, WebM) or paste a link to it."),
+    tips: [
+      { title: "Burned in or separate", body: "Burn the subtitles into the video so they show everywhere, or download an SRT to upload to YouTube or Facebook." },
+      { title: "Plain or animated", body: "Classic and Boxed look like TV subtitles. Bold Pop and Karaoke highlight each word as it's spoken." },
+      { title: "Two languages", body: "Translate the subtitles and show both languages, one under the other." },
+    ],
+    faqs: [
+      { q: "How do I add subtitles to a video for free?", a: "Upload the video above and press Generate captions. Check the text, pick a style, then press Export video for an MP4 with the subtitles burned in, or download the SRT file." },
+      ...common,
+    ],
+  },
+  {
+    slug: "bengali-subtitle-generator",
+    nav: "Bengali subtitles",
+    title: "Bengali Subtitle Generator: Bangla Captions Free",
+    h1: "Bengali subtitles, written in Bangla",
+    highlight: "written in Bangla",
+    description:
+      "Auto-generate Bengali (Bangla) subtitles for your videos in proper Bangla script. Edit, style and export MP4 or SRT, or translate to English. Free.",
+    intro:
+      "Upload a Bangla video and AI writes the subtitles in Bengali script with every word timed. Style them, translate them to English for a wider audience, and export.",
+    preset: { language: "bn" },
+    howTo: steps("Upload your Bengali video or paste its link. Bengali is picked for you."),
+    tips: [
+      { title: "Real Bangla script", body: "Captions are drawn with a proper Bengali font, so conjuncts and vowel signs join correctly." },
+      { title: "Bangla + English", body: "Translate to English and show both languages at once to reach viewers abroad." },
+      { title: "Heard twice", body: "Two speech models listen and an AI judge settles where they disagree. Unsure lines are marked for you." },
+    ],
+    faqs: common,
+  },
+  {
+    slug: "facebook-video-captions",
+    nav: "Facebook captions",
+    title: "Facebook Video Captions: Auto Subtitles, Free",
+    h1: "Captions for Facebook videos and Reels",
+    highlight: "Facebook videos",
+    description:
+      "Auto-caption Facebook videos and Reels: burned-in animated captions for silent autoplay, or an SRT for Facebook's caption upload. Free, no watermark.",
+    intro:
+      "Facebook autoplays videos with the sound off. Captions make people stop and watch. Upload your video or paste a Facebook link, and AI writes every word in sync.",
+    preset: { style: "highlight-box" },
+    howTo: steps("Upload your video or paste a Facebook video or Reel link."),
+    tips: [
+      { title: "Made for silent autoplay", body: "Burned-in captions show in the feed even before anyone taps for sound." },
+      { title: "Or upload an SRT", body: "Prefer Facebook's own caption track? Download the SRT and add it in Meta Business Suite." },
+      { title: "Urdu & Hindi pages", body: "Nastaliq Urdu, Roman Urdu and Hindi captions for South Asian audiences." },
+    ],
+    faqs: common,
+  },
 ];
 
 export const captionPageBySlug = (slug: string) => CAPTION_PAGES.find((p) => p.slug === slug);

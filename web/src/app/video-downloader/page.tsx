@@ -3,18 +3,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { ClosingCta } from "@/components/marketing";
 import { Comparison, FaqSection, Features, Hero, HowItWorks, PlatformStrip, ToolsShowcase, faqJsonLd } from "@/components/sections";
 import { DOWNLOADER_FAQS } from "@/lib/content";
+import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 const TITLE = "Free Video Downloader: No Watermark, HD & MP3";
 const DESCRIPTION =
   "Download YouTube, TikTok, Instagram, Facebook and X videos in HD without watermark, or as MP3. One paste, no sign-up, no pop-up ads. Free.";
 
-export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | ${SITE.name}` },
-  description: DESCRIPTION,
-  alternates: { canonical: "/video-downloader" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/video-downloader" },
-};
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/video-downloader" });
 
 export default function Page() {
   return (

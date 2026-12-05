@@ -1,4 +1,4 @@
-# Klyprima: Social Video Downloader + Reframe (landscape → portrait) + Captions + AI Clips
+# Klyprima: Social Video Downloader + Reframe (landscape → portrait) + Captions + AI Clips + Video Compressor
 
 1. **Downloader**: paste a YouTube / TikTok / Instagram / Facebook / X / Reddit / Pinterest / Dailymotion / Twitch link → get HD MP4 (no watermark), MP3, or the cover image.
 2. **Reframe**: upload a video or paste a link → get 9:16 / 4:5 / 1:1 versions. An AI "Auto Director" follows the speaker, switches between people, uses split screen, stacks a facecam over gameplay, and keeps slides whole. Or Blur Fill / Crop / Fit + Colour. Spec: `landscape-to-portrait-proposal.md`.
@@ -6,6 +6,8 @@
 3. **Captions**: upload a video or paste a link → AI captions with word-level timing in 40+ languages (Urdu in Nastaliq, Roman Urdu, Hindi, Hinglish, Arabic right-to-left) → edit, style (14 presets, 9 animations), add highlights, emojis, a hook title, a progress bar and a logo, translate or show two languages, cut "um"s and pauses → burned-in MP4, SRT, VTT, TXT. Spec: `video-tools-proposal.md` and the Caption Generator proposal doc.
 
 4. **AI Clips**: upload a long video (up to 90 min) or paste a link → AI listens, picks the best moments (hook, flow, value, shareability → virality score), cuts them on sentence edges, reframes to 9:16 / 4:5 / 1:1 with Smart Reframe, burns in animated captions and a hook title → MP4s, SRTs, titles, post text and hashtags, one by one or as a ZIP. Every clip can be trimmed, restyled and re-made on its own.
+
+5. **Video Compressor**: upload a video, paste a link, or hand over a result from another tool → pick where it's going (WhatsApp 16 MB, Discord 10 MB, email 15 MB, Instagram, TikTok, YouTube, X, Facebook, LinkedIn, website) or any size / quality → see the estimated size first → a smaller MP4 that's guaranteed under the limit, with before/after compare, download and share-to-app.
 
 ## Stack (Nov 2026)
 
@@ -60,7 +62,7 @@ Pipeline, all on the CPU:
 
 API: `POST /api/uploads`, `PUT /api/uploads/{id}?offset=`, `POST /api/uploads/{id}/complete`, `GET /api/reframe/config`, `POST /api/reframe/jobs`, `GET /api/reframe/jobs/{id}`, `POST /api/reframe/jobs/{id}/render` (shot-editor overrides / new settings), `DELETE /api/reframe/jobs/{id}`, `GET /api/reframe/jobs/{id}/file/{9x16|4x5|1x1}` (Range, `?inline=1` for the player), `/thumb/{shot}`, `/source`.
 
-Pages: `/landscape-to-portrait-video-converter` plus 7 SEO landing pages with presets (`web/src/lib/tools.ts`). The downloader's result card has **Make it vertical**, which hands the resolved link to the tool.
+Pages: `/landscape-to-portrait-video-converter` plus 9 SEO landing pages with presets (`web/src/lib/tools.ts`). The downloader's result card has **Make it vertical**, which hands the resolved link to the tool.
 
 ## Captions tool (`backend/app/captions/`, `web/src/components/captions/`)
 
@@ -77,7 +79,7 @@ Pages: `/landscape-to-portrait-video-converter` plus 7 SEO landing pages with pr
 
 API: `GET /api/captions/config`, `GET /api/captions/fonts/{file}`, `POST /api/captions/jobs`, `GET /api/captions/jobs/{id}?since_rev=`, `PUT …/transcript`, `POST …/translate`, `POST …/romanize`, `POST …/enhance`, `POST …/render`, `PUT|DELETE …/logo`, `GET …/file/{video|srt|vtt|txt}?mode=original|translation|dual`, `GET …/source`, `DELETE …/{id}`.
 
-Pages: `/auto-caption-generator` plus 11 SEO landing pages (`web/src/lib/captionTools.ts`). The downloader's result card and Reframe's results have **Add captions**; the caption editor has **Make it vertical**.
+Pages: `/auto-caption-generator` plus 14 SEO landing pages (`web/src/lib/captionTools.ts`). The downloader's result card and Reframe's results have **Add captions**; the caption editor has **Make it vertical**.
 
 Re-download the fonts (only to add new ones): `uv run python scripts/fetch_fonts.py`.
 
@@ -126,17 +128,11 @@ Two services from this repo, both built from their Dockerfiles:
 
 | Service | Root directory | Variables | Public domain |
 |---|---|---|---|
-| `backend` | `/backend` | `PORT=8000`, optional `CF_PROXY`, `CF_COOKIES_TXT`, `CF_ENABLE_YOUTUBE`, `CF_REFRAME_*`, `CF_GROQ_API_KEY` + `CF_ANTHROPIC_API_KEY` (Captions, recommended), `CF_CAPTIONS_*` (see `.env.example`) | No (private only) |
+| `backend` | `/backend` | `PORT=8000`, optional `CF_PROXY`, `CF_COOKIES_TXT`, `CF_ENABLE_YOUTUBE`, `CF_REFRAME_*`, `CF_GROQ_API_KEY` + `CF_ANTHROPIC_API_KEY` (Captions, recommended), `CF_CAPTIONS_*`, `CF_CLIPS_*`, `CF_COMPRESS_*` (see `.env.example`) | No (private only) |
 | `web` | `/web` | `PORT=3000`, `API_ORIGIN=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000`, `NEXT_PUBLIC_SITE_URL=https://<your domain>` | Yes |
 
 Backend health check: `/api/health`. Keep 1 replica (link cache and Reframe jobs are in memory). Update yt-dlp regularly: `uv lock --upgrade-package yt-dlp`, commit, push.
-#   s o c i a l - t o o l 
- 
- #   s o c i a l - t o o l 
- 
- #   s o c i a l - t o o l 
- 
- 
+
 ## AI Clips tool (`backend/app/clips/`, `web/src/components/clips/`)
 
 | Stage | File | What happens |
@@ -149,6 +145,21 @@ Backend health check: `/api/health`. Keep 1 replica (link cache and Reframe jobs
 
 API: `GET /api/clips/config`, `POST /api/clips/jobs`, `GET /api/clips/jobs/{id}`, `POST …/find`, `PATCH …/clips/{clip}`, `DELETE …/{id}`, `GET …/clips/{clip}/file|thumb|srt`, `GET …/zip`, `GET …/transcript`, `GET …/source`. Captions accept `source: {type: "clip", id, clip}`.
 
-Pages: `/ai-clip-generator` plus 5 SEO landing pages (`web/src/lib/clipTools.ts`).
+Pages: `/ai-clip-generator` plus 9 SEO landing pages (`web/src/lib/clipTools.ts`).
 
 Tests: `tests/test_clips_unit.py` (finder, refinement, AI parsing/windows/fallback, snapping), `tests/test_clips_api.py` (system tests through the API with real FFmpeg/Reframe rendering), `tests/e2e/test_clips_browser.py` (real site + API + speech-to-text; `KLY_E2E_URL=...`), `web/src/lib/clipsCore.test.ts` (`npm test`).
+
+## Video Compressor (`backend/app/compress/`, `web/src/components/compress/`)
+
+| Stage | File | What happens |
+|---|---|---|
+| Source | `api.py`, `jobs.py` | Upload (shared chunked uploads), a downloader link, or another tool's result: a Reframe format, a captioned export, an AI clip. Optional trim |
+| Plan | `plan.py` | Presets (size-limited: WhatsApp / Discord / email; quality: Instagram, TikTok, YouTube, X, Facebook, LinkedIn, web) or custom size / quality. A size target becomes a bit budget (audio scaled to fit, 3 % margin); the resolution comes down a ladder until bits-per-pixel stays sharp; fps capped (halved cleanly). A target that can't be met is refused **before** encoding with the smallest size that works (`min_mb`). `POST /plan` gives the page a live estimate |
+| Encode | `encode.py` | Size mode: two-pass x264 (or x265 tagged `hvc1`), aq-mode 3, VBV; checked after encoding and redone at a lower bitrate if over (never ships over the limit). Quality mode: CRF + maxrate per platform. HDR tone-mapped to SDR, colour tags kept, GPS/metadata stripped, `+faststart`. Already small enough → the original is copied; not smaller → flagged |
+| Jobs | `jobs.py` | Queue + worker, pass 1/2 progress + ETA, cancel, re-run with other settings without re-uploading, 24 h cleanup |
+
+API: `GET /api/compress/config`, `POST /api/compress/plan`, `POST /api/compress/jobs`, `GET /api/compress/jobs/{id}`, `POST …/run`, `DELETE …/{id}?remove=`, `GET|HEAD …/file`, `…/source`.
+
+Pages: `/video-compressor` plus 6 SEO landing pages (`web/src/lib/compressTools.ts`): WhatsApp, Discord, email, Instagram, MP4, reduce video size. Every other tool hands its result over ("Compress for WhatsApp" on the downloader result, Reframe results, caption export, each AI clip).
+
+Tests: `tests/test_compress_unit.py` (planner: budgets, ladder, fps, size guarantee for every preset × length), `tests/test_compress_api.py` (real two-pass encodes through the API: limits honoured, metadata stripped, copy/re-run/cancel, link and tool handoffs), `tests/test_fields.py` (long Facebook/Instagram captions as titles on all tools), `tests/e2e/test_compress_browser.py` (real site: SEO tags, upload → estimate → compress → download, impossible size → fix, phone layout + Reframe handoff, site-wide nav/footer/sitemap), `web/src/lib/compressCore.test.ts`.

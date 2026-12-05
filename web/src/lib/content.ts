@@ -251,6 +251,10 @@ export const HOME_FAQS: Faq[] = [
     a: "Yes, as first-class languages: Urdu in proper Nastaliq, Roman Urdu the way people type it, Hindi, Hinglish and Arabic right-to-left, plus 40+ other languages. AI Clips writes titles and hooks in your own language too.",
   },
   {
+    q: "How do I make a video small enough for WhatsApp, Discord or email?",
+    a: `Use the ${SITE.name} Video Compressor: upload the video, tap WhatsApp (under 16 MB), Discord (under 10 MB) or Email (under 15 MB), or type any size in MB. You see the size before you start, and the result is guaranteed to be under the limit. On a phone you can share it straight to the app.`,
+  },
+  {
     q: "Which sites can I download from?",
     a: "YouTube (videos and Shorts), TikTok, Instagram, Facebook, X (Twitter), Reddit, Pinterest, Dailymotion and Twitch. Paste any public post link and we detect the platform automatically. MP3 and cover images are there too.",
   },
@@ -260,7 +264,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "What happens to my videos?",
-    a: "Downloads stream straight to your device and are never saved on our servers. Videos you upload to AI Clips, Captions or Reframe are processed privately, never shared or used to train AI, and deleted automatically within 24 hours.",
+    a: "Downloads stream straight to your device and are never saved on our servers. Videos you upload to AI Clips, Captions, Reframe or the Video Compressor are processed privately, never shared or used to train AI, and deleted automatically within 24 hours.",
   },
   {
     q: "Is downloading and reposting videos legal?",

@@ -129,6 +129,21 @@ Test after deploying: open `/auto-caption-generator`, upload a short talking vid
 
 ---
 
+## Step 4d: Video Compressor
+
+Nothing to install or sign up for: it's FFmpeg only, and the Docker image's Debian FFmpeg already has libx264, libx265 and zimg (HDR). Things to know:
+
+| Topic | Detail |
+|---|---|
+| CPU | Two-pass encoding of a 1-minute 1080p video takes ~20–40 s on 4 vCPU. It shares the backend's CPU with Reframe and Captions; keep `CF_COMPRESS_WORKERS=1` per 4 vCPU. Extra jobs wait in a queue with their position shown. |
+| Disk | Uses the same uploads folder and 24 h cleanup as Reframe. |
+| Limits | 60 min per video, 40 compressions per visitor per day, 2 at a time, max target 2000 MB (all `CF_COMPRESS_*` in `backend/.env.example`; defaults need no variables). |
+| Links | "Paste a link" uses the downloader, so `CF_REFRAME_ALLOW_LINKS=false` also turns it off here. |
+
+Test after deploying: open `/compress-video-for-whatsapp`, upload a phone video over 16 MB, check the estimate, compress, and confirm the download is under 16 MB. On a phone, try **Share to an app**.
+
+---
+
 ## Step 5: Custom domain (klyprima.com)
 
 0. Register `klyprima.com` first (normal price, about $10–12/year, at any registrar such as Cloudflare Registrar, Namecheap or Porkbun). Also register `klyprima.ai` so nobody else can take it, and `clipprima.com` (the spelling people type when they hear the name) and forward it to `klyprima.com`.

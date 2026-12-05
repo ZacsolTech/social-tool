@@ -218,6 +218,44 @@ export const TOOL_PAGES: ToolPage[] = [
     ],
     faqs: common,
   },
+  {
+    slug: "resize-video-for-tiktok",
+    nav: "Resize for TikTok",
+    title: "Resize Video for TikTok (9:16, 1080×1920), Free",
+    h1: "Resize any video for TikTok",
+    highlight: "for TikTok",
+    description:
+      "Resize video to TikTok's 9:16 (1080×1920) without black bars. AI keeps the speaker in frame and clear of TikTok's buttons. Free, no watermark.",
+    intro:
+      "TikTok wants 9:16 at 1080×1920. Upload any video and Smart Reframe crops it to fill the whole screen, follows whoever is talking, and keeps faces out of the area TikTok's buttons cover.",
+    preset: { mode: "smart", aspects: ["9:16"], smart: { safe_zone: "tiktok" } },
+    howTo: ["Upload your video or paste a link.", "Keep Smart Reframe and 9:16. The TikTok safe zone is already on.", "Convert and download the 1080×1920 MP4."],
+    tips: [
+      { title: "No black bars", body: "The crop fills the screen. Prefer to see everything? Switch to Blur Fill." },
+      { title: "TikTok safe zone", body: "Faces stay left of the like and share buttons and above the caption area." },
+      { title: "Full HD", body: "Exports at 1080×1920 H.264, the size TikTok shows best." },
+    ],
+    faqs: common,
+  },
+  {
+    slug: "square-video-converter",
+    nav: "Square video (1:1)",
+    title: "Square Video Converter: Make Video 1:1, Free",
+    h1: "Make any video square",
+    highlight: "square",
+    description:
+      "Convert landscape or vertical video to 1:1 square for Instagram, Facebook, LinkedIn and X. Crop with AI tracking or keep it all with a blur fill. Free.",
+    intro:
+      "Square video takes more of the feed than landscape on every app. Upload your video, pick Smart Reframe to crop around the people, or Blur Fill to keep the whole frame, and download a 1:1 MP4.",
+    preset: { mode: "smart", aspects: ["1:1"], smart: { safe_zone: "none" } },
+    howTo: ["Upload your video or paste a link.", "Keep 1:1 and choose Smart Reframe (crop) or Blur Fill (keep everything).", "Convert and download the square MP4."],
+    tips: [
+      { title: "Feed-friendly", body: "1:1 works on Instagram, Facebook, LinkedIn and X, in the feed and in ads." },
+      { title: "Vertical to square too", body: "Works for portrait videos as well: the AI keeps faces in the square." },
+      { title: "Add 4:5", body: "Tick 4:5 as well for the tallest feed post Instagram allows, from the same upload." },
+    ],
+    faqs: common,
+  },
 ];
 
 export const toolBySlug = (slug: string) => TOOL_PAGES.find((t) => t.slug === slug);

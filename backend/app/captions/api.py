@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
 from ..config import get_settings
+from ..fields import Title
 from ..reframe import jobs as rjobs
 from ..reframe import uploads
 from ..reframe.api import _disposition, _ip, serve_path
@@ -138,7 +139,7 @@ class JobIn(BaseModel):
     prompt: str | None = Field(None, max_length=400)
     subtitles: str | None = Field(None, max_length=2_000_000)   # import an SRT/VTT instead of AI captions
     reuse: str | None = Field(None, max_length=64)              # carry captions over from another caption job
-    title: str | None = Field(None, max_length=200)
+    title: Title = None
 
     @field_validator("language")
     @classmethod

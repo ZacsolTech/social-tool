@@ -23,6 +23,7 @@ import { ApiError, formatBytes, formatDuration, resolveUrl, type Resolved } from
 import { CAPTIONS_HANDOFF_KEY, type CaptionsHandoff } from "@/lib/captions";
 import { CAPTIONS_SLUG } from "@/lib/captionTools";
 import type { ClipPreset } from "@/lib/clipTools";
+import { compressHref } from "@/lib/compress";
 import {
   ACTIVE,
   CLIPS_HANDOFF_KEY,
@@ -381,7 +382,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {job.clips.map((c) => (
-              <ClipCard key={c.id} clip={c} sourceAspect={sourceAspect} busy={submitting} onEdit={() => setEditing(c.id)} onRetry={() => retry(c)} onCaptions={() => openCaptions(c)} />
+              <ClipCard key={c.id} clip={c} sourceAspect={sourceAspect} busy={submitting} onEdit={() => setEditing(c.id)} onRetry={() => retry(c)} onCaptions={() => openCaptions(c)} onCompress={() => job && c.video && router.push(compressHref({ kind: "clip", job: job.id, clip: c.id, title: c.title || job.title, url: c.video }))} />
             ))}
           </div>
         </section>

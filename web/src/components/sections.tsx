@@ -337,7 +337,7 @@ export function ToolChips({ title = `Also free on ${SITE.name}` }: { title?: str
   return (
     <div className="mx-auto mt-10 max-w-4xl border-t border-line/70 pt-6">
       <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{title}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+      <div className={`mt-3 grid gap-2 sm:grid-cols-2 ${SECONDARY.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         {SECONDARY.map((t) => (
           <Link
             key={t.id}
@@ -467,7 +467,7 @@ export function ToolsShowcase({
       {featured && others.length > 0 && (
         <p className="mt-10 text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">More free tools</p>
       )}
-      <div className={`grid gap-4 sm:grid-cols-2 ${others.length >= 3 ? "lg:grid-cols-3" : ""} ${featured ? "mt-4" : "mt-10"}`}>
+      <div className={`grid gap-4 sm:grid-cols-2 ${others.length === 3 ? "lg:grid-cols-3" : others.length >= 4 ? "lg:grid-cols-4" : ""} ${featured ? "mt-4" : "mt-10"}`}>
         {others.map((t) => (
           <ToolCard key={t.id} tool={t} />
         ))}
@@ -494,11 +494,12 @@ export function Workflow() {
     clips: "AI picks the moments worth posting and scores them.",
     reframe: "Every clip goes 9:16 with the speaker in frame.",
     captions: "Accurate, animated captions in your language.",
+    compress: "Small enough for WhatsApp, Discord or email, still sharp.",
   };
   return (
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
       <SectionHeading eyebrow="How it fits together" title="Link in. Shorts out. No re-uploading." />
-      <ol className="mt-10 grid gap-3 md:grid-cols-4">
+      <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {WORKFLOW.map((id, i) => {
           const t = toolById(id);
           const Icon = TOOL_ICONS[id];
@@ -527,7 +528,7 @@ export function Workflow() {
               {i < WORKFLOW.length - 1 && (
                 <ArrowRight
                   aria-hidden
-                  className="absolute -right-3 top-1/2 z-10 hidden size-6 -translate-y-1/2 rounded-full border border-line bg-bg p-1 text-subtle md:block"
+                  className="absolute -right-3 top-1/2 z-10 hidden size-6 -translate-y-1/2 rounded-full border border-line bg-bg p-1 text-subtle lg:block"
                 />
               )}
             </li>
@@ -536,7 +537,7 @@ export function Workflow() {
       </ol>
       <p className="mx-auto mt-5 max-w-2xl text-pretty text-center text-sm text-muted">
         Every result has a button for the next step: a downloaded video opens in AI Clips or Reframe, a clip opens in the caption editor
-        with its words already there.
+        with its words already there, and any finished video can be compressed for WhatsApp, Discord or email in one tap.
       </p>
     </section>
   );
