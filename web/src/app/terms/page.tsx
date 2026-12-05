@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Terms of Service", description: `The terms for using ${SITE.name} AI Clips, Captions, Reframe and the video downloader: fair use, your content and AI results.`, alternates: { canonical: "/terms" } };
+export const metadata: Metadata = pageMeta({ title: "Terms of Service", description: `The terms for using ${SITE.name} AI Clips, Captions, Reframe, the Video Compressor and the video downloader: fair use, your content and AI results.`, path: "/terms" });
 
 export default function Page() {
   return (
-    <LegalPage title="Terms of Service" updated="November 27, 2026">
+    <LegalPage title="Terms of Service" updated="December 4, 2026">
       <p>By using {SITE.name} you agree to these terms.</p>
       <h2>Use content you have the right to use</h2>
       <p>
@@ -16,8 +17,8 @@ export default function Page() {
       </p>
       <h2>Uploads and the AI tools</h2>
       <p>
-        When you upload a video, or send a link to AI Clips, Captions or Reframe, you confirm you have the right to edit and repost
-        it. We process it only to create what you asked for (clips, captions, vertical videos), keep the files only so you can
+        When you upload a video, or send a link to AI Clips, Captions, Reframe or the Video Compressor, you confirm you have the right
+        to edit and repost it. We process it only to create what you asked for (clips, captions, vertical or compressed videos), keep the files only so you can
         download them, and delete them automatically within 24 hours. Fair-use limits (file size, video length and uses per day)
         keep the service fast and free for everyone.
       </p>

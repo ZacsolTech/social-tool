@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Copyright & DMCA", description: `How to send a copyright or DMCA notice to ${SITE.name}, what to include, and how we act on valid notices quickly.`, alternates: { canonical: "/dmca" } };
+export const metadata: Metadata = pageMeta({ title: "Copyright & DMCA", description: `How to send a copyright or DMCA notice to ${SITE.name}, what to include, and how we act on valid notices quickly.`, path: "/dmca" });
 
 export default function Page() {
   return (
     <LegalPage title="Copyright & DMCA" updated="November 27, 2026">
       <p>
         {SITE.name} does not host or publish videos. Downloads are streamed from public posts only when a user asks, and are
-        never stored on our servers. Videos people upload to our AI tools (AI Clips, Captions, Reframe) are private to them,
+        never stored on our servers. Videos people upload to our tools (AI Clips, Captions, Reframe, Video Compressor) are private to them,
         never listed or shared, and deleted automatically within 24 hours. We respect creators&apos; rights and respond quickly
         to valid notices.
       </p>

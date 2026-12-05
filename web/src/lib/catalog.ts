@@ -2,10 +2,11 @@
 
 import { CAPTION_PAGES, CAPTIONS_SLUG } from "./captionTools";
 import { CLIP_PAGES, CLIPS_SLUG } from "./clipTools";
+import { COMPRESS_PAGES, COMPRESS_SLUG } from "./compressTools";
 import { PLATFORMS } from "./platforms";
 import { REFRAME_SLUG, TOOL_PAGES } from "./tools";
 
-export type ToolId = "download" | "clips" | "captions" | "reframe";
+export type ToolId = "download" | "clips" | "captions" | "reframe" | "compress";
 
 export type CatalogTool = {
   id: ToolId;
@@ -75,10 +76,22 @@ export const TOOLS: CatalogTool[] = [
     tone: { tile: "bg-accent-soft text-accent", text: "text-accent", ring: "hover:border-accent/60", dot: "bg-accent" },
     pages: [{ href: "/video-downloader", label: "All sites" }, ...PLATFORMS.map((p) => ({ href: `/${p.slug}`, label: `${p.short} downloader` }))],
   },
+  {
+    id: "compress",
+    name: "Video Compressor",
+    short: "Compress",
+    href: `/${COMPRESS_SLUG}`,
+    tagline: "Smaller files for any app",
+    body: "Shrink a video for WhatsApp, Discord, email or Instagram, or to any size in MB. See the size before you start, guaranteed under the limit.",
+    points: ["WhatsApp, Discord, email presets", "Any size in MB, guaranteed", "Two-pass, stays sharp", "Share straight to apps"],
+    cta: "Compress a video",
+    tone: { tile: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-300", text: "text-emerald-600 dark:text-emerald-300", ring: "hover:border-emerald-500/60", dot: "bg-emerald-500" },
+    pages: COMPRESS_PAGES.map((p) => ({ href: `/${p.slug}`, label: p.nav })),
+  },
 ];
 
-/** Tools in the order a creator uses them: get the video, find clips, frame them, caption them. */
-export const WORKFLOW: ToolId[] = ["download", "clips", "reframe", "captions"];
+/** Tools in the order a creator uses them: get the video, find clips, frame them, caption them, send them. */
+export const WORKFLOW: ToolId[] = ["download", "clips", "reframe", "captions", "compress"];
 
 export const toolById = (id: ToolId) => TOOLS.find((t) => t.id === id)!;
 
@@ -97,6 +110,7 @@ export function toolOfSlug(slug: string): ToolId | null {
   if (CLIP_PAGES.some((p) => p.slug === slug)) return "clips";
   if (CAPTION_PAGES.some((p) => p.slug === slug)) return "captions";
   if (TOOL_PAGES.some((p) => p.slug === slug)) return "reframe";
+  if (COMPRESS_PAGES.some((p) => p.slug === slug)) return "compress";
   if (slug === "video-downloader" || PLATFORMS.some((p) => p.slug === slug)) return "download";
   return null;
 }

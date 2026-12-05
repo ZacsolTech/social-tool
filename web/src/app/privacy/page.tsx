@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Privacy Policy", description: `How ${SITE.name} handles your data: downloads are never stored, uploads are deleted within 24 hours and never used to train AI.`, alternates: { canonical: "/privacy" } };
+export const metadata: Metadata = pageMeta({ title: "Privacy Policy", description: `How ${SITE.name} handles your data: downloads are never stored, uploads are deleted within 24 hours and never used to train AI.`, path: "/privacy" });
 
 export default function Page() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 27, 2026">
+    <LegalPage title="Privacy Policy" updated="December 4, 2026">
       <p>This policy explains what {SITE.name} collects when you use the site and what we do with it. The short version: as little as possible.</p>
       <h2>Links and files</h2>
       <p>
@@ -19,6 +20,13 @@ export default function Page() {
         The Reframe tool needs your video on our server to convert it. Uploads and finished videos are stored privately, are never
         shared, listed or used to train AI, and are <strong>deleted automatically within 24 hours</strong>. The AI that frames your video
         (face, object, text and speech detection) runs on our own servers. Your video is not sent to any AI company.
+      </p>
+      <h2>Videos you upload (Video Compressor)</h2>
+      <p>
+        The Video Compressor needs your video on our server to compress it. The video and the compressed file are stored privately,
+        are never shared, listed or used to train AI, and are <strong>deleted automatically within 24 hours</strong>. Compression runs
+        entirely on our own servers; no AI company is involved. The compressed file leaves out hidden metadata such as the GPS
+        location your phone may have saved in the original.
       </p>
       <h2>Videos you upload (Captions and AI Clips)</h2>
       <p>

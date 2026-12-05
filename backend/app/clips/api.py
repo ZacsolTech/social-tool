@@ -12,9 +12,11 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
+
 from ..captions import languages, llm, stt
 from ..captions.styles import Style, preset_style, presets_public
 from ..config import get_settings
+from ..fields import Title
 from ..reframe import jobs as rjobs
 from ..reframe import uploads
 from ..reframe.api import _disposition, _ip, serve_path
@@ -161,7 +163,7 @@ class JobIn(FindIn):
     language: str = Field("auto", max_length=10)
     range_start: float = Field(0.0, ge=0)
     range_end: float | None = Field(None, gt=0)
-    title: str | None = Field(None, max_length=200)
+    title: Title = None
 
     @field_validator("language")
     @classmethod
@@ -280,7 +282,7 @@ class LookPatch(BaseModel):
 class ClipPatch(BaseModel):
     start: float | None = Field(None, ge=0)
     end: float | None = Field(None, gt=0)
-    title: str | None = Field(None, max_length=200)
+    title: Title = None
     hook: str | None = Field(None, max_length=140)
     description: str | None = Field(None, max_length=1000)
     hashtags: list[str] | None = Field(None, max_length=12)

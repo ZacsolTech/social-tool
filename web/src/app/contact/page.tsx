@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { LegalPage } from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Contact", description: `Contact the ${SITE.name} team: questions, feedback or a problem with AI Clips, Captions, Reframe or the video downloader. We reply within two days.`, alternates: { canonical: "/contact" } };
+export const metadata: Metadata = pageMeta({ title: "Contact", description: `Contact the ${SITE.name} team: questions, feedback or a problem with AI Clips, Captions, Reframe, the Video Compressor or the video downloader. We reply within two days.`, path: "/contact" });
 
 export default function Page() {
   return (

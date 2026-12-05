@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, ChevronDown, CircleAlert, Copy, Download, FileText, LoaderCircle, Pencil, RotateCcw, Sparkles, Subtitles } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Copy, Download, FileText, LoaderCircle, Pencil, RotateCcw, Shrink, Sparkles, Subtitles } from "lucide-react";
 import { useState } from "react";
 import { formatBytes } from "@/lib/api";
 import type { Clip } from "@/lib/clips";
@@ -59,6 +59,7 @@ export function ClipCard({
   onEdit,
   onRetry,
   onCaptions,
+  onCompress,
 }: {
   clip: Clip;
   sourceAspect: number;
@@ -66,6 +67,7 @@ export function ClipCard({
   onEdit: () => void;
   onRetry: () => void;
   onCaptions: () => void;
+  onCompress: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -213,6 +215,11 @@ export function ClipCard({
           {ready && (
             <button type="button" onClick={onCaptions} className="inline-flex items-center gap-1 text-muted transition hover:text-fg">
               <Subtitles className="size-3.5" /> Edit captions word by word
+            </button>
+          )}
+          {ready && (
+            <button type="button" onClick={onCompress} className="inline-flex items-center gap-1 text-muted transition hover:text-fg">
+              <Shrink className="size-3.5" /> Compress for WhatsApp
             </button>
           )}
         </div>

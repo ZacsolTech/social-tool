@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from pydantic import BaseModel, Field, field_validator
 
 from ..config import get_settings
+from ..fields import FileName, Title
 from ..stream import _parse_range
 from . import jobs, uploads
 from .detect import COCO, SYNONYMS, class_id
@@ -87,7 +88,7 @@ async def config() -> dict:
 
 
 class UploadIn(BaseModel):
-    filename: str = Field(max_length=300)
+    filename: FileName
     size: int = Field(gt=0)
 
 
@@ -198,7 +199,7 @@ class JobIn(BaseModel):
     position: float = Field(0.5, ge=0, le=1)
     trim_start: float = Field(0.0, ge=0)
     trim_end: float | None = Field(None, gt=0)
-    title: str | None = Field(None, max_length=200)
+    title: Title = None
 
     @field_validator("aspects", mode="before")
     @classmethod

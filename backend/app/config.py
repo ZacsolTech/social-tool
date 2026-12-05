@@ -118,6 +118,15 @@ class Settings(BaseSettings):
     clips_queue_max: int = 20
     clips_active_per_ip: int = 1                # videos one visitor can have in progress at once
 
+    # ---- Video Compressor. See app/compress/. Uses the shared uploads and the downloader's links.
+    compress_max_duration_sec: int = 60 * 60   # longest part of a video one job may compress
+    compress_daily_per_ip: int = 40             # compressions per visitor per 24 h (re-runs included)
+    compress_workers: int = 1                   # videos encoded at the same time (CPU heavy)
+    compress_queue_max: int = 30
+    compress_active_per_ip: int = 2             # videos one visitor can have in progress at once
+    compress_max_target_mb: int = 2000          # biggest custom size target
+    compress_threads: int = 0                   # encoder threads per job (0 = ffmpeg decides)
+
 
 @lru_cache
 def get_settings() -> Settings:

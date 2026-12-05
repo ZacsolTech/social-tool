@@ -169,6 +169,88 @@ export const CLIP_PAGES: ClipPage[] = [
     ],
     faqs: common,
   },
+  {
+    slug: "ai-video-clipper",
+    nav: "AI video clipper",
+    title: "AI Video Clipper: Auto Clip Maker, Free",
+    h1: "The AI video clipper that edits like a pro",
+    highlight: "edits like a pro",
+    description:
+      "Free AI video clipper: auto-clip long videos into short, captioned highlights. Each clip gets a virality score, a hook title and hashtags. No watermark.",
+    intro:
+      "Clipping by hand means scrubbing, cutting, reframing and captioning, one clip at a time. The AI clipper does all of it at once: it finds the highlights, cuts them cleanly, frames them and captions every word.",
+    preset: {},
+    howTo: steps("Upload any long video, or paste a YouTube, Facebook, Instagram or X link."),
+    tips: [
+      { title: "Auto clip, then fine-tune", body: "Let the AI pick, then nudge any start or end by a sentence. Only that clip is re-made, in seconds." },
+      { title: "Scores you can trust", body: "Every clip shows its hook, flow, value and shareability scores, plus the reason in one line." },
+      { title: "Ready to post", body: "Clips come with a title, a description and hashtags written in your video's language." },
+    ],
+    faqs: [
+      { q: "What is an AI video clipper?", a: "A tool that watches a long video for you and cuts out the moments worth posting as short clips. This one also makes them vertical, keeps the speaker in frame and adds captions, so each clip is ready for TikTok, Reels or Shorts." },
+      ...common,
+    ],
+  },
+  {
+    slug: "youtube-to-tiktok",
+    nav: "YouTube to TikTok",
+    title: "YouTube to TikTok: Turn Videos Into TikToks With AI",
+    h1: "Turn YouTube videos into TikToks",
+    highlight: "TikToks",
+    description:
+      "Paste a YouTube link and get TikToks: AI picks the best moments, makes them 9:16 with the speaker in frame and adds bold captions. Free, no watermark.",
+    intro:
+      "Your YouTube library is a TikTok backlog. Paste a link and AI turns the best moments into vertical, captioned TikToks with a hook on screen, clear of TikTok's buttons.",
+    preset: { source: "link", style: "bold-pop" },
+    howTo: steps("Paste the YouTube link (videos, lives and podcasts all work), or upload the file."),
+    tips: [
+      { title: "Clear of the buttons", body: "Faces and captions stay out of the area TikTok covers with its like, comment and share buttons." },
+      { title: "TikTok-style captions", body: "Bold word-by-word captions with emojis, the style that keeps viewers reading with the sound off." },
+      { title: "Short or long", body: "Pick under 30 seconds for loops, or up to 3 minutes for TikTok's longer videos." },
+    ],
+    faqs: [
+      { q: "Can I post YouTube clips on TikTok?", a: "Yes, if the video is yours or you have permission to reuse it. Paste your own YouTube link, and Klyprima turns the best parts into vertical TikToks for you." },
+      ...common,
+    ],
+  },
+  {
+    slug: "stream-to-clips",
+    nav: "Stream highlights",
+    title: "Livestream to Clips: AI Finds Your Stream Highlights",
+    h1: "Your stream's best moments, clipped",
+    highlight: "best moments",
+    description:
+      "Turn a livestream or VOD into short highlight clips. AI finds the funniest, most heated and most useful moments and makes them vertical with captions. Free.",
+    intro:
+      "Hours of stream, a few minutes of gold. Upload your VOD or paste a YouTube link to the stream, and AI finds the highlights, frames your facecam and gameplay for 9:16, and captions them.",
+    preset: { length: "short" },
+    howTo: steps("Upload your stream recording (VOD export), or paste the YouTube link to the stream."),
+    tips: [
+      { title: "Facecam + gameplay", body: "Smart Reframe finds your webcam box and stacks it above the game, the layout streamers use on Shorts." },
+      { title: "Search one segment", body: "Streams are long. Set a start and end time to search only the part you want, up to 90 minutes at once." },
+      { title: "Topic search", body: "Type a topic (\"boss fight\", \"Q&A\") and AI only returns clips about it." },
+    ],
+    faqs: common,
+  },
+  {
+    slug: "lecture-to-clips",
+    nav: "Lectures & talks",
+    title: "Lecture & Talk to Short Clips: Free AI Clipper",
+    h1: "Turn lectures and talks into short clips",
+    highlight: "short clips",
+    description:
+      "Cut lectures, webinars, courses, sermons and Islamic talks into short clips that teach one idea each. AI picks them, adds captions and titles. Free.",
+    intro:
+      "A great lecture has dozens of moments that stand on their own. AI finds the ones that teach one clear idea, cuts them on full sentences and captions them, in English, Urdu, Hindi, Arabic and more.",
+    preset: { length: "long" },
+    howTo: steps("Upload the lecture, webinar or talk, or paste its YouTube link."),
+    tips: [
+      { title: "One idea per clip", body: "The AI favours moments with a clear question and answer, so every clip makes sense on its own." },
+      { title: "Room for a story", body: "Pick 60 to 90 seconds (or up to 3 minutes) so explanations aren't cut short." },
+      { title: "Your language", body: "Urdu in Nastaliq, Arabic right-to-left, Hindi and Roman Urdu captions, with titles in the same language." },
+    ],
+    faqs: common,
+  },
 ];
 
 export const clipPageBySlug = (slug: string) => CLIP_PAGES.find((p) => p.slug === slug);

@@ -17,6 +17,7 @@ import {
   Palette,
   RefreshCw,
   Rocket,
+  Shrink,
   Share2,
   Sparkles,
   X,
@@ -52,6 +53,7 @@ import {
 } from "@/lib/captions";
 import { type CStyle, type CTranscript, lineIndexAt, wordCount } from "@/lib/captionsCore";
 import type { CaptionPreset } from "@/lib/captionTools";
+import { compressHref } from "@/lib/compress";
 import { extractUrl } from "@/lib/platforms";
 import {
   CAPTIONS_REFRAME_KEY,
@@ -1022,6 +1024,7 @@ function ExportPanel({
 }) {
   const rendering = job.state === "rendering" || (job.task === "render" && ACTIVE.includes(job.state));
   const working = ACTIVE.includes(job.state);
+  const router = useRouter();
   const [canShare, setCanShare] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -1087,6 +1090,13 @@ function ExportPanel({
               </button>
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => router.push(compressHref({ kind: "captions", job: job.id, title: job.title, url: job.output!.url }))}
+            className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-muted transition hover:text-fg"
+          >
+            <Shrink className="size-3.5" /> Too big to send? Compress it for WhatsApp, Discord or email
+          </button>
         </div>
       )}
       {job.files && (

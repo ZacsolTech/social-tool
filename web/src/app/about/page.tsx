@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { TOOLS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `${SITE.name} is a free AI studio for creators: AI Clips turns long videos into Shorts, plus AI Captions, Smart Reframe and a video downloader.`,
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMeta({ title: "About", description: `${SITE.name} is a free AI studio for creators: AI Clips turns long videos into Shorts, plus AI Captions, Smart Reframe, a Video Compressor and a video downloader.`, path: "/about" });
 
 export default function Page() {
   return (
@@ -27,8 +24,9 @@ export default function Page() {
         ))}
       </ul>
       <p>
-        The tools hand off to each other. A downloaded video opens in AI Clips or Reframe with one click, and a clip opens in the
-        caption editor with its words already there. Coming next: splitting and merging clips.
+        The tools hand off to each other. A downloaded video opens in AI Clips or Reframe with one click, a clip opens in the
+        caption editor with its words already there, and any finished video can be compressed for WhatsApp, Discord or email in one
+        tap. Coming next: splitting and merging clips.
       </p>
       <h2>Built for every language</h2>
       <p>

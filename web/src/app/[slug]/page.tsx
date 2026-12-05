@@ -3,41 +3,32 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CaptionLanding } from "@/components/captions/CaptionLanding";
 import { ClipLanding } from "@/components/clips/ClipLanding";
+import { CompressLanding } from "@/components/compress/CompressLanding";
 import { JsonLd } from "@/components/JsonLd";
 import { ClosingCta } from "@/components/marketing";
 import { ToolLanding } from "@/components/reframe/ToolLanding";
 import { FaqSection, Features, Hero, HowItWorks, PlatformStrip, Tips, ToolsShowcase, faqJsonLd } from "@/components/sections";
 import { CAPTION_PAGES, captionPageBySlug } from "@/lib/captionTools";
 import { CLIP_PAGES, clipPageBySlug } from "@/lib/clipTools";
+import { COMPRESS_PAGES, compressPageBySlug } from "@/lib/compressTools";
 import { CONTENT } from "@/lib/content";
 import { PLATFORMS, bySlug } from "@/lib/platforms";
+import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { TOOL_PAGES, toolBySlug } from "@/lib/tools";
 
 export function generateStaticParams() {
-  return [...PLATFORMS.map((p) => ({ slug: p.slug })), ...TOOL_PAGES.map((t) => ({ slug: t.slug })), ...CAPTION_PAGES.map((t) => ({ slug: t.slug })), ...CLIP_PAGES.map((t) => ({ slug: t.slug }))];
+  return [...PLATFORMS.map((p) => ({ slug: p.slug })), ...TOOL_PAGES.map((t) => ({ slug: t.slug })), ...CAPTION_PAGES.map((t) => ({ slug: t.slug })), ...CLIP_PAGES.map((t) => ({ slug: t.slug })), ...COMPRESS_PAGES.map((t) => ({ slug: t.slug }))];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const tool = toolBySlug(slug) ?? captionPageBySlug(slug) ?? clipPageBySlug(slug);
-  if (tool) {
-    return {
-      title: { absolute: `${tool.title} | ${SITE.name}` },
-      description: tool.description,
-      alternates: { canonical: `/${tool.slug}` },
-      openGraph: { title: tool.title, description: tool.description, url: `/${tool.slug}` },
-    };
-  }
+  const tool = toolBySlug(slug) ?? captionPageBySlug(slug) ?? clipPageBySlug(slug) ?? compressPageBySlug(slug);
+  if (tool) return pageMeta({ title: tool.title, description: tool.description, path: `/${tool.slug}` });
   const p = bySlug(slug);
   if (!p) return {};
   const c = CONTENT[p.id];
-  return {
-    title: { absolute: `${c.title} | ${SITE.name}` },
-    description: c.description,
-    alternates: { canonical: `/${p.slug}` },
-    openGraph: { title: c.title, description: c.description, url: `/${p.slug}` },
-  };
+  return pageMeta({ title: c.title, description: c.description, path: `/${p.slug}` });
 }
 
 /** Every slug is prerendered (generateStaticParams). Reading `params` inside a Suspense boundary keeps
@@ -58,6 +49,8 @@ async function SlugContent({ params }: { params: PageProps<"/[slug]">["params"] 
   if (captions) return <CaptionLanding page={captions} />;
   const clips = clipPageBySlug(slug);
   if (clips) return <ClipLanding page={clips} />;
+  const compress = compressPageBySlug(slug);
+  if (compress) return <CompressLanding page={compress} />;
 
   const p = bySlug(slug);
   if (!p) notFound();

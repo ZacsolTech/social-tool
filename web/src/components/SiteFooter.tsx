@@ -7,7 +7,7 @@ import { ToolTile } from "./ToolIcon";
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_repeat(5,1fr)]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 xl:grid-cols-[1.5fr_repeat(6,1fr)]">
         <div className="max-w-sm">
           <Logo />
           <p className="mt-3 text-sm text-muted">{SITE.tagline}</p>

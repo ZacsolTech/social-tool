@@ -1,4 +1,4 @@
-"""Klyprima API: social video downloader, Reframe (landscape -> portrait), Captions and AI Clips tools."""
+"""Klyprima API: social video downloader, Reframe (landscape -> portrait), Captions, AI Clips and Compressor tools."""
 
 from __future__ import annotations
 
@@ -28,6 +28,8 @@ from . import jobs, vmux
 from .captions import api as captions_api
 from .captions import jobs as captions_jobs
 from .clips import api as clips_api
+from .compress import api as compress_api
+from .compress import jobs as compress_jobs
 from .clips import jobs as clips_jobs
 from .reframe import api as reframe_api
 from .reframe import jobs as reframe_jobs
@@ -47,6 +49,7 @@ async def _janitor() -> None:
         await asyncio.to_thread(reframe_jobs.prune, settings.reframe_ttl_sec)
         await asyncio.to_thread(captions_jobs.prune, settings.reframe_ttl_sec)
         await asyncio.to_thread(clips_jobs.prune, settings.reframe_ttl_sec)
+        await asyncio.to_thread(compress_jobs.prune, settings.reframe_ttl_sec)
         await asyncio.to_thread(reframe_uploads.prune, settings.reframe_ttl_sec)
 
 
@@ -85,6 +88,7 @@ app.add_middleware(
 app.include_router(reframe_api.router)
 app.include_router(captions_api.router)
 app.include_router(clips_api.router)
+app.include_router(compress_api.router)
 
 
 # ---------------------------------------------------------------- helpers
@@ -177,7 +181,8 @@ class ResolveIn(BaseModel):
 async def health() -> dict[str, Any]:
     return {"ok": True, "cached": len(cache), "reframe_jobs": len(reframe_jobs._jobs), "reframe_waiting": len(reframe_jobs._waiting),
             "captions_jobs": len(captions_jobs._jobs), "captions_waiting": len(captions_jobs._waiting),
-            "clips_jobs": len(clips_jobs._jobs), "clips_waiting": len(clips_jobs._waiting)}
+            "clips_jobs": len(clips_jobs._jobs), "clips_waiting": len(clips_jobs._waiting),
+            "compress_jobs": len(compress_jobs._jobs), "compress_waiting": len(compress_jobs._waiting)}
 
 
 @app.get("/api/platforms")

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { CAPTION_PAGES } from "@/lib/captionTools";
 import { CLIP_PAGES } from "@/lib/clipTools";
+import { COMPRESS_PAGES } from "@/lib/compressTools";
 import { CONTENT } from "@/lib/content";
 import { PLATFORMS } from "@/lib/platforms";
 import { SITE } from "@/lib/site";
@@ -19,6 +20,8 @@ for (const p of CAPTION_PAGES)
   CARDS[p.slug] = { tool: "AI Captions", color: "#f59e0b", h1: p.h1, highlight: p.highlight, points: ["Checked twice by AI", "40+ languages", "MP4 & SRT", "Free"] };
 for (const p of TOOL_PAGES)
   CARDS[p.slug] = { tool: "Smart Reframe", color: "#0ea5e9", h1: p.h1, highlight: p.highlight, points: ["Follows the speaker", "9:16, 4:5, 1:1", "Up to 1080p", "No watermark"] };
+for (const p of COMPRESS_PAGES)
+  CARDS[p.slug] = { tool: "Video Compressor", color: "#10b981", h1: p.h1, highlight: p.highlight, points: ["Any size in MB", "WhatsApp & Discord", "Stays sharp", "No watermark"] };
 for (const p of PLATFORMS) {
   const c = CONTENT[p.id];
   CARDS[p.slug] = { tool: `${p.short} Downloader`, color: "#ff6a3d", h1: c.h1, highlight: c.highlight, points: ["HD MP4", "MP3", "No watermark", "No sign-up"] };

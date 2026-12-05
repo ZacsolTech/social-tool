@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   Music,
   RotateCcw,
+  Shrink,
   Sparkles,
   Subtitles,
   Video,
@@ -26,6 +27,7 @@ import { CAPTIONS_HANDOFF_KEY, type CaptionsHandoff } from "@/lib/captions";
 import { CAPTIONS_SLUG } from "@/lib/captionTools";
 import { CLIPS_HANDOFF_KEY, type ClipsHandoff } from "@/lib/clips";
 import { CLIPS_SLUG } from "@/lib/clipTools";
+import { compressHref } from "@/lib/compress";
 import { byId } from "@/lib/platforms";
 import { HANDOFF_KEY, type LinkHandoff, writeSession } from "@/lib/reframe";
 import { REFRAME_SLUG } from "@/lib/tools";
@@ -128,7 +130,10 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
               <CircleAlert className="mt-0.5 size-4 shrink-0" /> {item.error}
             </p>
           ) : (
-            <OptionGroups item={item} status={status} waitLeft={waitLeft[item.index] ?? 0} onStart={(o) => start(item, o)} />
+            <>
+              <OptionGroups item={item} status={status} waitLeft={waitLeft[item.index] ?? 0} onStart={(o) => start(item, o)} />
+              {item.options.some((o) => o.kind === "video") && <CompressLink data={data} item={item} />}
+            </>
           )}
         </div>
       </div>
@@ -136,6 +141,35 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
       {!item.error && item.options.some((o) => o.kind === "video") && <MakeVertical data={data} item={item} />}
       {anyStarted && <AfterDownload onReset={onReset} data={data} item={item} />}
     </div>
+  );
+}
+
+/** "Too big to send?": hand the link to the compressor (no re-pasting, the server re-uses the resolved link). */
+function CompressLink({ data, item }: { data: Resolved; item: Item }) {
+  const router = useRouter();
+  function go() {
+    router.push(
+      compressHref({
+        kind: "link",
+        token: data.token,
+        index: item.index,
+        title: item.title || data.title,
+        thumbnail: item.thumbnail,
+        duration: item.duration,
+        width: item.width,
+        height: item.height,
+      }),
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={go}
+      className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-fg"
+    >
+      <Shrink className="size-4 text-emerald-600 dark:text-emerald-300" />
+      Too big to send? <span className="underline underline-offset-2">Compress it for WhatsApp, Discord or email</span>
+    </button>
   );
 }
 
