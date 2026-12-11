@@ -42,6 +42,8 @@ def _limit(request: Request, bucket: str, per_min: int) -> None:
 
 
 def _daily_quota(request: Request) -> None:
+    if get_settings().compress_daily_per_ip <= 0:  # 0 = no limit
+        return
     q = _daily[_ip(request)]
     now = time.time()
     while q and now - q[0] > 86400:

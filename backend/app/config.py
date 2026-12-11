@@ -60,7 +60,7 @@ class Settings(BaseSettings):
     reframe_allow_links: bool = True         # "paste a link" / "Make it vertical" from the downloader
     reframe_workers: int = 1                 # videos processed at the same time (CPU heavy: ~1 per 4 vCPU)
     reframe_queue_max: int = 25              # waiting jobs before new ones are refused
-    reframe_daily_per_ip: int = 40           # new jobs per visitor per 24 h (re-renders don't count)
+    reframe_daily_per_ip: int = 0            # new jobs per visitor per 24 h (0 = no limit)
     reframe_ttl_sec: int = 24 * 3600         # uploads and results are deleted after this long
     # Save every tool's jobs and uploads next to their files (app/persist.py) and load them again at start-up,
     # so a restart or deploy loses nothing. Needs DATA_DIR (/.tmp in Docker) on a persistent disk: a Railway
@@ -104,9 +104,9 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = Field(None, validation_alias=AliasChoices("CF_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"))
     anthropic_model: str = "claude-opus-5-5"
     captions_max_duration_sec: int = 60 * 60    # longest video the caption tool accepts
-    captions_daily_per_ip: int = 30             # new transcriptions per visitor per 24 h
-    captions_ai_daily_per_ip: int = 60          # AI text actions (translate, highlights...) per visitor per 24 h
-    captions_renders_per_hour: int = 40         # burned-in exports per visitor per hour
+    captions_daily_per_ip: int = 0              # new transcriptions per visitor per 24 h
+    captions_ai_daily_per_ip: int = 0           # AI text actions (translate, highlights...) per visitor per 24 h
+    captions_renders_per_hour: int = 0          # burned-in exports per visitor per hour
     captions_workers: int = 2                   # jobs worked on at the same time
     captions_queue_max: int = 40
     captions_threads: int = 4                   # CPU threads for the local speech model
@@ -115,16 +115,16 @@ class Settings(BaseSettings):
     # ---- AI Clips (long video -> short clips). See app/clips/. Uses the caption tool's speech-to-text and
     # text AI keys, and Reframe's models.
     clips_max_duration_sec: int = 90 * 60       # longest part of a video one project can search
-    clips_daily_per_ip: int = 10                # new videos per visitor per 24 h
-    clips_finds_per_day: int = 30               # "find again" with other settings per visitor per 24 h
-    clips_renders_per_hour: int = 80            # clip re-renders (editor) per visitor per hour
+    clips_daily_per_ip: int = 0                 # new videos per visitor per 24 h
+    clips_finds_per_day: int = 0                # "find again" with other settings per visitor per 24 h
+    clips_renders_per_hour: int = 0             # clip re-renders (editor) per visitor per hour
     clips_workers: int = 1                      # videos worked on at the same time (CPU heavy)
     clips_queue_max: int = 20
     clips_active_per_ip: int = 1                # videos one visitor can have in progress at once
 
     # ---- Video Compressor. See app/compress/. Uses the shared uploads and the downloader's links.
     compress_max_duration_sec: int = 60 * 60   # longest part of a video one job may compress
-    compress_daily_per_ip: int = 40             # compressions per visitor per 24 h (re-runs included)
+    compress_daily_per_ip: int = 0              # compressions per visitor per 24 h (re-runs included)
     compress_workers: int = 1                   # videos encoded at the same time (CPU heavy)
     compress_queue_max: int = 30
     compress_active_per_ip: int = 2             # videos one visitor can have in progress at once

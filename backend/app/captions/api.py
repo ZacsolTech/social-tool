@@ -40,6 +40,8 @@ def _limit(request: Request, bucket: str, per_min: int) -> None:
 
 
 def _quota(request: Request, bucket: str, limit: int, seconds: int, message: str) -> None:
+    if limit <= 0:  # 0 = no limit
+        return
     q = _window[(bucket, _ip(request))]
     now = time.time()
     while q and now - q[0] > seconds:
