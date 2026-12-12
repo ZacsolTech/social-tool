@@ -12,20 +12,13 @@ const MARK: Record<string, string> = {
   twitch: "Tw",
 };
 
-/** Simple monogram badge (we don't ship platform logos). */
-export function PlatformBadge({ platform, size = 28 }: { platform: Pick<Platform, "id" | "color" | "name">; size?: number }) {
+/** A small neutral monogram that names the detected platform (we don't ship platform logos). */
+export function PlatformBadge({ platform, size = 28 }: { platform: Pick<Platform, "id" | "name">; size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-grid shrink-0 place-items-center rounded-lg font-medium text-white"
-      style={{
-        width: size,
-        height: size,
-        background: platform.color,
-        fontSize: size * 0.42,
-        letterSpacing: "-0.02em",
-        boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12)",
-      }}
+      className="inline-grid shrink-0 place-items-center rounded-md bg-raised font-mono text-muted"
+      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.4) }}
     >
       {MARK[platform.id] ?? platform.name[0]}
     </span>

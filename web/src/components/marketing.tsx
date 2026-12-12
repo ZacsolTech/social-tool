@@ -1,5 +1,4 @@
-import { ArrowRight, BadgeCheck, Languages, ShieldCheck, Timer, UserX } from "lucide-react";
-import { SITE } from "@/lib/site";
+import { ArrowRight } from "lucide-react";
 import { ClipFrame, type ClipFrameProps } from "./ClipFrame";
 import { SectionHeading } from "./sections";
 
@@ -7,56 +6,10 @@ import { SectionHeading } from "./sections";
 
 /** Plain facts under the main tool. Every item is true of the service (no invented numbers). */
 export function TrustRow() {
-  const items = [
-    { icon: BadgeCheck, text: "No watermark" },
-    { icon: UserX, text: "No sign-up" },
-    { icon: Languages, text: "40+ languages" },
-    { icon: Timer, text: "Videos up to 90 min" },
-    { icon: ShieldCheck, text: "Deleted within 24 h" },
-  ];
   return (
-    <ul className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-      {items.map((it) => (
-        <li key={it.text} className="inline-flex items-center gap-2">
-          <it.icon className="size-4 text-subtle" /> {it.text}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* ------------------------------------------------------------- use cases */
-
-const USE_CASES = [
-  "Podcasts",
-  "Interviews",
-  "Livestreams",
-  "Lectures",
-  "Webinars",
-  "Islamic talks",
-  "Vlogs",
-  "Gaming",
-  "Sports talk",
-  "Online courses",
-  "News shows",
-  "Motivational talks",
-  "Product demos",
-  "Urdu & Hindi shows",
-];
-
-/** What people clip, as one quiet line. */
-export function UseCaseMarquee() {
-  return (
-    <section aria-label="What creators clip" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-      <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-baseline sm:gap-8">
-        <p className="shrink-0 text-sm text-subtle">Made for every kind of long video</p>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted">
-          {USE_CASES.map((u) => (
-            <li key={u}>{u}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <p className="mx-auto mt-4 max-w-3xl text-sm text-subtle">
+      No watermark · No sign-up · 40+ languages · Videos up to 90 min · Deleted within 24 h
+    </p>
   );
 }
 
@@ -141,7 +94,6 @@ export function ClosingCta({ href, label, title, body }: { href: string; label: 
           >
             {label} <ArrowRight className="size-4" />
           </a>
-          <p className="text-xs text-subtle">Free · No watermark · No sign-up · {SITE.name}</p>
         </div>
       </div>
     </section>

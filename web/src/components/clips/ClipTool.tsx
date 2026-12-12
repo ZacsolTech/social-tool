@@ -12,9 +12,9 @@ import {
   Link2,
   LoaderCircle,
   RefreshCw,
+  Scissors,
   Search,
   SlidersHorizontal,
-  Wand2,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -305,7 +305,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
               disabled={!ready || submitting}
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:translate-y-0 disabled:opacity-60"
             >
-              {submitting || (source.kind === "file" && !source.uploadId && !source.error) ? <LoaderCircle className="size-5 animate-spin" /> : <Wand2 className="size-5" />}
+              {submitting || (source.kind === "file" && !source.uploadId && !source.error) ? <LoaderCircle className="size-5 animate-spin" /> : <Scissors className="size-5" />}
               {source.kind === "file" && !source.uploadId
                 ? source.error
                   ? "Upload failed"

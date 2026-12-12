@@ -21,7 +21,6 @@
   --ok: #16a34a;
   --danger: #dc2626;
   --shadow: 0 1px 2px rgba(31, 27, 22, 0.05);
-  --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.07);
   color-scheme: light;
 }
 
@@ -42,7 +41,6 @@
   --ok: #4cc38a;
   --danger: #e5484d;
   --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }
 
@@ -65,7 +63,6 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --shadow-card: var(--shadow);
-  --shadow-float: var(--shadow-float);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -156,9 +153,6 @@ video:-webkit-full-screen {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-
-/* Figures line up */
-.tabular { font-variant-numeric: tabular-nums; }
 
 /* One icon weight everywhere (lucide) */
 svg.lucide { stroke-width: 1.5; }

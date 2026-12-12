@@ -1,13 +1,11 @@
 "use client";
 
-import clsx from "clsx";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { FEATURED, TOOLS, type ToolId, toolOfSlug } from "@/lib/catalog";
-import { TOOL_ICONS, ToolTile } from "./ToolIcon";
+import { FEATURED, TOOLS, toolOfSlug } from "@/lib/catalog";
 
 /** Phone menu: a button that opens every tool with its pages. */
 export function MobileMenu() {
@@ -41,49 +39,30 @@ export function MobileMenu() {
         createPortal(
           <div
             id="mobile-menu"
-            className="animate-in fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto border-t border-line bg-bg px-4 pb-10 pt-4 sm:top-16 md:hidden"
+            className="animate-in fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto border-t border-line bg-bg px-4 pb-10 pt-2 sm:top-16 md:hidden"
           >
-            <nav aria-label="Tools" className="space-y-2">
+            <nav aria-label="Tools" className="divide-y divide-line border-b border-line">
               {TOOLS.map((t) => (
-                <details
-                  key={t.id}
-                  open={t.featured}
-                  className={clsx(
-                    "group rounded-2xl border bg-elev",
-                    "border-line",
-                  )}
-                >
-                  <summary className="flex cursor-pointer items-center gap-3 p-3">
-                    <ToolTile tool={t} />
+                <details key={t.id} open={t.featured} className="group">
+                  <summary className="flex cursor-pointer items-center gap-3 py-4">
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium tracking-tight">
-                        {t.name}
-                      </span>
-                      <span className="block text-xs text-muted">
-                        {t.tagline}
-                      </span>
+                      <span className="block font-medium">{t.name}</span>
+                      <span className="block text-sm text-muted">{t.tagline}</span>
                     </span>
-                    <ChevronDown className="size-4 shrink-0 text-subtle transition-[color,background-color,border-color,transform] group-open:rotate-180" />
+                    <ChevronDown className="size-4 shrink-0 text-subtle transition-transform group-open:rotate-180" />
                   </summary>
-                  <div className="border-t border-line px-3 pb-3 pt-2">
+                  <div className="pb-4">
                     <Link
                       href={t.href}
                       onClick={() => setOpen(false)}
-                      className={clsx(
-                        "mb-2 block rounded-xl px-3 py-2 text-center text-sm font-medium",
-                        t.featured ? "bg-accent text-accent-fg" : "bg-fg text-bg",
-                      )}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink"
                     >
-                      {t.cta}
+                      {t.cta} <ArrowRight className="size-4" />
                     </Link>
-                    <ul className="grid grid-cols-2 gap-1 text-sm">
+                    <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm">
                       {t.pages.map((p) => (
                         <li key={p.href}>
-                          <Link
-                            href={p.href}
-                            onClick={() => setOpen(false)}
-                            className="block truncate rounded-lg px-2 py-1.5 text-muted hover:bg-bg hover:text-fg"
-                          >
+                          <Link href={p.href} onClick={() => setOpen(false)} className="block truncate py-1.5 text-muted hover:text-fg">
                             {p.label}
                           </Link>
                         </li>
@@ -93,7 +72,7 @@ export function MobileMenu() {
                 </details>
               ))}
             </nav>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm text-muted">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
               {[
                 ["/about", "About"],
                 ["/contact", "Contact"],
@@ -143,15 +122,9 @@ export function MobileFeatured() {
   return (
     <Link
       href={t.href}
-      className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
+      className="inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-accent px-3 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
     >
-      <ToolIcon id={t.id} className="size-4" />
       Try {t.name}
     </Link>
   );
-}
-
-function ToolIcon({ id, className }: { id: ToolId; className?: string }) {
-  const Icon = TOOL_ICONS[id];
-  return <Icon className={className} />;
 }

@@ -10,7 +10,6 @@ export type CaptionPage = {
   nav: string;
   title: string;
   h1: string;
-  highlight: string;
   description: string;
   intro: string;
   preset: CaptionPreset;
@@ -56,7 +55,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Auto captions",
     title: "Free Auto Caption Generator: AI Video Captions",
     h1: "Add captions to any video, automatically",
-    highlight: "automatically",
     description:
       "Free AI caption generator: accurate, animated word-by-word captions in 40+ languages, checked twice by AI. Urdu, Hindi, English. Export MP4 or SRT.",
     intro:
@@ -78,7 +76,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Urdu subtitles",
     title: "Add Urdu Subtitles to Video Free (Nastaliq)",
     h1: "Urdu subtitles, written beautifully",
-    highlight: "written beautifully",
     description:
       "Automatically add Urdu subtitles to any video, drawn in proper Nastaliq script with correct right-to-left order. Edit, style and download MP4 or SRT. Free.",
     intro:
@@ -97,7 +94,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Roman Urdu captions",
     title: "Roman Urdu Caption Generator: Free Auto Subs",
     h1: "Roman Urdu captions, automatically",
-    highlight: "automatically",
     description:
       "Turn Urdu speech into Roman Urdu captions (kya haal hai) the way people type on social media. Word-by-word highlights, emojis, free MP4 and SRT download.",
     intro:
@@ -116,7 +112,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Hindi & Hinglish",
     title: "Hindi Subtitle Generator: Hindi & Hinglish, Free",
     h1: "Hindi and Hinglish captions in a minute",
-    highlight: "in a minute",
     description:
       "Auto-generate Hindi subtitles in Devanagari or Hinglish (Roman Hindi). Highlights, emojis and hook titles for Reels and Shorts. Free, no watermark.",
     intro: "Get Hindi captions in Devanagari, or Hinglish in English letters. Style them, add emojis and a hook, and export.",
@@ -134,7 +129,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Arabic captions",
     title: "Arabic Subtitles Generator: Free Auto Captions",
     h1: "Arabic captions that read right",
-    highlight: "read right",
     description:
       "Automatic Arabic subtitles with correct right-to-left order, highlights and emojis. Download MP4 or SRT. Free, no sign-up.",
     intro: "Arabic speech becomes clean Arabic captions in Naskh script, right-to-left, even with word highlights and emojis.",
@@ -152,7 +146,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "TikTok captions",
     title: "TikTok Caption Generator: Animated, No Watermark",
     h1: "TikTok captions that stop the scroll",
-    highlight: "stop the scroll",
     description:
       "Make viral-style TikTok captions automatically: bold word-by-word highlights, emojis, a hook title and a progress bar. Free, no watermark, no app.",
     intro: "The look top TikTokers use, in one click: bold captions that pop word by word, emojis on key moments and a hook title on top.",
@@ -170,7 +163,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Reels captions",
     title: "Add Captions to Instagram Reels Free (Animated)",
     h1: "Animated captions for Instagram Reels",
-    highlight: "Instagram Reels",
     description:
       "Add animated captions to Reels automatically. Pick from 14 styles, highlight keywords, add emojis and your logo. Free, no sign-up.",
     intro: "Reels with captions get watched longer. Upload, pick a style, add your logo and download a ready-to-post Reel.",
@@ -188,7 +180,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Shorts captions",
     title: "YouTube Shorts Captions: Free Auto Subtitles",
     h1: "Captions for YouTube Shorts",
-    highlight: "YouTube Shorts",
     description:
       "Auto captions for YouTube Shorts with word highlights, emojis and a progress bar. Download the MP4 or an SRT for YouTube. Free.",
     intro: "Shorts with captions keep more viewers. Generate them in a minute, style them, and export, or download the SRT for YouTube.",
@@ -206,7 +197,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "SRT generator",
     title: "SRT Subtitle Generator: Video to SRT, Free",
     h1: "Get an SRT file from any video",
-    highlight: "SRT file",
     description: "Generate SRT, VTT or TXT subtitles from video automatically in 40+ languages. Edit the text, then download. Free, no watermark, no sign-up.",
     intro: "Upload a video and get accurate subtitles with timings. Fix any word in the editor, then download SRT for YouTube, Facebook, Premiere or CapCut.",
     preset: { style: "classic" },
@@ -223,7 +213,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Burn in subtitles",
     title: "Burn Subtitles Into Video Online (SRT to MP4)",
     h1: "Burn subtitles into your video",
-    highlight: "into your video",
     description: "Hardcode an SRT or VTT into your MP4 with styled, animated subtitles. Or let AI write them. Free, no watermark, works on phone.",
     intro: "Already have an SRT? Upload the video and the subtitle file, choose a style and we burn them in, so they show on every app.",
     preset: { style: "boxed", srt: true },
@@ -244,7 +233,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Translate subtitles",
     title: "Translate Video Subtitles Free: 25 Languages",
     h1: "Translate your video's captions",
-    highlight: "Translate",
     description:
       "Auto-translate video captions: Urdu to English, Hindi to English, English to Urdu and more. Show both languages at once. Free MP4 and SRT.",
     intro: "Reach a bigger audience without re-recording: captions in another language, or two languages at once, one under the other.",
@@ -266,7 +254,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Video to text",
     title: "Video to Text Converter: Free AI Transcription",
     h1: "Turn video into text",
-    highlight: "text",
     description: "Transcribe video to text with AI. Copy the transcript or download TXT/SRT. Urdu, Hindi, English, Arabic and 40+ languages. Free, no sign-up.",
     intro: "Get the full transcript of any video in a minute. Copy it, download it as text, or turn it into captions.",
     preset: { style: "classic" },
@@ -283,7 +270,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Add subtitles",
     title: "Add Subtitles to Video Online, Free (AI)",
     h1: "Add subtitles to your video in a minute",
-    highlight: "in a minute",
     description:
       "Add subtitles to any video online for free. AI writes them with exact timing, you fix any word, then burn them into the MP4 or download SRT. No watermark.",
     intro:
@@ -305,7 +291,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Bengali subtitles",
     title: "Bengali Subtitle Generator: Bangla Captions Free",
     h1: "Bengali subtitles, written in Bangla",
-    highlight: "written in Bangla",
     description:
       "Auto-generate Bengali (Bangla) subtitles for your videos in proper Bangla script. Edit, style and export MP4 or SRT, or translate to English. Free.",
     intro:
@@ -324,7 +309,6 @@ export const CAPTION_PAGES: CaptionPage[] = [
     nav: "Facebook captions",
     title: "Facebook Video Captions: Auto Subtitles, Free",
     h1: "Captions for Facebook videos and Reels",
-    highlight: "Facebook videos",
     description:
       "Auto-caption Facebook videos and Reels: burned-in animated captions for silent autoplay, or an SRT for Facebook's caption upload. Free, no watermark.",
     intro:

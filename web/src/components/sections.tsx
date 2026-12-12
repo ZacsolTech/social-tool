@@ -1,32 +1,13 @@
-import {
-  ArrowRight,
-  AudioLines,
-  Ban,
-  Captions,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Gauge,
-  Languages,
-  Layers,
-  Share2,
-  ShieldCheck,
-  Smartphone,
-  Workflow as WorkflowIcon,
-  X as XIcon,
-  BadgeCheck,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronRight, X as XIcon } from "lucide-react";
 import Link from "next/link";
-import { type CatalogTool, FEATURED, SECONDARY, type ToolId, UPCOMING, WORKFLOW, toolById } from "@/lib/catalog";
+import { FEATURED, SECONDARY, type ToolId, toolById } from "@/lib/catalog";
 import type { Faq } from "@/lib/content";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { SITE } from "@/lib/site";
-import { ClipFrame } from "./ClipFrame";
 import { Downloader } from "./downloader/Downloader";
 import { JsonLd } from "./JsonLd";
-import { PlatformBadge } from "./PlatformBadge";
 import { TrustRow } from "./marketing";
-import { TOOL_ICONS, ToolTile } from "./ToolIcon";
+import { ToolTile } from "./ToolIcon";
 
 /* ------------------------------------------------------------------ hero */
 
@@ -37,20 +18,13 @@ export function Hero({
   title,
   subtitle,
   platformHint,
-  badge = "Free · No watermark · No sign-up · No pop-ups",
   crumbs,
-  children,
 }: {
   title: string;
-  /** kept for the page data; the headline is set in one colour */
-  highlight: string;
   subtitle: string;
   platformHint?: PlatformId;
-  badge?: string;
-  /** breadcrumbs above the headline (downloader pages) */
+  /** breadcrumbs above the headline */
   crumbs?: { href: string; label: string }[];
-  /** shown under the downloader (the home page lists the other tools there) */
-  children?: React.ReactNode;
 }) {
   return (
     <section>
@@ -62,24 +36,18 @@ export function Hero({
         )}
         <h1 className={H1}>{title}</h1>
         <p className="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted">{subtitle}</p>
-        <p className="mt-3 text-sm text-subtle">{badge}</p>
+        <p className="mt-3 text-sm text-subtle">Free · No watermark · No sign-up · No pop-ups</p>
 
         <div className="mt-8">
           <Downloader platformHint={platformHint} />
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-subtle">
-          <span className="inline-flex items-center gap-1.5">
-            <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">Ctrl</kbd>
-            <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">V</kbd>
-            anywhere to paste and go
-          </span>
-          <span aria-hidden className="hidden sm:inline">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Share2 className="size-3.5" /> On mobile: install, then share links straight to {SITE.name}
-          </span>
-        </div>
-        {children}
+        <p className="mt-4 hidden items-center gap-1.5 text-xs text-subtle sm:flex">
+          <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">Ctrl</kbd>
+          <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">V</kbd>
+          anywhere on the page to paste and go
+        </p>
+        <p className="mt-4 text-xs text-subtle sm:hidden">Tip: install {SITE.name}, then share links to it straight from TikTok or Instagram</p>
       </div>
     </section>
   );
@@ -90,19 +58,20 @@ export function Hero({
 export function PlatformStrip({ current }: { current?: PlatformId }) {
   return (
     <section aria-label="Supported platforms" className="mx-auto max-w-3xl px-4 sm:px-6">
-      <div className="flex flex-wrap gap-2">
+      <p className="text-sm text-subtle">Works with</p>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
         {PLATFORMS.map((p) => (
-          <Link
-            key={p.id}
-            href={`/${p.slug}`}
-            aria-current={current === p.id ? "page" : undefined}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-elev pl-1.5 pr-3 text-sm transition-colors hover:border-line-strong aria-[current=page]:border-fg"
-          >
-            <PlatformBadge platform={p} size={24} />
-            {p.short}
-          </Link>
+          <li key={p.id}>
+            <Link
+              href={`/${p.slug}`}
+              aria-current={current === p.id ? "page" : undefined}
+              className="text-muted underline-offset-4 transition-colors hover:text-fg hover:underline aria-[current=page]:text-fg aria-[current=page]:underline"
+            >
+              {p.short}
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
@@ -136,107 +105,40 @@ export function HowItWorks({ steps, platformName, title }: { steps?: string[]; p
 
 /* --------------------------------------------------------------- features */
 
+/** A product's strengths as a plain two-column list: heading on the left, short facts on the right. */
+export function FeatureList({ eyebrow, title, items }: { eyebrow: string; title: string; items: { title: string; body: React.ReactNode }[] }) {
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
+        <SectionHeading eyebrow={eyebrow} title={title} />
+        <dl className="grid gap-x-10 sm:grid-cols-2">
+          {items.map((it) => (
+            <div key={it.title} className="border-t border-line py-5">
+              <dt className="font-medium">{it.title}</dt>
+              <dd className="mt-1.5 text-pretty text-[15px] leading-relaxed text-muted">{it.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 /** What the downloader does better (downloader pages). */
 export function Features() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow={`Why ${SITE.name}`} title="What other downloader sites get wrong, fixed" />
-      <div className="mt-10 grid gap-4 md:grid-cols-6">
-        <Bento className="md:col-span-4" icon={Ban} title="No pop-ups and no fake buttons">
-          Most downloader sites hide the real button between ads and redirect you to spam. Here there is one input and your file.
-          That&apos;s it.
-          <Facts items={["0 pop-unders", "0 redirects", "0 fake download buttons", "No sign-up"]} />
-        </Bento>
-        <Bento className="md:col-span-2" icon={BadgeCheck} title="No watermark, HD">
-          We pick the original, highest-quality file that plays on every phone.
-        </Bento>
-        <Bento className="md:col-span-2" icon={Gauge} title="Instant, native downloads">
-          Files go straight to your browser&apos;s download bar or IDM. No waiting on our page, resume supported.
-        </Bento>
-        <Bento className="md:col-span-2" icon={Layers} title="Carousels & threads">
-          Posts with several videos? Download one, or all of them in one tap.
-        </Bento>
-        <Bento className="md:col-span-2" icon={AudioLines} title="MP3 & cover image">
-          Save the sound as 192 kbps MP3 or grab the cover image in full size.
-        </Bento>
-        <Bento className="md:col-span-3" icon={Share2} title={`Share from the app, straight to ${SITE.name}`}>
-          Install {SITE.name} on your phone (a tiny web app, no app store needed). Then in TikTok or Instagram tap Share → {SITE.name}. The download
-          starts on its own.
-        </Bento>
-        <Bento className="md:col-span-3" icon={ShieldCheck} title="Private by design">
-          Downloads stream straight to you. Files we convert (like MP3) are deleted within 30 minutes. Your recent links stay in your browser only. We don&apos;t keep galleries and we
-          don&apos;t track what you download.
-        </Bento>
-      </div>
-    </section>
-  );
-}
-
-/** What all the tools share (home page). */
-export function StudioFeatures() {
-  return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow={`Why ${SITE.name}`} title="What paid creator apps charge for, free" />
-      <div className="mt-10 grid gap-4 md:grid-cols-6">
-        <Bento className="md:col-span-4" icon={Ban} title="No watermark, no sign-up, no pop-ups">
-          Every tool is free to use without an account, and nothing you make gets our logo stamped on it. No fake download buttons, no
-          redirects, no &quot;upgrade to export&quot;.
-          <Facts items={["0 watermarks", "0 pop-ups", "No account", "HD exports"]} />
-        </Bento>
-        <Bento className="md:col-span-2" icon={Captions} title="Captions heard twice">
-          Two AI models listen, an AI judge settles where they differ and flags anything still unsure. You fix a line, not the whole
-          video.
-        </Bento>
-        <Bento className="md:col-span-2" icon={Languages} title="Urdu & Hindi, first-class">
-          Nastaliq, Roman Urdu, Hindi, Hinglish and Arabic right-to-left, plus 40+ languages. Titles in your own language.
-        </Bento>
-        <Bento className="md:col-span-2" icon={WorkflowIcon} title="Tools that hand off">
-          Download, clip, reframe and caption in one flow. The video and its words move along with you.
-        </Bento>
-        <Bento className="md:col-span-2" icon={Gauge} title="Fast on any device">
-          The heavy AI work runs on our servers. Your phone or old laptop only uploads and downloads.
-        </Bento>
-        <Bento className="md:col-span-3" icon={Smartphone} title="Works like an app on your phone">
-          Install {SITE.name} from the browser (no app store). Then in TikTok or Instagram tap Share → {SITE.name} and it opens here.
-        </Bento>
-        <Bento className="md:col-span-3" icon={ShieldCheck} title="Private by design">
-          Downloads stream straight to you; converted files are deleted within 30 minutes. Videos you upload are processed privately, never used to train AI, and
-          deleted automatically within 24 hours.
-        </Bento>
-      </div>
-    </section>
-  );
-}
-
-function Facts({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg">
-      {items.map((t) => (
-        <li key={t} className="inline-flex items-center gap-1.5">
-          <Check className="size-4 text-ok" /> {t}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Bento({
-  icon: Icon,
-  title,
-  children,
-  className = "",
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`rounded-2xl border border-line bg-elev p-6 ${className}`}>
-      <Icon className="size-[18px] text-subtle" />
-      <h3 className="mt-4 text-base font-medium">{title}</h3>
-      <div className="mt-1.5 text-pretty text-[15px] leading-relaxed text-muted">{children}</div>
-    </div>
+    <FeatureList
+      eyebrow={`Why ${SITE.name}`}
+      title="What other downloader sites get wrong, fixed"
+      items={[
+        { title: "No pop-ups, no fake buttons", body: "One input and your file. No redirects, no spam tabs, no sign-up." },
+        { title: "No watermark, in HD", body: "We pick the original, highest-quality file that plays on every phone." },
+        { title: "Straight to your download bar", body: "Files go to your browser or IDM directly, with resume support." },
+        { title: "Carousels and threads", body: "Posts with several videos? Download one, or all of them in one tap." },
+        { title: "MP3 and cover image", body: "Save the sound as 192 kbps MP3 or grab the cover in full size." },
+        { title: "Share from the app", body: `Install ${SITE.name} on your phone, then tap Share → ${SITE.name} in TikTok or Instagram. The download starts on its own.` },
+      ]}
+    />
   );
 }
 
@@ -285,9 +187,9 @@ function CompareTable({ title, rows, other }: { title: string; rows: Row[]; othe
       <XIcon className={`mx-auto size-[18px] ${good ? "text-ok" : "text-subtle"}`} aria-label="No" />
     );
   return (
-    <section className="mx-auto max-w-4xl px-4 pt-24 sm:px-6">
+    <section className="mx-auto grid max-w-6xl gap-10 px-4 pt-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
       <SectionHeading eyebrow="Compared" title={title} />
-      <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-elev">
+      <div className="overflow-hidden rounded-2xl border border-line bg-elev">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left">
@@ -313,178 +215,32 @@ function CompareTable({ title, rows, other }: { title: string; rows: Row[]; othe
 
 /* ------------------------------------------------------------- the tools */
 
-/** The secondary tools as compact cards (under the home hero). */
-export function ToolChips({ title = `Also free on ${SITE.name}` }: { title?: string }) {
-  return (
-    <div className="mx-auto mt-12 max-w-3xl">
-      <p className="text-sm text-subtle">{title}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {SECONDARY.map((t) => (
-          <Link
-            key={t.id}
-            href={t.href}
-            className={`group flex items-center gap-3 rounded-xl border border-line bg-elev p-3 transition-colors ${t.tone.ring}`}
-          >
-            <ToolTile tool={t} size="sm" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">{t.name}</span>
-              <span className="block truncate text-xs text-muted">{t.tagline}</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-subtle transition-colors group-hover:text-fg" />
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** A small picture of what AI Clips makes: three vertical clips with their virality scores. */
-function ClipsMock() {
-  return (
-    <div aria-hidden className="grid grid-cols-3 items-start gap-3">
-      <ClipFrame score={94} hook="Nobody tells you this" caption="saving isn't about what's left" hot="saving" range="12:09 → 12:41" light="amber" played={0.62} />
-      <ClipFrame score={88} hook="The rule that changed everything" caption="save first, spend later" hot="first" range="31:02 → 31:37" light="rose" played={0.3} />
-      <ClipFrame score={81} hook="Never hire your friends" caption="it cost me the company" hot="company" range="47:15 → 47:49" light="slate" played={0.12} />
-    </div>
-  );
-}
-
-/** The main tool, big: what it does, why, and a picture of the result. */
-function FeaturedCard({ tool }: { tool: CatalogTool }) {
-  return (
-    <Link
-      href={tool.href}
-      className="group grid gap-8 overflow-hidden rounded-[20px] border border-line bg-elev p-6 shadow-card transition-colors hover:border-line-strong sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:items-center"
-    >
-      <div>
-        <ToolTile tool={tool} size="lg" />
-        <h3 className="mt-5 text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{tool.name}</h3>
-        <p className="mt-1 text-lg text-muted">{tool.tagline}</p>
-        <p className="mt-3 max-w-xl text-pretty text-[15px] leading-relaxed text-muted">{tool.body}</p>
-        <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
-          {tool.points.map((pt) => (
-            <li key={pt} className="flex items-center gap-2">
-              <Check className="size-4 shrink-0 text-subtle" /> {pt}
-            </li>
-          ))}
-        </ul>
-        <span className="mt-7 inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg transition-colors group-hover:bg-accent-hover">
-          {tool.cta} <ArrowRight className="size-4" />
-        </span>
-      </div>
-      <ClipsMock />
-    </Link>
-  );
-}
-
-function ToolCard({ tool }: { tool: CatalogTool }) {
-  return (
-    <Link
-      href={tool.href}
-      className={`group flex flex-col rounded-2xl border border-line bg-elev p-6 transition-colors ${tool.tone.ring}`}
-    >
-      <ToolTile tool={tool} />
-      <h3 className="mt-5 text-lg font-medium">{tool.name}</h3>
-      <p className="text-sm text-muted">{tool.tagline}</p>
-      <p className="mt-3 text-pretty text-[15px] leading-relaxed text-muted">{tool.body}</p>
-      <ul className="mt-4 grid gap-1.5 text-sm">
-        {tool.points.map((pt) => (
-          <li key={pt} className="flex items-center gap-2">
-            <Check className="size-3.5 shrink-0 text-subtle" /> {pt}
-          </li>
-        ))}
-      </ul>
-      <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium transition-colors group-hover:text-accent-ink">
-        {tool.cta} <ArrowRight className="size-4" />
-      </span>
-    </Link>
-  );
-}
-
-/** The tools: the main one (AI Clips) big on top, the others below. `exclude` leaves the current tool out. */
+/** The other tools as a short list of links. `exclude` leaves the current tool out. */
 export function ToolsShowcase({
   exclude,
-  eyebrow = "The tools",
-  title = "One studio, from long video to ready-to-post Shorts",
+  eyebrow = "More tools",
+  title = "Free tools for the rest of the job",
 }: {
   exclude?: ToolId;
   eyebrow?: string;
   title?: string;
 }) {
-  const featured = FEATURED.id !== exclude ? FEATURED : null;
-  const others = SECONDARY.filter((t) => t.id !== exclude);
+  const tools = [FEATURED, ...SECONDARY].filter((t) => t.id !== exclude);
   return (
     <section id="tools" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-24 sm:px-6">
       <SectionHeading eyebrow={eyebrow} title={title} />
-      {featured && (
-        <div className="mt-10">
-          <FeaturedCard tool={featured} />
-        </div>
-      )}
-      {featured && others.length > 0 && <p className="mt-10 text-sm text-subtle">More free tools</p>}
-      <div className={`grid gap-4 sm:grid-cols-2 ${others.length === 3 ? "lg:grid-cols-3" : others.length >= 4 ? "lg:grid-cols-4" : ""} ${featured ? "mt-3" : "mt-10"}`}>
-        {others.map((t) => (
-          <ToolCard key={t.id} tool={t} />
+      <ul className="mt-8 border-b border-line">
+        {tools.map((t) => (
+          <li key={t.id} className="border-t border-line">
+            <Link href={t.href} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 sm:grid-cols-[auto_12rem_minmax(0,1fr)_auto]">
+              <ToolTile tool={t} size="sm" />
+              <span className="font-medium transition-colors group-hover:text-accent-ink">{t.name}</span>
+              <span className="hidden truncate text-muted sm:block">{t.tagline}</span>
+              <ArrowRight className="size-4 text-subtle transition-colors group-hover:text-fg" />
+            </Link>
+          </li>
         ))}
-      </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {UPCOMING.map((u) => (
-          <div key={u.name} className="flex min-w-0 items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-3 text-sm">
-            <span className="font-mono text-[11px] text-subtle">Soon</span>
-            <span className="shrink-0 font-medium">
-              {SITE.name} {u.name}
-            </span>
-            <span className="truncate text-muted">{u.body}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** The creator workflow: each tool hands its video to the next, no re-uploading. */
-export function Workflow() {
-  const steps: Record<ToolId, string> = {
-    download: "Paste a link. Save it in HD, or send it straight on.",
-    clips: "AI picks the moments worth posting and scores them.",
-    reframe: "Every clip goes 9:16 with the speaker in frame.",
-    captions: "Accurate, animated captions in your language.",
-    compress: "Small enough for WhatsApp, Discord or email, still sharp.",
-  };
-  return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow="How it fits together" title="From link to Shorts without re-uploading" />
-      <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {WORKFLOW.map((id, i) => {
-          const t = toolById(id);
-          const Icon = TOOL_ICONS[id];
-          return (
-            <li key={id} className="relative">
-              <Link
-                href={t.href}
-                className={`group flex h-full flex-col rounded-2xl border bg-elev p-5 transition-colors ${t.tone.ring} ${t.featured ? "border-line-strong" : "border-line"}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</span>
-                  <Icon className={`size-[18px] ${t.featured ? "text-accent-ink" : "text-subtle"}`} />
-                </div>
-                <h3 className="mt-6 font-medium">{t.name}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{steps[id]}</p>
-              </Link>
-              {i < WORKFLOW.length - 1 && (
-                <ChevronRight
-                  aria-hidden
-                  className="absolute -right-2.5 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full border border-line bg-bg p-0.5 text-subtle lg:block"
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-muted">
-        Every result has a button for the next step: a downloaded video opens in AI Clips or Reframe, a clip opens in the caption editor
-        with its words already there, and any finished video can be compressed for WhatsApp, Discord or email in one tap.
-      </p>
+      </ul>
     </section>
   );
 }
@@ -493,14 +249,17 @@ export function Workflow() {
 
 export function Tips({ tips }: { tips: { title: string; body: string }[] }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <div className="grid gap-4 md:grid-cols-3">
-        {tips.map((t) => (
-          <div key={t.title} className="rounded-2xl border border-line bg-elev p-6">
-            <h3 className="font-medium">{t.title}</h3>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t.body}</p>
-          </div>
-        ))}
+    <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+      <div className="rounded-2xl bg-raised/60 p-6 sm:p-8">
+        <p className="text-sm text-subtle">Good to know</p>
+        <div className="mt-4 grid gap-6 md:grid-cols-3 md:gap-8">
+          {tips.map((t) => (
+            <div key={t.title}>
+              <h3 className="font-medium">{t.title}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -510,16 +269,16 @@ export function Tips({ tips }: { tips: { title: string; body: string }[] }) {
 
 export function FaqSection({ faqs, title = "Questions, answered" }: { faqs: Faq[]; title?: string }) {
   return (
-    <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 pt-24 sm:px-6">
+    <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 gap-10 px-4 pt-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
       <SectionHeading eyebrow="FAQ" title={title} />
-      <div className="mt-10 divide-y divide-line border-y border-line">
+      <div className="divide-y divide-line border-y border-line">
         {faqs.map((f) => (
           <details key={f.q} className="group">
             <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 font-medium transition-colors hover:text-accent-ink">
               {f.q}
               <ChevronDown className="size-4 shrink-0 text-subtle transition-transform group-open:rotate-180" />
             </summary>
-            <p className="-mt-1 max-w-2xl pb-5 text-[15px] leading-relaxed text-muted">{f.a}</p>
+            <p className="-mt-1 pb-5 text-[15px] leading-relaxed text-muted">{f.a}</p>
           </details>
         ))}
       </div>
@@ -591,8 +350,6 @@ export function ToolHero({
   slug: string;
   label: string;
   h1: string;
-  /** kept for the page data; the headline is set in one colour */
-  highlight: string;
   intro: string;
   children: React.ReactNode;
 }) {

@@ -6,7 +6,6 @@ export type Faq = { q: string; a: string };
 export type PlatformContent = {
   title: string;        // <title>
   h1: string;
-  highlight: string;    // word(s) in the h1 shown in the accent serif
   description: string;  // meta description
   intro: string;
   howTo: string[];      // 3 steps
@@ -33,7 +32,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   youtube: {
     title: "YouTube Video Downloader: HD, 4K & MP3, Free",
     h1: "YouTube video downloader, up to 4K",
-    highlight: "up to 4K",
     description:
       "Download YouTube videos and Shorts in 1080p, 2K or 4K as MP4, or convert YouTube to MP3. Paste a link, pick a quality, done. Free, no sign-up, no pop-ups.",
     intro:
@@ -60,7 +58,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   tiktok: {
     title: "TikTok Downloader Without Watermark (HD, MP3)",
     h1: "TikTok video downloader without watermark",
-    highlight: "without watermark",
     description:
       "Download TikTok videos without watermark in HD. Paste a TikTok link and save it as MP4 or MP3 in seconds. Free, no sign-up, no pop-ups.",
     intro:
@@ -84,7 +81,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   instagram: {
     title: "Instagram Reels Downloader: HD, Free, No Login",
     h1: "Instagram Reels downloader in full HD",
-    highlight: "full HD",
     description:
       "Download Instagram Reels, videos and carousel posts in HD. Paste the link, pick a quality, save as MP4 or MP3. Free, no login, no pop-ups.",
     intro:
@@ -108,7 +104,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   facebook: {
     title: "Facebook Video Downloader: HD Videos & Reels",
     h1: "Facebook video downloader in HD",
-    highlight: "in HD",
     description:
       "Download Facebook videos and Reels in HD or SD. Paste a Facebook or fb.watch link and save as MP4 or MP3. Free, fast, no sign-up.",
     intro:
@@ -131,7 +126,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   x: {
     title: "Twitter (X) Video Downloader: HD Videos & GIFs",
     h1: "X / Twitter video downloader",
-    highlight: "video downloader",
     description:
       "Download videos and GIFs from X (Twitter) in the best quality. Paste a post link and save MP4 or MP3. Free, no login, no pop-ups.",
     intro:
@@ -154,7 +148,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   reddit: {
     title: "Reddit Video Downloader With Sound (HD, Free)",
     h1: "Reddit video downloader with sound",
-    highlight: "with sound",
     description:
       "Download Reddit videos with audio in HD. Reddit stores sound separately; we merge it for you into one MP4. Free and fast.",
     intro:
@@ -177,7 +170,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   pinterest: {
     title: "Pinterest Video Downloader: HD MP4, Free",
     h1: "Pinterest video downloader in HD",
-    highlight: "in HD",
     description:
       "Download Pinterest video pins in up to 1080p. Paste a pin or pin.it link and save as MP4, MP3 or cover image. Free and no sign-up.",
     intro:
@@ -200,7 +192,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   dailymotion: {
     title: "Dailymotion Video Downloader: HD MP4, Free",
     h1: "Dailymotion video downloader",
-    highlight: "downloader",
     description:
       "Download Dailymotion videos in HD as MP4 or MP3. Paste the link and save it in seconds. Free, no sign-up, no pop-ups.",
     intro: "Save public Dailymotion videos in the quality you choose, or extract the audio as MP3.",
@@ -215,7 +206,6 @@ export const CONTENT: Record<PlatformId, PlatformContent> = {
   twitch: {
     title: "Twitch Clip Downloader: Save Clips in HD, Free",
     h1: "Twitch clip downloader",
-    highlight: "clip downloader",
     description:
       "Download Twitch clips in HD as MP4 in one paste. Free, no sign-up, no pop-ups. Then turn them into TikToks and Shorts with AI captions and 9:16 reframe.",
     intro: "Save your own Twitch clips to repost as Shorts, Reels or TikToks. Clips and short VODs are supported.",

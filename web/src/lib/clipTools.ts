@@ -12,7 +12,6 @@ export type ClipPage = {
   nav: string;
   title: string;
   h1: string;
-  highlight: string;
   description: string;
   intro: string;
   preset: ClipPreset;
@@ -62,7 +61,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "AI clip generator",
     title: "Free AI Clip Generator: Long Video to Shorts",
     h1: "Turn one long video into viral clips",
-    highlight: "viral clips",
     description:
       "Turn one long video into viral Shorts, Reels and TikToks. AI finds the best moments, scores them, frames the speaker and adds captions. Free, no watermark.",
     intro:
@@ -84,7 +82,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "YouTube to Shorts",
     title: "YouTube Video to Shorts With AI: Free Clipper",
     h1: "Turn YouTube videos into Shorts",
-    highlight: "Shorts",
     description:
       "Paste a YouTube link and AI cuts the best moments into vertical YouTube Shorts with captions, hook titles and a virality score. Free, no watermark, no sign-up.",
     intro: "Your long videos already contain dozens of Shorts. Paste the link, and AI finds them, frames them for 9:16 and captions them, so your channel gets daily Shorts without extra filming.",
@@ -102,7 +99,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "Podcast clips",
     title: "Podcast to Clips: AI Finds Viral Moments, Free",
     h1: "Your podcast, cut into clips that travel",
-    highlight: "clips that travel",
     description:
       "Upload a video podcast and AI finds the best moments, frames both speakers for vertical video and adds captions. Get Reels, TikToks and Shorts in minutes. Free.",
     intro: "Upload an episode. AI listens to the whole conversation, picks the moments with a hook and a payoff, keeps the person talking in frame (or both, in split screen), and captions every word.",
@@ -120,7 +116,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "Long to short",
     title: "Long Video to Short Clips: Free AI Clipper",
     h1: "Long video in, short clips out",
-    highlight: "short clips out",
     description:
       "Cut a long video into up to 10 short clips with AI. Each one starts on a hook, ends on a full sentence and comes vertical with captions. Free, no sign-up.",
     intro: "Stop scrubbing through hours of footage. AI finds the highlights in your lecture, livestream, webinar or vlog and cuts them into short, captioned clips with titles.",
@@ -138,7 +133,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "Video to Reels",
     title: "Video to Reels: AI Makes Reels From Long Videos",
     h1: "Make Instagram Reels from any long video",
-    highlight: "Instagram Reels",
     description:
       "Turn long videos into Instagram Reels automatically: AI picks the moments, frames them 9:16, adds trending caption styles and a hook. Free, no watermark.",
     intro: "Reels reward consistency. Turn one video into a week of Reels: AI picks the moments, frames them for the Reels screen (clear of the buttons), and adds the caption style people stop for.",
@@ -156,7 +150,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "Urdu & Hindi clips",
     title: "Urdu & Hindi Video to Shorts: Free AI Clips",
     h1: "Shorts from Urdu & Hindi videos, done right",
-    highlight: "done right",
     description:
       "Turn Urdu and Hindi podcasts and videos into Shorts. AI picks the best moments and adds Urdu Nastaliq, Roman Urdu or Hindi captions. Free, no watermark.",
     intro: "Big clipping apps struggle with Urdu and Hindi. Here the AI understands your language, writes titles and hashtags in it, and captions in proper Nastaliq, Roman Urdu or Devanagari.",
@@ -174,7 +167,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "AI video clipper",
     title: "AI Video Clipper: Auto Clip Maker, Free",
     h1: "The AI video clipper that edits like a pro",
-    highlight: "edits like a pro",
     description:
       "Free AI video clipper: auto-clip long videos into short, captioned highlights. Each clip gets a virality score, a hook title and hashtags. No watermark.",
     intro:
@@ -196,7 +188,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "YouTube to TikTok",
     title: "YouTube to TikTok: Turn Videos Into TikToks With AI",
     h1: "Turn YouTube videos into TikToks",
-    highlight: "TikToks",
     description:
       "Paste a YouTube link and get TikToks: AI picks the best moments, makes them 9:16 with the speaker in frame and adds bold captions. Free, no watermark.",
     intro:
@@ -218,7 +209,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "Stream highlights",
     title: "Livestream to Clips: AI Finds Your Stream Highlights",
     h1: "Your stream's best moments, clipped",
-    highlight: "best moments",
     description:
       "Turn a livestream or VOD into short highlight clips. AI finds the funniest, most heated and most useful moments and makes them vertical with captions. Free.",
     intro:
@@ -237,7 +227,6 @@ export const CLIP_PAGES: ClipPage[] = [
     nav: "Lectures & talks",
     title: "Lecture & Talk to Short Clips: Free AI Clipper",
     h1: "Turn lectures and talks into short clips",
-    highlight: "short clips",
     description:
       "Cut lectures, webinars, courses, sermons and Islamic talks into short clips that teach one idea each. AI picks them, adds captions and titles. Free.",
     intro:

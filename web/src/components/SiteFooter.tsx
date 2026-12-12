@@ -2,24 +2,26 @@ import Link from "next/link";
 import { TOOLS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 import { Logo } from "./Logo";
-import { ToolTile } from "./ToolIcon";
 
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 xl:grid-cols-[1.5fr_repeat(6,1fr)]">
-        <div className="max-w-sm">
-          <Logo />
-          <p className="mt-3 text-sm text-muted">{SITE.tagline}</p>
-          <p className="mt-4 text-xs leading-relaxed text-subtle">
+      <div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+        <div className="flex flex-col gap-4 border-b border-line pb-8 md:flex-row md:items-start md:justify-between">
+          <div>
+            <Logo />
+            <p className="mt-3 text-sm text-muted">Free video tools for creators</p>
+          </div>
+          <p className="max-w-md text-xs leading-relaxed text-subtle">
             {SITE.name} is not affiliated with YouTube, Google, TikTok, Instagram, Meta, X, Reddit, Pinterest or any other platform. Only
             download or edit content you own or have permission to use.
           </p>
         </div>
+      </div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:grid-cols-6">
         {TOOLS.map((t) => (
           <div key={t.id}>
-            <h2 className="flex items-center gap-2 text-sm font-medium">
-              <ToolTile tool={t} size="sm" />
+            <h2 className="text-sm font-medium">
               <Link href={t.href} className="transition-colors hover:text-accent-ink">
                 {t.name}
               </Link>
@@ -36,7 +38,7 @@ export function SiteFooter() {
           </div>
         ))}
         <div>
-          <h2 className="flex h-8 items-center text-sm font-medium">Company</h2>
+          <h2 className="text-sm font-medium">Company</h2>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             {[
               ["/about", "About"],
@@ -56,8 +58,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-          © {SITE.year} {SITE.name}. Free video tools for creators. Downloads stream straight to you; converted files are deleted within 30 minutes
-          and uploaded videos within 24 hours.
+          © {SITE.year} {SITE.name}
         </p>
       </div>
     </footer>

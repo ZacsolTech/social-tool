@@ -10,7 +10,6 @@ export type CompressPage = {
   nav: string;
   title: string;
   h1: string;
-  highlight: string;
   description: string;
   intro: string;
   preset: CompressPreset;
@@ -60,7 +59,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "Video compressor",
     title: "Free Video Compressor: Reduce Video Size Online",
     h1: "Make any video smaller, keep it sharp",
-    highlight: "keep it sharp",
     description:
       "Free online video compressor: shrink MP4, MOV and phone videos for WhatsApp, Discord, email or Instagram, or to an exact size. No watermark, no sign-up.",
     intro:
@@ -85,7 +83,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "For WhatsApp",
     title: "Compress Video for WhatsApp (Under 16 MB), Free",
     h1: "Compress video for WhatsApp, under 16 MB",
-    highlight: "under 16 MB",
     description:
       "Make any video small enough for WhatsApp: under 16 MB, plays right in the chat and in Status. Sharper than WhatsApp's own compression. Free, no watermark.",
     intro:
@@ -111,7 +108,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "For Discord",
     title: "Compress Video for Discord (Under 10 MB), Free",
     h1: "Compress video for Discord, under 10 MB",
-    highlight: "under 10 MB",
     description:
       "Shrink clips under Discord's 10 MB free upload limit, no Nitro needed. Gameplay and screen recordings stay readable. Free, no watermark, no sign-up.",
     intro:
@@ -136,7 +132,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "For email",
     title: "Compress Video for Email (Gmail & Outlook), Free",
     h1: "Compress a video to send by email",
-    highlight: "send by email",
     description:
       "Make a video small enough to attach to an email: under 15 MB, so it fits Gmail, Outlook and Yahoo. Sharp, two-pass encoded. Free, no watermark.",
     intro:
@@ -161,7 +156,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "For Instagram",
     title: "Compress Video for Instagram Without Losing Quality",
     h1: "Compress for Instagram, keep it crisp",
-    highlight: "keep it crisp",
     description:
       "Prepare videos for Instagram Reels, Stories and feed: 1080p H.264 at the bitrate Instagram keeps, so it doesn't blur your upload. Free, no watermark.",
     intro:
@@ -186,7 +180,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "Compress MP4",
     title: "Compress MP4 Online: Smaller MP4 Files, Free",
     h1: "Compress MP4 files online",
-    highlight: "MP4 files",
     description:
       "Compress MP4 (and MOV, WebM, MKV) online for free. Choose best quality, balanced or smallest, or a size in MB. No watermark, no sign-up, no software.",
     intro:
@@ -211,7 +204,6 @@ export const COMPRESS_PAGES: CompressPage[] = [
     nav: "Reduce to any MB",
     title: "Reduce Video Size to Any MB: Exact Size, Free",
     h1: "Reduce video size to exactly the MB you need",
-    highlight: "the MB you need",
     description:
       "Reduce video file size to an exact MB: 8, 10, 25, 50 MB or any number. Guaranteed under your limit, as sharp as the size allows. Free, no watermark.",
     intro:

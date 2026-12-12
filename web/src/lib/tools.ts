@@ -14,7 +14,6 @@ export type ToolPage = {
   nav: string;            // short name for links between tool pages
   title: string;          // <title>
   h1: string;
-  highlight: string;
   description: string;
   intro: string;
   preset: ToolPreset;
@@ -54,7 +53,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Landscape to portrait",
     title: "Landscape to Portrait Video Converter (AI, Free)",
     h1: "Turn landscape video into vertical, automatically",
-    highlight: "automatically",
     description:
       "Convert landscape video to portrait 9:16 for TikTok, Reels and Shorts. AI follows the speaker, splits two people and keeps text whole. Free, no watermark.",
     intro:
@@ -81,7 +79,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "YouTube to Shorts",
     title: "YouTube to Shorts Converter: Free AI 9:16",
     h1: "Turn a YouTube video into a vertical Short",
-    highlight: "vertical Short",
     description:
       "Paste a YouTube link or upload a video and get a 9:16 Short with the speaker always in frame. AI reframe, trim to the best part, free and no watermark.",
     intro:
@@ -107,7 +104,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "16:9 to 9:16",
     title: "16:9 to 9:16 Video Converter Online, Free",
     h1: "16:9 to 9:16 video converter",
-    highlight: "9:16",
     description:
       "Convert 16:9 video to 9:16 online. Choose AI auto-crop that follows people, blurred background, centre crop or colour bars. 1080×1920 MP4, free.",
     intro: "Four ways to go from 16:9 to 9:16 in one place: AI auto-crop, blurred background, a fixed crop you position yourself, or the full video on a colour background.",
@@ -129,7 +125,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "AI auto reframe",
     title: "Auto Reframe Video With AI: Free Smart Crop",
     h1: "AI auto reframe that follows the speaker",
-    highlight: "follows the speaker",
     description:
       "AI auto reframe that follows the speaker like a camera operator: smooth crops, split screen and optional zoom. Turn 16:9 into 9:16 free, no watermark.",
     intro: "An AI director that watches your video shot by shot: who is on screen, who is talking, whether there's a webcam box or slides, and picks the best vertical layout for each moment.",
@@ -151,7 +146,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Blur background",
     title: "Blur Background Video Maker: Vertical, Free",
     h1: "Vertical video with a blurred background",
-    highlight: "blurred background",
     description:
       "Fit your whole landscape video into 9:16 with a blurred background behind it. Adjust blur, dim and zoom. Free, no watermark, MP4 download.",
     intro: "Keep every pixel of your original video and fill the empty space above and below with a soft, blurred copy of it. Great for wide shots, slides and anything you don't want cropped.",
@@ -169,7 +163,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Resize for Reels",
     title: "Resize Video for Instagram Reels (9:16, 4:5)",
     h1: "Resize video for Instagram Reels and feed",
-    highlight: "Reels and feed",
     description:
       "Resize any video for Instagram: 9:16 Reels and Stories, 4:5 feed and 1:1 square, all from one upload. AI keeps people in frame. Free.",
     intro: "One upload, every Instagram size. Tick 9:16 for Reels and Stories, 4:5 for the feed and 1:1 for a square post, and download each one.",
@@ -187,7 +180,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Podcast to Shorts",
     title: "Podcast to Shorts: AI Speaker Tracking, Free",
     h1: "Turn podcast clips into vertical Shorts",
-    highlight: "vertical Shorts",
     description:
       "Make vertical clips from video podcasts and interviews. The AI cuts to whoever is speaking or shows both people in split screen. Free, no watermark.",
     intro: "Two people at a table, a wide shot and close-ups? Smart Reframe follows the active speaker, switches when the other person talks, and uses split screen for fast back-and-forth.",
@@ -205,7 +197,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Gameplay to TikTok",
     title: "Gameplay to TikTok: Facecam Layout, Free",
     h1: "Gameplay with facecam to vertical, automatically",
-    highlight: "automatically",
     description:
       "Turn streams and gameplay with a webcam overlay into vertical TikToks and Shorts: facecam on top, game below, detected automatically. Free.",
     intro: "Smart Reframe spots your webcam box over the game or screen recording and stacks it above the action, the layout streamers use on TikTok and Shorts.",
@@ -223,7 +214,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Resize for TikTok",
     title: "Resize Video for TikTok (9:16, 1080×1920), Free",
     h1: "Resize any video for TikTok",
-    highlight: "for TikTok",
     description:
       "Resize video to TikTok's 9:16 (1080×1920) without black bars. AI keeps the speaker in frame and clear of TikTok's buttons. Free, no watermark.",
     intro:
@@ -242,7 +232,6 @@ export const TOOL_PAGES: ToolPage[] = [
     nav: "Square video (1:1)",
     title: "Square Video Converter: Make Video 1:1, Free",
     h1: "Make any video square",
-    highlight: "square",
     description:
       "Convert landscape or vertical video to 1:1 square for Instagram, Facebook, LinkedIn and X. Crop with AI tracking or keep it all with a blur fill. Free.",
     intro:

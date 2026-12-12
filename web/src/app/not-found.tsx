@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="mt-2 text-muted">Maybe the link was mistyped. Every tool is one click away.</p>
       <div className="mt-10 grid gap-3 text-left sm:grid-cols-2">
         {TOOLS.map((t) => (
-          <Link key={t.id} href={t.href} className={`flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors ${t.tone.ring}`}>
+          <Link key={t.id} href={t.href} className={`flex items-center gap-3 rounded-2xl border border-line bg-elev p-4 transition-colors hover:border-line-strong`}>
             <ToolTile tool={t} />
             <span>
               <span className="block font-medium tracking-tight">{t.name}</span>
