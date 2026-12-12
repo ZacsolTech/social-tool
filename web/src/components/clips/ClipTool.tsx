@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   CircleAlert,
+  CircleCheck,
   CloudUpload,
   FileVideo,
   FolderDown,
@@ -13,7 +14,6 @@ import {
   RefreshCw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Wand2,
   X,
 } from "lucide-react";
@@ -276,7 +276,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
 
   return (
     <div ref={root} className="scroll-mt-24 space-y-6">
-      <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-line bg-elev p-4 shadow-card sm:p-6">
+      <div className="mx-auto max-w-3xl space-y-5 rounded-[20px] border border-line bg-elev p-4 shadow-card sm:p-6">
         {!source && !job && <SourcePicker config={config} initialTab={preset?.source} onFile={startUpload} onLink={(l) => setSource({ kind: "link", link: l })} />}
         {(source || job) && <SourceCard source={source} job={job} onClear={reset} />}
 
@@ -303,7 +303,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
               type="button"
               onClick={start}
               disabled={!ready || submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] transition hover:-translate-y-px hover:brightness-105 disabled:translate-y-0 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:translate-y-0 disabled:opacity-60"
             >
               {submitting || (source.kind === "file" && !source.uploadId && !source.error) ? <LoaderCircle className="size-5 animate-spin" /> : <Wand2 className="size-5" />}
               {source.kind === "file" && !source.uploadId
@@ -325,7 +325,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
             <p className="flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-sm text-danger">
               <CircleAlert className="mt-0.5 size-4 shrink-0" /> {job.state === "cancelled" ? "Cancelled." : job.error}
             </p>
-            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg">
+            <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg">
               <RefreshCw className="size-4" /> Try another video
             </button>
           </div>
@@ -351,11 +351,11 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
                 type="button"
                 onClick={searchAgain}
                 disabled={submitting || active}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-fg transition hover:brightness-105 disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
               >
                 {submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Search className="size-4" />} Search again
               </button>
-              <button type="button" onClick={() => setRefind(false)} className="rounded-full px-4 py-3 text-sm font-medium text-muted hover:text-fg">
+              <button type="button" onClick={() => setRefind(false)} className="rounded-lg px-4 py-3 text-sm font-medium text-muted hover:text-fg">
                 Cancel
               </button>
             </div>
@@ -367,7 +367,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
         <section aria-label="Your clips" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight">
+              <h2 className="text-xl font-medium tracking-tight">
                 {job.clips.length} clip{job.clips.length === 1 ? "" : "s"}, best first
               </h2>
               <p className="text-sm text-muted">
@@ -375,7 +375,7 @@ export function ClipTool({ preset }: { preset?: ClipPreset }) {
               </p>
             </div>
             {job.zip && (
-              <a href={job.zip} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-semibold text-bg transition hover:opacity-90">
+              <a href={job.zip} className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition-colors hover:bg-fg/85">
                 <FolderDown className="size-4" /> Download all ({job.ready_count}) · ZIP
               </a>
             )}
@@ -433,7 +433,7 @@ function SearchSettings({ options, setOptions, presets }: { options: FindOptions
           />
         </Field>
       </div>
-      <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-fg">
+      <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
         <SlidersHorizontal className="size-4" /> {more ? "Hide look options" : "Look: shape, framing, caption style"}
       </button>
       {more && <LookControls look={options.look} setLook={(l) => setOptions({ ...options, look: l })} presets={presets} />}
@@ -533,7 +533,7 @@ function SourcePicker({
               type="button"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
             >
               <Icon className="size-4" /> {label}
             </button>
@@ -554,16 +554,16 @@ function SourcePicker({
             if (f) onFile(f);
           }}
           className={clsx(
-            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition",
+            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors",
             over ? "border-accent bg-accent-soft/50" : "border-line-strong hover:border-fg",
           )}
         >
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
             <CloudUpload className="size-7" />
           </span>
-          <span className="text-lg font-semibold">Drop your long video here</span>
+          <span className="text-lg font-medium">Drop your long video here</span>
           <span className="text-sm text-muted">
-            or <span className="font-medium text-accent underline underline-offset-2">choose a file</span> · podcast, interview, stream, lecture · up to{" "}
+            or <span className="font-medium text-accent-ink underline underline-offset-2">choose a file</span> · podcast, interview, stream, lecture · up to{" "}
             {Math.round((config?.max_duration_sec ?? 5400) / 60)} min
           </span>
           <input
@@ -641,7 +641,7 @@ function LinkInput({ onLink }: { onLink: (l: ClipsHandoff) => void }) {
                 <button key={it.index} type="button" onClick={() => pick(choices, it.index)} className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg border-2 border-transparent bg-line hover:border-accent">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {it.thumbnail && <img src={it.thumbnail} alt="" className="size-full object-cover" />}
-                  <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] text-white">{it.index + 1}</span>
+                  <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[11px] text-white">{it.index + 1}</span>
                 </button>
               ))}
           </div>
@@ -659,7 +659,7 @@ function SourceCard({ source, job, onClear }: { source: SourceState; job: KJob |
   const uploading = source?.kind === "file" && !source.uploadId && !source.error;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-line bg-bg p-3">
-      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent">
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent-ink">
         {source?.kind === "link" && source.link.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={source.link.thumbnail} alt="" className="size-full object-cover" />
@@ -682,7 +682,7 @@ function SourceCard({ source, job, onClear }: { source: SourceState; job: KJob |
         )}
         {source?.kind === "file" && source.error && <p className="mt-1 text-xs text-danger">{source.error}</p>}
       </div>
-      <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-line hover:text-fg">
+      <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-fg">
         <X className="size-4" />
       </button>
     </div>
@@ -706,8 +706,8 @@ function ProgressCard({ job, onCancel }: { job: KJob; onCancel: () => void }) {
   return (
     <div className="space-y-4 rounded-2xl border border-line bg-bg p-4" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-semibold">
-          <LoaderCircle className="size-5 animate-spin text-accent" />
+        <p className="flex items-center gap-2 font-medium">
+          <LoaderCircle className="size-5 animate-spin text-accent-ink" />
           {job.state === "queued" && job.queue_position ? `Waiting in line (#${job.queue_position})` : job.stage}
         </p>
         <span className="font-mono text-sm text-muted">{pct}%</span>
@@ -724,7 +724,7 @@ function ProgressCard({ job, onCancel }: { job: KJob; onCancel: () => void }) {
       </ol>
       <div className="flex items-center justify-between text-xs text-muted">
         <span>{formatEta(job.eta) || "Clips appear below as soon as each one is ready. You can keep this tab open and do other things."}</span>
-        <button type="button" onClick={onCancel} className="rounded-full px-3 py-1 font-medium transition hover:bg-line hover:text-fg">
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1 font-medium transition-colors hover:bg-line hover:text-fg">
           Stop
         </button>
       </div>
@@ -737,14 +737,14 @@ function ReadyBar({ job, onRefind, onNew }: { job: KJob; onRefind: () => void; o
   return (
     <div className="space-y-3">
       <p className="flex items-center gap-2 rounded-xl bg-ok/10 px-3 py-2.5 text-sm">
-        <Sparkles className="size-4 shrink-0 text-ok" />
+        <CircleCheck className="size-4 shrink-0 text-ok" />
         {job.ready_count} clip{job.ready_count === 1 ? " is" : "s are"} ready.{failed ? ` ${failed} still need${failed === 1 ? "s" : ""} making, press its button below.` : " Play them below, tweak any one, then download."}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onRefind} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onRefind} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <Search className="size-4" /> Find different clips
         </button>
-        <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <RefreshCw className="size-4" /> New video
         </button>
       </div>

@@ -105,7 +105,7 @@ export function TranscriptEditor({
             type="button"
             onClick={goToCheck}
             title="The AI wasn't sure about these lines. Play each one and fix it, or tick it if it's right."
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 text-xs font-medium text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 px-2.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/20 dark:text-amber-300"
           >
             <TriangleAlert className="size-3.5" /> {toCheck} {toCheck === 1 ? "line" : "lines"} to check
           </button>
@@ -249,7 +249,7 @@ const Row = memo(function Row({
     <div
       data-line={index}
       className={clsx(
-        "group rounded-xl border px-2.5 py-2 transition",
+        "group rounded-xl border px-2.5 py-2 transition-colors",
         active ? "border-accent/60 bg-accent-soft/40" : focused ? "border-line-strong bg-bg" : line.check ? "border-amber-500/40 bg-amber-500/5" : "border-transparent hover:bg-bg",
       )}
     >
@@ -258,7 +258,7 @@ const Row = memo(function Row({
           type="button"
           onClick={() => onSeek(line.start)}
           title="Play from here"
-          className="mt-1 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] text-muted transition hover:bg-line hover:text-fg"
+          className="mt-1 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] text-muted transition-colors hover:bg-line hover:text-fg"
         >
           {formatTimecode(line.start)}
         </button>
@@ -300,7 +300,7 @@ const Row = memo(function Row({
             disabled={disabled}
             title="The AI wasn't sure what was said here. Play it: fix the words, or click if they're right."
             aria-label={`Line ${index + 1} is right`}
-            className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 transition hover:bg-amber-500/15 dark:text-amber-300"
+            className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-500/50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 transition-colors hover:bg-amber-500/15 dark:text-amber-300"
           >
             <TriangleAlert className="size-3" /> Check <Check className="size-3" />
           </button>
@@ -328,8 +328,8 @@ const Row = memo(function Row({
                 onClick={() => onKeyword(wi)}
                 title={w.keyword ? "Highlighted word (click to remove)" : "Click to highlight this word"}
                 className={clsx(
-                  "rounded-md border px-1.5 py-0.5 text-xs transition",
-                  w.keyword ? "border-ok/60 bg-ok/15 font-semibold text-fg" : "border-line text-muted hover:border-line-strong",
+                  "rounded-md border px-1.5 py-0.5 text-xs transition-colors",
+                  w.keyword ? "border-ok/60 bg-ok/15 font-medium text-fg" : "border-line text-muted hover:border-line-strong",
                 )}
               >
                 {w.text}
@@ -385,8 +385,8 @@ function IconBtn({ label, onClick, disabled, active, children }: { label: string
       onClick={onClick}
       disabled={disabled}
       className={clsx(
-        "grid size-8 place-items-center rounded-lg border transition disabled:opacity-35",
-        active ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:border-line-strong hover:text-fg",
+        "grid size-8 place-items-center rounded-lg border transition-[color,background-color,border-color,opacity] disabled:opacity-35",
+        active ? "border-accent bg-accent-soft text-accent-ink" : "border-line text-muted hover:border-line-strong hover:text-fg",
       )}
     >
       {children}

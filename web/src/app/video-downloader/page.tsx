@@ -30,7 +30,7 @@ export default function Page() {
       <JsonLd data={faqJsonLd(DOWNLOADER_FAQS)} />
 
       <Hero
-        title="Download any social video, without the junk."
+        title="Download any social video, without the junk"
         highlight="without the junk."
         subtitle="Paste a YouTube, TikTok, Instagram, Facebook or X link. Get HD MP4 with no watermark, or MP3, in seconds."
         crumbs={[{ href: "/video-downloader", label: "Video Downloader" }]}
@@ -44,7 +44,7 @@ export default function Page() {
       <ClosingCta
         href="/ai-clip-generator"
         label="Try AI Clips free"
-        title="Got a long video? Turn it into Shorts."
+        title="Got a long video? Turn it into Shorts"
         body="AI Clips finds the best moments, frames the speaker and captions every word. Paste the same link, no re-uploading."
       />
     </>

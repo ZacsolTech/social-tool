@@ -18,7 +18,7 @@ export function ClipLanding({ page }: { page: ClipPage }) {
       <FaqSection faqs={page.faqs} title="AI Clips FAQ" />
       <PageLinks tool="clips" current={page.slug} />
       <ToolsShowcase exclude="clips" eyebrow="More tools" title="More free tools for your clips" />
-      <ClosingCta href="#tool" label="Find my viral clips" title="Your next viral Short is already inside your video." body="Drop it in. In a few minutes you have scored, captioned, vertical clips ready to post. Free, no sign-up." />
+      <ClosingCta href="#tool" label="Find my viral clips" title="Your best Shorts are already inside your video" body="Drop it in. In a few minutes you have scored, captioned, vertical clips ready to post. Free, no sign-up." />
     </>
   );
 }
@@ -39,11 +39,9 @@ export function ClipWhy() {
       <SectionHeading eyebrow="Why creators switch" title="What paid clipping apps do, free" />
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((it) => (
-          <div key={it.title} className="rounded-3xl border border-line bg-elev p-5">
-            <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
-              <it.icon className="size-5" />
-            </span>
-            <h3 className="mt-4 font-semibold tracking-tight">{it.title}</h3>
+          <div key={it.title} className="rounded-2xl border border-line bg-elev p-5">
+            <it.icon className="size-[18px] text-subtle" />
+            <h3 className="mt-4 font-medium">{it.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{it.body}</p>
           </div>
         ))}

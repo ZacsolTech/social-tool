@@ -43,7 +43,7 @@ export function SourcePicker({
               type="button"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
             >
               <Icon className="size-4" /> {label}
             </button>
@@ -64,16 +64,16 @@ export function SourcePicker({
             if (f) onFile(f);
           }}
           className={clsx(
-            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition",
+            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors",
             over ? "border-accent bg-accent-soft/50" : "border-line-strong hover:border-fg",
           )}
         >
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
             <CloudUpload className="size-7" />
           </span>
-          <span className="text-lg font-semibold">{dropTitle}</span>
+          <span className="text-lg font-medium">{dropTitle}</span>
           <span className="text-sm text-muted">
-            or <span className="font-medium text-accent underline underline-offset-2">choose a file</span> · MP4, MOV, WebM, MKV · up to {maxUploadMb} MB
+            or <span className="font-medium text-accent-ink underline underline-offset-2">choose a file</span> · MP4, MOV, WebM, MKV · up to {maxUploadMb} MB
           </span>
           <input
             ref={input}
@@ -150,7 +150,7 @@ function LinkInput({ onLink }: { onLink: (l: LinkHandoff) => void }) {
                 <button key={it.index} type="button" onClick={() => pick(choices, it.index)} className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg border-2 border-transparent bg-line hover:border-accent">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {it.thumbnail && <img src={it.thumbnail} alt="" className="size-full object-cover" />}
-                  <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] text-white">{it.index + 1}</span>
+                  <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[11px] text-white">{it.index + 1}</span>
                 </button>
               ))}
           </div>

@@ -21,7 +21,7 @@ export function CompressLanding({ page }: { page: CompressPage }) {
       <ClosingCta
         href="#tool"
         label="Compress my video"
-        title="Small enough to send. Sharp enough to watch."
+        title="Small enough to send, sharp enough to watch"
         body="Pick where it's going, see the size first, download or share. Free, no watermark, no sign-up."
       />
     </>
@@ -44,11 +44,9 @@ function CompressWhy() {
       <SectionHeading eyebrow="Why it's better" title="Smaller files without the blur" />
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((it) => (
-          <div key={it.title} className="rounded-3xl border border-line bg-elev p-5">
-            <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
-              <it.icon className="size-5" />
-            </span>
-            <h3 className="mt-4 font-semibold tracking-tight">{it.title}</h3>
+          <div key={it.title} className="rounded-2xl border border-line bg-elev p-5">
+            <it.icon className="size-[18px] text-subtle" />
+            <h3 className="mt-4 font-medium">{it.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{it.body}</p>
           </div>
         ))}

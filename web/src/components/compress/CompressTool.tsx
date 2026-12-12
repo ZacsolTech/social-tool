@@ -15,7 +15,6 @@ import {
   Settings2,
   Share2,
   Shrink,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -332,7 +331,7 @@ export function CompressTool({ preset }: { preset?: CompressPreset }) {
 
   return (
     <div ref={rootRef} className="mx-auto max-w-4xl scroll-mt-24">
-      <div className="space-y-5 rounded-3xl border border-line bg-elev p-4 shadow-card sm:p-6">
+      <div className="space-y-5 rounded-[20px] border border-line bg-elev p-4 shadow-card sm:p-6">
         {!source && !job && (
           <SourcePicker
             allowLinks={config?.allow_links !== false}
@@ -375,7 +374,7 @@ export function CompressTool({ preset }: { preset?: CompressPreset }) {
                   type="button"
                   onClick={() => compress()}
                   disabled={!ready || submitting || blocked}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] transition hover:-translate-y-px hover:brightness-105 disabled:translate-y-0 disabled:opacity-60"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:translate-y-0 disabled:opacity-60"
                 >
                   {submitting || (uploading && !editing) ? <LoaderCircle className="size-5 animate-spin" /> : <Shrink className="size-5" />}
                   {uploading && !editing
@@ -387,7 +386,7 @@ export function CompressTool({ preset }: { preset?: CompressPreset }) {
                         : buttonLabel}
                 </button>
                 {editing && (
-                  <button type="button" onClick={() => setEditing(false)} className="rounded-full px-4 py-3 text-sm font-medium text-muted transition hover:text-fg">
+                  <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-4 py-3 text-sm font-medium text-muted transition-colors hover:text-fg">
                     Cancel
                   </button>
                 )}
@@ -416,15 +415,15 @@ export function CompressTool({ preset }: { preset?: CompressPreset }) {
                     setSettings(s);
                     compress(s);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg"
                 >
-                  <Sparkles className="size-4" /> Use {job.min_mb} MB instead
+                  <Shrink className="size-4" /> Use {job.min_mb} MB instead
                 </button>
               ) : null}
-              <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg">
+              <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg">
                 <RefreshCw className="size-4" /> Change settings
               </button>
-              <button type="button" onClick={clearSource} className="rounded-full border border-line-strong px-4 py-2 text-sm font-medium">
+              <button type="button" onClick={clearSource} className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium">
                 Use another video
               </button>
             </div>
@@ -460,7 +459,7 @@ function SourceCard({ source, job, facts, onClear }: { source: SourceState; job:
   ].filter(Boolean);
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-line bg-bg p-3">
-      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent">
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent-ink">
         {source?.kind === "link" && source.link.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={source.link.thumbnail} alt="" className="size-full object-cover" />
@@ -474,7 +473,7 @@ function SourceCard({ source, job, facts, onClear }: { source: SourceState; job:
         <p className="flex min-w-0 items-baseline gap-2">
           <span className="truncate font-medium">{title}</span>
           {facts?.size ? (
-            <span className="shrink-0 rounded-full bg-line px-2 py-0.5 text-xs font-semibold text-fg" data-testid="source-size" title="Original size">
+            <span className="shrink-0 rounded-md bg-line px-2 py-0.5 text-xs font-medium text-fg" data-testid="source-size" title="Original size">
               {formatSize(facts.size)}
             </span>
           ) : null}
@@ -487,7 +486,7 @@ function SourceCard({ source, job, facts, onClear }: { source: SourceState; job:
         )}
         {source?.kind === "file" && source.error && <p className="mt-1 text-xs text-danger">{source.error}</p>}
       </div>
-      <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-line hover:text-fg">
+      <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-fg">
         <X className="size-4" />
       </button>
     </div>
@@ -511,10 +510,10 @@ function PresetPicker({ presets, settings, set }: { presets: Preset[]; settings:
     );
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-2 text-sm font-semibold">Where is it going?</legend>
+      <legend className="mb-2 text-sm font-medium">Where is it going?</legend>
       {groups.map((g) => (
         <div key={g.id}>
-          <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-subtle">{g.label}</p>
+          <p className="mb-1.5 text-xs font-medium text-subtle">{g.label}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {presets
               .filter((p) => p.group === g.id)
@@ -539,13 +538,13 @@ function PresetButton({ active, label, badge, hint, onClick }: { active: boolean
       title={hint}
       onClick={onClick}
       className={clsx(
-        "flex min-h-[4.25rem] flex-col items-start justify-center rounded-2xl border px-3 py-2 text-left transition",
+        "flex min-h-[4.25rem] flex-col items-start justify-center rounded-2xl border px-3 py-2 text-left transition-colors",
         active ? "border-accent bg-accent-soft/60 ring-1 ring-accent" : "border-line bg-bg hover:border-line-strong",
       )}
     >
       <span className="flex w-full items-center justify-between gap-1">
-        <span className="truncate text-sm font-semibold">{label}</span>
-        {active && <Check className="size-4 shrink-0 text-accent" />}
+        <span className="truncate text-sm font-medium">{label}</span>
+        {active && <Check className="size-4 shrink-0 text-accent-ink" />}
       </span>
       <span className="text-xs text-muted">{badge}</span>
     </button>
@@ -586,7 +585,7 @@ function QualityAndSize({
               role="radio"
               aria-checked={settings.mode === id}
               onClick={() => set({ mode: id })}
-              className={clsx("flex-1 rounded-lg px-3 py-2 text-sm font-medium transition", settings.mode === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+              className={clsx("flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors", settings.mode === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
             >
               {label}
             </button>
@@ -594,7 +593,7 @@ function QualityAndSize({
         </div>
       ) : (
         <p className="flex items-start gap-2 text-sm text-muted">
-          <Info className="mt-0.5 size-4 shrink-0 text-accent" />
+          <Info className="mt-0.5 size-4 shrink-0 text-accent-ink" />
           <span>
             <span className="font-medium text-fg">{preset?.label}:</span> {preset?.hint}.
           </span>
@@ -629,7 +628,7 @@ function QualityAndSize({
                 aria-pressed={settings.target_mb === mb}
                 onClick={() => set({ target_mb: mb })}
                 className={clsx(
-                  "rounded-full border px-3 py-1 text-xs font-semibold transition",
+                  "rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
                   settings.target_mb === mb ? "border-accent bg-accent text-accent-fg" : "border-line hover:border-line-strong",
                 )}
               >
@@ -650,11 +649,11 @@ function QualityAndSize({
               aria-checked={settings.quality === q.id}
               onClick={() => set({ quality: q.id })}
               className={clsx(
-                "rounded-xl border px-3 py-2 text-left transition",
+                "rounded-xl border px-3 py-2 text-left transition-colors",
                 settings.quality === q.id ? "border-accent bg-accent-soft/60" : "border-line hover:border-line-strong",
               )}
             >
-              <span className="block text-sm font-semibold">{q.label}</span>
+              <span className="block text-sm font-medium">{q.label}</span>
               <span className="block text-xs text-muted">{q.hint}</span>
             </button>
           ))}
@@ -687,9 +686,9 @@ function MoreOptions({
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium">
         <span className="flex items-center gap-2">
           <Settings2 className="size-4 text-muted" /> More options
-          {changed && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">changed</span>}
+          {changed && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink">changed</span>}
         </span>
-        <ChevronDown className="size-4 text-subtle transition group-open:rotate-180" />
+        <ChevronDown className="size-4 text-subtle transition-[color,background-color,border-color,transform] group-open:rotate-180" />
       </summary>
       <div className="grid gap-4 border-t border-line p-4 sm:grid-cols-2">
         <Select
@@ -715,9 +714,9 @@ function MoreOptions({
                 role="radio"
                 aria-checked={settings.codec === id}
                 onClick={() => set({ codec: id })}
-                className={clsx("flex-1 rounded-lg px-2 py-1.5 text-center transition", settings.codec === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+                className={clsx("flex-1 rounded-lg px-2 py-1.5 text-center transition-colors", settings.codec === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
               >
-                <span className="block text-sm font-semibold">{label}</span>
+                <span className="block text-sm font-medium">{label}</span>
                 <span className="block text-[11px]">{hint}</span>
               </button>
             ))}
@@ -876,7 +875,7 @@ function EstimateCard({
           <CircleAlert className="mt-0.5 size-4 shrink-0" /> {estimate.error}
         </p>
         {estimate.min_mb && (
-          <button type="button" onClick={() => onUseMin(estimate.min_mb!)} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-1.5 text-sm font-medium text-bg">
+          <button type="button" onClick={() => onUseMin(estimate.min_mb!)} className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-1.5 text-sm font-medium text-bg">
             Use {estimate.min_mb} MB
           </button>
         )}
@@ -894,11 +893,11 @@ function EstimateCard({
           </span>
         ) : null}
         {sourceSize ? <ArrowRight className="size-4 self-center text-subtle" /> : null}
-        <span className="text-2xl font-semibold tracking-tight">
+        <span className="text-2xl font-medium tracking-tight">
           {p.mode === "size" ? (under ? `≈ ${formatSize(sourceSize)}` : `≈ ${formatSize(after)}`) : `≈ ${formatSize(after)}`}
         </span>
         {p.mode === "size" && p.target_bytes && <span className="text-sm text-muted">guaranteed under {formatSize(p.target_bytes)}</span>}
-        {pct > 0 && !under && <span className="rounded-full bg-ok/15 px-2 py-0.5 text-xs font-semibold text-ok">{pct}% smaller</span>}
+        {pct > 0 && !under && <span className="rounded-md bg-ok/15 px-2 py-0.5 text-xs font-medium text-ok">{pct}% smaller</span>}
       </div>
       <p className="mt-1 text-xs text-muted">{describePlan(p)}</p>
       {under && (
@@ -918,8 +917,8 @@ function ProgressCard({ job, onCancel }: { job: CompressJob; onCancel: () => voi
   return (
     <div className="space-y-3 rounded-2xl border border-line bg-bg p-4" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-semibold">
-          <LoaderCircle className="size-5 animate-spin text-accent" />
+        <p className="flex items-center gap-2 font-medium">
+          <LoaderCircle className="size-5 animate-spin text-accent-ink" />
           {job.state === "queued" && job.queue_position ? `Waiting in line (#${job.queue_position})` : job.stage}
         </p>
         <span className="font-mono text-sm text-muted">{pct}%</span>
@@ -936,7 +935,7 @@ function ProgressCard({ job, onCancel }: { job: CompressJob; onCancel: () => voi
       )}
       <div className="flex items-center justify-between text-xs text-muted">
         <span>{formatEta(job.eta) || "You can keep this tab open and do other things."}</span>
-        <button type="button" onClick={onCancel} className="rounded-full px-3 py-1 font-medium transition hover:bg-line hover:text-fg">
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1 font-medium transition-colors hover:bg-line hover:text-fg">
           Cancel
         </button>
       </div>
@@ -994,15 +993,15 @@ function Results({ job, sourceUrl, presets, onEdit, onNew }: { job: CompressJob;
                 : "Done: compressed"}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <span className="text-3xl font-semibold tracking-tight" data-testid="result-size">
+          <span className="text-3xl font-medium tracking-tight" data-testid="result-size">
             {formatSize(out.size)}
           </span>
           {before ? (
             <span className="text-base text-muted" data-testid="original-size">
-              <span className={clsx("font-semibold", out.size < before ? "text-ok" : "text-fg")}>{percentOfOriginal(before, out.size)}</span> of original ({formatSize(before)})
+              <span className={clsx("font-medium", out.size < before ? "text-ok" : "text-fg")}>{percentOfOriginal(before, out.size)}</span> of original ({formatSize(before)})
             </span>
           ) : null}
-          {pct > 0 && <span className="self-center rounded-full bg-ok/20 px-2.5 py-0.5 text-sm font-semibold text-ok">{pct}% smaller</span>}
+          {pct > 0 && <span className="self-center rounded-md bg-ok/20 px-2.5 py-0.5 text-sm font-medium text-ok">{pct}% smaller</span>}
         </div>
         <p className="mt-1 text-xs text-muted">
           {job.info ? `${resolutionLabel(job.info.width, job.info.height)} → ` : ""}
@@ -1033,7 +1032,7 @@ function Results({ job, sourceUrl, presets, onEdit, onNew }: { job: CompressJob;
                 role="tab"
                 aria-selected={view === id}
                 onClick={() => setView(id)}
-                className={clsx("rounded-full px-3 py-1 text-xs font-semibold transition", view === id ? "bg-fg text-bg" : "text-muted hover:text-fg")}
+                className={clsx("rounded-lg px-3 py-1 text-xs font-medium transition-colors", view === id ? "bg-fg text-bg" : "text-muted hover:text-fg")}
               >
                 {l}
               </button>
@@ -1049,7 +1048,7 @@ function Results({ job, sourceUrl, presets, onEdit, onNew }: { job: CompressJob;
         <a
           href={out.url}
           download={out.name}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-base font-semibold text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] transition hover:brightness-105"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover"
         >
           <Download className="size-5" /> Download {formatSize(out.size)}
         </a>
@@ -1058,7 +1057,7 @@ function Results({ job, sourceUrl, presets, onEdit, onNew }: { job: CompressJob;
             type="button"
             onClick={share}
             disabled={sharing}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-line-strong px-6 py-3 text-base font-semibold transition hover:border-fg disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong px-6 py-3 text-base font-medium transition-[color,background-color,border-color,opacity] hover:border-fg disabled:opacity-60"
           >
             {sharing ? <LoaderCircle className="size-5 animate-spin" /> : <Share2 className="size-5" />} Share to an app
           </button>
@@ -1068,10 +1067,10 @@ function Results({ job, sourceUrl, presets, onEdit, onNew }: { job: CompressJob;
       <p className="truncate text-center text-xs text-subtle">{out.name}</p>
 
       <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" onClick={onEdit} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onEdit} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <Settings2 className="size-4" /> Try other settings
         </button>
-        <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <RefreshCw className="size-4" /> Compress another video
         </button>
       </div>

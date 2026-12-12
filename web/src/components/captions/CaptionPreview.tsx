@@ -247,7 +247,7 @@ export function CaptionPreview({
             onClick={toggleFullscreen}
             aria-label={full ? "Exit full screen" : "Full screen with captions"}
             title={full ? "Exit full screen (Esc)" : "Full screen with captions"}
-            className="absolute right-2 top-2 z-10 grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition hover:bg-black/75"
+            className="absolute right-2 top-2 z-10 grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75"
           >
             {full ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           </button>

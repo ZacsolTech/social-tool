@@ -122,7 +122,7 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
           submit(value);
         }}
         className={clsx(
-          "group relative flex items-center gap-2 rounded-2xl border bg-elev p-2 shadow-card transition sm:rounded-[20px]",
+          "group relative flex items-center gap-2 rounded-2xl border bg-elev p-2 shadow-card transition-colors sm:rounded-[20px]",
           phase === "error" ? "border-danger/60" : "border-line-strong focus-within:border-fg",
         )}
       >
@@ -160,7 +160,7 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
             type="button"
             onClick={reset}
             aria-label="Clear"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-subtle transition hover:bg-line hover:text-fg"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-subtle transition-colors hover:bg-line hover:text-fg"
           >
             <X className="size-4" />
           </button>
@@ -169,7 +169,7 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
             <button
               type="button"
               onClick={pasteFromClipboard}
-              className="hidden shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-muted transition hover:bg-line hover:text-fg sm:inline-flex"
+              className="hidden shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-line hover:text-fg sm:inline-flex"
             >
               <ClipboardPaste className="size-4" /> Paste
             </button>
@@ -179,7 +179,7 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
           type={!value && canPaste ? "button" : "submit"}
           onClick={!value && canPaste ? pasteFromClipboard : undefined}
           disabled={busy}
-          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-accent px-4 font-semibold text-accent-fg transition hover:brightness-105 active:scale-[0.98] disabled:opacity-80 sm:px-6"
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-accent px-4 font-medium text-accent-fg transition-[color,background-color,border-color,transform] hover:bg-accent-hover active:scale-[0.98] disabled:opacity-80 sm:px-6"
         >
           {busy ? (
             <LoaderCircle className="size-5 animate-spin" />
@@ -202,7 +202,7 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
             <div className="flex-1">
               <p className="text-fg">{error}</p>
               {detectPlatform(value) && (
-                <button type="button" onClick={() => submit(value)} className="mt-2 font-medium text-accent hover:underline">
+                <button type="button" onClick={() => submit(value)} className="mt-2 font-medium text-accent-ink hover:underline">
                   Try again
                 </button>
               )}
@@ -224,7 +224,7 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
                   key={h.url}
                   type="button"
                   onClick={() => submit(h.url)}
-                  className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-line bg-elev py-1 pl-1 pr-3 transition hover:border-line-strong"
+                  className="inline-flex max-w-[220px] items-center gap-1.5 rounded-lg border border-line bg-elev py-1 pl-1 pr-3 transition-colors hover:border-line-strong"
                 >
                   {p && <PlatformBadge platform={p} size={20} />}
                   <span className="truncate">{h.title}</span>
@@ -249,7 +249,7 @@ function Skeleton() {
     return () => clearTimeout(t);
   }, []);
   return (
-    <div className="rounded-3xl border border-line bg-elev p-4 shadow-card">
+    <div className="rounded-2xl border border-line bg-elev p-4 shadow-card">
       <div className="grid gap-5 sm:grid-cols-[200px_1fr]">
         <div className="shimmer mx-auto aspect-[9/16] w-full max-w-[200px] rounded-2xl sm:aspect-[3/4]" />
         <div className="space-y-3 py-1">

@@ -1,4 +1,13 @@
-import { Columns2, Crosshair, Gamepad2, ScanFace, ShieldCheck, Sparkles, Type, ZoomIn } from "lucide-react";
+import {
+  Columns2,
+  Crosshair,
+  Gamepad2,
+  Layers,
+  ScanFace,
+  ShieldCheck,
+  Type,
+  ZoomIn,
+} from "lucide-react";
 import { ClosingCta } from "@/components/marketing";
 import { FaqSection, HowItWorks, PageLinks, SectionHeading, Tips, ToolHero, ToolJsonLd, ToolsShowcase } from "@/components/sections";
 import type { ToolPage } from "@/lib/tools";
@@ -18,7 +27,7 @@ export function ToolLanding({ page }: { page: ToolPage }) {
       <FaqSection faqs={page.faqs} title="Reframe FAQ" />
       <PageLinks tool="reframe" current={page.slug} />
       <ToolsShowcase exclude="reframe" eyebrow="More tools" title="Make the vertical video even better" />
-      <ClosingCta href="#tool" label="Make it vertical" title="One upload. Every vertical size, speaker in frame." body="9:16, 4:5 and 1:1 from a single analysis, with smart layouts for every shot. Free, no watermark, no sign-up." />
+      <ClosingCta href="#tool" label="Make it vertical" title="One upload, every vertical size, speaker in frame" body="9:16, 4:5 and 1:1 from a single analysis, with smart layouts for every shot. Free, no watermark, no sign-up." />
     </>
   );
 }
@@ -32,18 +41,16 @@ function Layouts() {
     { icon: Crosshair, title: "Follow anything", body: "Type “ball” or “dog”, or tap any object in the shot editor, and the crop follows it." },
     { icon: ZoomIn, title: "Dynamic zoom", body: "Optional subtle punch-ins on emphasised moments, found from the audio." },
     { icon: ShieldCheck, title: "Private", body: "Processed on our servers by open-source models, never sent to an AI company, deleted within 24 hours." },
-    { icon: Sparkles, title: "One analysis, every size", body: "9:16, 4:5 and 1:1 rendered from a single analysis. Fix a shot and re-render in seconds." },
+    { icon: Layers, title: "One analysis, every size", body: "9:16, 4:5 and 1:1 rendered from a single analysis. Fix a shot and re-render in seconds." },
   ];
   return (
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
       <SectionHeading eyebrow="The AI director" title="Picks the right layout for every shot" />
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((it) => (
-          <div key={it.title} className="rounded-3xl border border-line bg-elev p-5">
-            <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
-              <it.icon className="size-5" />
-            </span>
-            <h3 className="mt-4 font-semibold tracking-tight">{it.title}</h3>
+          <div key={it.title} className="rounded-2xl border border-line bg-elev p-5">
+            <it.icon className="size-[18px] text-subtle" />
+            <h3 className="mt-4 font-medium">{it.title}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted">{it.body}</p>
           </div>
         ))}

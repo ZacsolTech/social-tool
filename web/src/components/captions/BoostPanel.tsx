@@ -1,7 +1,15 @@
 "use client";
 
 import clsx from "clsx";
-import { ImagePlus, Languages, LoaderCircle, Scissors, Sparkles, Type, WandSparkles, X } from "lucide-react";
+import {
+  Highlighter,
+  ImagePlus,
+  Languages,
+  LoaderCircle,
+  Scissors,
+  Type,
+  X,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import type { CConfig, CJob, Extras, Mode } from "@/lib/captions";
 import type { CTranscript } from "@/lib/captionsCore";
@@ -47,13 +55,13 @@ export function BoostPanel({
   return (
     <div className="space-y-6">
       <Card
-        icon={WandSparkles}
+        icon={Highlighter}
         title="Highlights, emojis & hook ideas"
         badge={ai ? <Badge>AI</Badge> : <Badge tone="muted">Smart</Badge>}
         body="Picks the most important word in each line, adds a fitting emoji and suggests scroll-stopping hook titles."
       >
         <button type="button" onClick={onEnhance} disabled={working} className={primary}>
-          {busy === "enhance" ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Auto-highlight
+          {busy === "enhance" ? <LoaderCircle className="size-4 animate-spin" /> : <Highlighter className="size-4" />} Auto-highlight
         </button>
       </Card>
 
@@ -69,7 +77,7 @@ export function BoostPanel({
         {job.hooks.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {job.hooks.map((h) => (
-              <button key={h} type="button" dir="auto" onClick={() => set({ hook: h })} className="rounded-full border border-accent/40 bg-accent-soft/50 px-3 py-1 text-xs transition hover:border-accent">
+              <button key={h} type="button" dir="auto" onClick={() => set({ hook: h })} className="rounded-lg border border-accent/40 bg-accent-soft/50 px-3 py-1 text-xs transition-colors hover:border-accent">
                 {h}
               </button>
             ))}
@@ -228,9 +236,9 @@ export function BoostPanel({
 }
 
 const primary =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-105 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50";
 const secondary =
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg disabled:opacity-50";
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,opacity] hover:border-fg disabled:opacity-50";
 
 function Card({
   id,
@@ -250,11 +258,11 @@ function Card({
   return (
     <section id={id} className="scroll-mt-24 space-y-3 rounded-2xl border border-line p-4">
       <div className="flex items-start gap-3">
-        <span className={clsx("grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent")}>
+        <span className={clsx("grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink")}>
           <Icon className="size-4" />
         </span>
         <div className="min-w-0">
-          <h3 className="flex items-center gap-2 font-semibold tracking-tight">
+          <h3 className="flex items-center gap-2 font-medium tracking-tight">
             {title} {badge}
           </h3>
           <p className="text-sm text-muted">{body}</p>

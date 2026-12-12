@@ -1,13 +1,20 @@
 "use client";
 
 import clsx from "clsx";
-import { Crop, Droplets, PaintBucket, Scissors, SlidersHorizontal, Sparkles } from "lucide-react";
+import {
+  Crop,
+  Droplets,
+  PaintBucket,
+  ScanFace,
+  Scissors,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useId } from "react";
 import type { Aspect, Config, Look, Mode, Settings, SmartOptions } from "@/lib/reframe";
 import { ASPECTS, formatClock, parseTime } from "@/lib/reframe";
 
 const MODES: { id: Mode; title: string; body: string; icon: React.ComponentType<{ className?: string }>; badge?: string }[] = [
-  { id: "smart", title: "Smart Reframe", body: "AI follows speakers and picks a layout for every shot.", icon: Sparkles, badge: "AI" },
+  { id: "smart", title: "Smart Reframe", body: "AI follows speakers and picks a layout for every shot.", icon: ScanFace, badge: "AI" },
   { id: "blur", title: "Blur Fill", body: "The whole video, with a blurred copy behind it.", icon: Droplets },
   { id: "crop", title: "Crop", body: "Full-screen crop at a position you choose.", icon: Crop },
   { id: "fit", title: "Fit + Colour", body: "The whole video on a solid colour.", icon: PaintBucket },
@@ -48,14 +55,14 @@ export function SettingsPanel({
                 set({ mode: m.id, look: { ...s.look, background: m.id === "blur" ? "blur" : m.id === "fit" ? "color" : s.look.background } })
               }
               className={clsx(
-                "relative flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition",
+                "relative flex flex-col items-start gap-1 rounded-2xl border p-3 text-left transition-colors",
                 s.mode === m.id ? "border-accent bg-accent-soft/60 shadow-card" : "border-line-strong hover:border-fg",
               )}
             >
               <span className="flex w-full items-center gap-2">
-                <m.icon className={clsx("size-4", s.mode === m.id ? "text-accent" : "text-muted")} />
-                <span className="font-semibold">{m.title}</span>
-                {m.badge && <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-bold text-accent-fg">{m.badge}</span>}
+                <m.icon className={clsx("size-4", s.mode === m.id ? "text-accent-ink" : "text-muted")} />
+                <span className="font-medium">{m.title}</span>
+                {m.badge && <span className="ml-auto rounded-md bg-accent px-1.5 py-px text-[11px] font-medium text-accent-fg">{m.badge}</span>}
               </span>
               <span className="text-xs leading-snug text-muted">{m.body}</span>
             </button>
@@ -74,7 +81,7 @@ export function SettingsPanel({
                 aria-pressed={on}
                 onClick={() => toggleAspect(a.id)}
                 className={clsx(
-                  "flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition",
+                  "flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-colors",
                   on ? "border-accent bg-accent-soft/60" : "border-line-strong hover:border-fg",
                 )}
               >
@@ -82,7 +89,7 @@ export function SettingsPanel({
                   className={clsx("block rounded-sm border-2", on ? "border-accent" : "border-subtle")}
                   style={{ width: Math.round(22 * Math.min(1, a.ratio)), height: Math.round(22 * Math.min(1, 1 / a.ratio) * (a.ratio === 1 ? 0.9 : 1)) }}
                 />
-                <span className="text-sm font-semibold">{a.label}</span>
+                <span className="text-sm font-medium">{a.label}</span>
                 <span className="text-[11px] leading-tight text-muted">{a.hint}</span>
               </button>
             );
@@ -272,7 +279,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="space-y-3">
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-subtle">{title}</h3>
+        <h3 className="text-xs font-medium text-subtle">{title}</h3>
         {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
       </div>
       {children}
@@ -303,7 +310,7 @@ export function Segmented({
             aria-checked={value === o.id}
             onClick={() => onChange(o.id)}
             className={clsx(
-              "min-w-0 flex-1 rounded-lg px-2.5 py-1.5 text-sm font-medium transition",
+              "min-w-0 flex-1 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors",
               value === o.id ? "bg-elev text-fg shadow-card" : "text-muted hover:text-fg",
             )}
           >
@@ -367,7 +374,7 @@ function ColorPicker({ value, onChange }: { value: string; onChange: (c: string)
           aria-label={`Colour ${c}`}
           aria-pressed={value.toLowerCase() === c}
           onClick={() => onChange(c)}
-          className={clsx("size-8 rounded-full border-2 transition", value.toLowerCase() === c ? "border-accent scale-110" : "border-line-strong")}
+          className={clsx("size-8 rounded-lg border-2 transition-colors", value.toLowerCase() === c ? "border-accent scale-110" : "border-line-strong")}
           style={{ background: c }}
         />
       ))}

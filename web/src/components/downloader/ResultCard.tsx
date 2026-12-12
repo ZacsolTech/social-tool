@@ -4,6 +4,7 @@ import clsx from "clsx";
 import {
   ArrowDownToLine,
   AudioLines,
+  Captions,
   Check,
   CircleAlert,
   Crop,
@@ -14,7 +15,6 @@ import {
   Music,
   RotateCcw,
   Shrink,
-  Sparkles,
   Subtitles,
   Video,
   VolumeX,
@@ -58,7 +58,7 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
   }
 
   return (
-    <div className="animate-in rounded-3xl border border-line bg-elev p-3 shadow-card sm:p-4">
+    <div className="animate-in rounded-2xl border border-line bg-elev p-3 shadow-card sm:p-4">
       {/* Mobile: small thumb beside the title, options full-width below. Desktop: thumb column on the left. */}
       <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-x-6">
         <div className="sm:row-span-2">
@@ -76,7 +76,7 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
               </>
             )}
           </div>
-          <h2 className="mt-1.5 line-clamp-3 text-base font-semibold leading-snug tracking-tight sm:mt-2 sm:line-clamp-2 sm:text-xl">
+          <h2 className="mt-1.5 line-clamp-3 text-base font-medium leading-snug tracking-tight sm:mt-2 sm:line-clamp-2 sm:text-xl">
             {item.title || data.title}
           </h2>
           {item.duration ? <p className="mt-1 font-mono text-xs text-subtle sm:hidden">{formatDuration(item.duration)}</p> : null}
@@ -93,7 +93,7 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
                   type="button"
                   onClick={downloadAll}
                   disabled={bulk === "running"}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-sm font-medium transition hover:border-fg disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 text-sm font-medium transition-[color,background-color,border-color,opacity] hover:border-fg disabled:opacity-60"
                 >
                   {bulk === "running" ? <LoaderCircle className="size-4 animate-spin" /> : bulk === "done" ? <Check className="size-4 text-ok" /> : <Download className="size-4" />}
                   {bulk === "done" ? "All started" : "Download all"}
@@ -108,7 +108,7 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
                     aria-label={`Item ${it.index + 1}`}
                     aria-pressed={it.index === active}
                     className={clsx(
-                      "relative h-16 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-line transition",
+                      "relative h-16 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-line transition-colors",
                       it.index === active ? "border-accent" : "border-transparent opacity-70 hover:opacity-100",
                     )}
                   >
@@ -116,7 +116,7 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={it.thumbnail} alt="" className="size-full object-cover" loading="lazy" />
                     )}
-                    <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[10px] font-medium text-white">
+                    <span className="absolute bottom-0.5 left-0.5 rounded bg-black/70 px-1 text-[11px] font-medium text-white">
                       {it.index + 1}
                     </span>
                   </button>
@@ -165,7 +165,7 @@ function CompressLink({ data, item }: { data: Resolved; item: Item }) {
     <button
       type="button"
       onClick={go}
-      className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition hover:text-fg"
+      className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg"
     >
       <Shrink className="size-4 text-emerald-600 dark:text-emerald-300" />
       Too big to send? <span className="underline underline-offset-2">Compress it for WhatsApp, Discord or email</span>
@@ -219,7 +219,7 @@ function MakeVertical({ data, item }: { data: Resolved; item: Item }) {
           <button
             type="button"
             onClick={clips}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-105"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
           >
             <Wand2 className="size-4" /> Find viral clips
           </button>
@@ -228,11 +228,11 @@ function MakeVertical({ data, item }: { data: Resolved; item: Item }) {
           type="button"
           onClick={go}
           className={clsx(
-            "inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition",
-            long ? "border border-line-strong hover:border-fg" : "bg-accent text-accent-fg hover:brightness-105",
+            "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+            long ? "border border-line-strong hover:border-fg" : "bg-accent text-accent-fg hover:bg-accent-hover",
           )}
         >
-          <Sparkles className="size-4" /> Make it vertical
+          <Crop className="size-4" /> Make it vertical
         </button>
       </div>
     </div>
@@ -315,7 +315,7 @@ function OptionGroups({
 function Group({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-subtle">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-medium text-subtle">
         {icon}
         {label}
       </h3>
@@ -359,11 +359,11 @@ function OptionButton({
       title={failed ? s?.error : `Download ${o.label} ${o.ext.toUpperCase()}`}
       onClick={() => onStart(o)}
       className={clsx(
-        "group relative flex min-h-14 items-center justify-between gap-2 overflow-hidden rounded-xl border px-3 py-2 text-left transition duration-150",
+        "group relative flex min-h-14 items-center justify-between gap-2 overflow-hidden rounded-xl border px-3 py-2 text-left transition-colors duration-150",
         "active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         highlight
-          ? "border-accent bg-accent text-accent-fg shadow-[0_6px_20px_-6px_var(--accent)] hover:-translate-y-px hover:brightness-105"
-          : "border-line-strong bg-bg hover:-translate-y-px hover:border-fg hover:shadow-card",
+          ? "border-accent bg-accent text-accent-fg hover:bg-accent-hover"
+          : "border-line-strong bg-bg hover:border-fg hover:shadow-card",
         started && "border-ok/50",
         failed && "border-danger/50",
         (starting || waiting) && "cursor-progress",
@@ -378,9 +378,9 @@ function OptionButton({
         />
       )}
       <span className="relative min-w-0">
-        <span className="flex items-center gap-1.5 font-semibold">
+        <span className="flex items-center gap-1.5 font-medium">
           {o.label}
-          {highlight && <span className="rounded-full bg-white/20 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide">Best</span>}
+          {highlight && <span className="rounded-md bg-white/20 px-1.5 py-px text-[11px] font-medium">Best</span>}
         </span>
         <span
           className={clsx(
@@ -398,7 +398,7 @@ function OptionButton({
           "relative size-4 shrink-0 transition-transform",
           (starting || waiting) && "animate-spin",
           started && "text-ok",
-          !s && "group-hover:translate-y-0.5",
+          !s && "",
         )}
       />
     </button>
@@ -433,8 +433,8 @@ function AfterDownload({ onReset, data, item }: { onReset: () => void; data: Res
       </p>
       <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line-strong p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
-            <Sparkles className="size-4" />
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+            <Captions className="size-4" />
           </span>
           <div className="text-sm">
             <p className="font-medium">Add captions to it</p>
@@ -449,7 +449,7 @@ function AfterDownload({ onReset, data, item }: { onReset: () => void; data: Res
             <button
               type="button"
               onClick={captions}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-105"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
             >
               <Subtitles className="size-4" /> Add captions
             </button>
@@ -457,7 +457,7 @@ function AfterDownload({ onReset, data, item }: { onReset: () => void; data: Res
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition hover:opacity-90"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition-colors hover:bg-fg/85"
           >
             <Download className="size-4" /> Download another
           </button>

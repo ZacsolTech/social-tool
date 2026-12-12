@@ -136,14 +136,14 @@ export function ClipEditor({
         role="dialog"
         aria-modal="true"
         aria-label={`Edit clip ${clip.rank}`}
-        className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl bg-elev shadow-2xl outline-none sm:rounded-3xl"
+        className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl bg-elev shadow-2xl outline-none sm:rounded-2xl"
       >
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">Edit clip #{clip.rank}</p>
-            <p className="truncate font-semibold">{clip.title}</p>
+            <p className="text-xs font-medium text-muted">Edit clip #{clip.rank}</p>
+            <p className="truncate font-medium">{clip.title}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-full text-muted transition hover:bg-line hover:text-fg">
+          <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-fg">
             <X className="size-5" />
           </button>
         </header>
@@ -163,11 +163,11 @@ export function ClipEditor({
               <button
                 type="button"
                 onClick={togglePlay}
-                className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-black"
+                className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-white/90 px-3 py-1.5 text-xs font-medium text-black"
               >
                 {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />} {playing ? "Pause" : "Play this clip"}
               </button>
-              <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2 py-1 font-mono text-xs text-white">{clock(range.end - range.start, true)}</span>
+              <span className="absolute bottom-3 right-3 rounded-md bg-black/70 px-2 py-1 font-mono text-xs text-white">{clock(range.end - range.start, true)}</span>
             </div>
             <p className="text-xs text-muted">
               The original video, playing only the part you chose. {rerender ? "Saving makes the clip again with your changes." : ""}
@@ -201,7 +201,7 @@ export function ClipEditor({
                             aria-label={`${edge}: one sentence earlier`}
                             onClick={() => set({ ...range, [edge]: stepEdge(lines, edge, range[edge], -1) })}
                             disabled={!lines.length}
-                            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition hover:text-fg disabled:opacity-40"
+                            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-fg disabled:opacity-40"
                           >
                             <ChevronLeft className="size-4" />
                           </button>
@@ -223,7 +223,7 @@ export function ClipEditor({
                             aria-label={`${edge}: one sentence later`}
                             onClick={() => set({ ...range, [edge]: stepEdge(lines, edge, range[edge], 1) })}
                             disabled={!lines.length}
-                            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition hover:text-fg disabled:opacity-40"
+                            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-fg disabled:opacity-40"
                           >
                             <ChevronRight className="size-4" />
                           </button>
@@ -246,18 +246,18 @@ export function ClipEditor({
                       </li>
                     )}
                     {visible.map((l) => (
-                      <li key={l.i} className={clsx("group rounded-xl border p-2 text-sm transition", inRange(l) ? "border-accent/40 bg-accent-soft/40" : "border-transparent text-muted")}>
+                      <li key={l.i} className={clsx("group rounded-xl border p-2 text-sm transition-colors", inRange(l) ? "border-accent/40 bg-accent-soft/40" : "border-transparent text-muted")}>
                         <button type="button" onClick={() => seek(l.start)} className="w-full text-start">
-                          <span className="mr-1.5 font-mono text-[10px] text-subtle" dir="ltr">
+                          <span className="mr-1.5 font-mono text-[11px] text-subtle" dir="ltr">
                             {clock(l.start)}
                           </span>
                           {l.text}
                         </button>
                         <div className="mt-1 flex gap-2 text-[11px] opacity-80 group-hover:opacity-100" dir="ltr">
-                          <button type="button" onClick={() => set({ start: Math.max(0, l.start - 0.15), end: Math.max(range.end, l.end + 0.25) })} className="rounded-full bg-line px-2 py-0.5 font-medium hover:bg-line-strong">
+                          <button type="button" onClick={() => set({ start: Math.max(0, l.start - 0.15), end: Math.max(range.end, l.end + 0.25) })} className="rounded-md bg-line px-2 py-0.5 font-medium hover:bg-line-strong">
                             Start here
                           </button>
-                          <button type="button" onClick={() => set({ start: Math.min(range.start, l.start - 0.15), end: l.end + 0.25 })} className="rounded-full bg-line px-2 py-0.5 font-medium hover:bg-line-strong">
+                          <button type="button" onClick={() => set({ start: Math.min(range.start, l.start - 0.15), end: l.end + 0.25 })} className="rounded-md bg-line px-2 py-0.5 font-medium hover:bg-line-strong">
                             End here
                           </button>
                         </div>
@@ -295,12 +295,12 @@ export function ClipEditor({
                   type="button"
                   onClick={save}
                   disabled={!changed || busy}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-fg transition hover:brightness-105 disabled:opacity-50"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50"
                 >
                   {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
                   {!changed ? "No changes" : rerender ? "Save & make the clip again" : "Save"}
                 </button>
-                <button type="button" onClick={onClose} className="rounded-full px-4 py-3 text-sm font-medium text-muted transition hover:text-fg">
+                <button type="button" onClick={onClose} className="rounded-lg px-4 py-3 text-sm font-medium text-muted transition-colors hover:text-fg">
                   Cancel
                 </button>
               </div>
@@ -328,7 +328,7 @@ function RangeBar({ duration, range, onSeek }: { duration: number; range: { star
       >
         <span className="absolute inset-y-0 rounded-full bg-accent" style={{ left: `${left}%`, width: `${width}%` }} />
       </button>
-      <div className="mt-1 flex justify-between font-mono text-[10px] text-subtle">
+      <div className="mt-1 flex justify-between font-mono text-[11px] text-subtle">
         <span>0:00</span>
         <span>
           {clock(range.start)} – {clock(range.end)}
@@ -422,7 +422,7 @@ export function PresetChips({ presets, value, onChange }: { presets: Preset[]; v
           aria-checked={value === p.id}
           onClick={() => onChange(p.id)}
           className={clsx(
-            "flex h-14 flex-col items-center justify-center rounded-xl border bg-neutral-900 px-2 text-center transition",
+            "flex h-14 flex-col items-center justify-center rounded-xl border bg-neutral-900 px-2 text-center transition-colors",
             value === p.id ? "border-accent ring-2 ring-accent/40" : "border-line hover:border-line-strong",
           )}
         >
@@ -439,7 +439,7 @@ export function PresetChips({ presets, value, onChange }: { presets: Preset[]; v
           >
             Aa <span style={{ color: p.style.highlight }}>Bb</span>
           </span>
-          <span className="mt-1 block truncate text-[10px] font-medium text-white/70">{p.label}</span>
+          <span className="mt-1 block truncate text-[11px] font-medium text-white/70">{p.label}</span>
         </button>
       ))}
     </div>

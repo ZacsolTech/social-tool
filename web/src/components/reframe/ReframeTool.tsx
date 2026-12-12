@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   CircleAlert,
+  Crop,
   Download,
   Eye,
   EyeOff,
@@ -14,7 +15,6 @@ import {
   RefreshCw,
   Settings2,
   Shrink,
-  Sparkles,
   Subtitles,
   X,
 } from "lucide-react";
@@ -301,7 +301,7 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
   return (
     <div ref={rootRef} className="scroll-mt-24">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-        <div className="min-w-0 space-y-5 rounded-3xl border border-line bg-elev p-4 shadow-card sm:p-6">
+        <div className="min-w-0 space-y-5 rounded-[20px] border border-line bg-elev p-4 shadow-card sm:p-6">
           {!source && !job && (
             <SourcePicker
               allowLinks={config?.allow_links !== false}
@@ -331,14 +331,14 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
                   type="button"
                   onClick={convert}
                   disabled={!ready || submitting}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] transition hover:-translate-y-px hover:brightness-105 disabled:translate-y-0 disabled:opacity-60"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:translate-y-0 disabled:opacity-60"
                 >
                   {submitting ? (
                     <LoaderCircle className="size-5 animate-spin" />
                   ) : source?.kind === "file" && !source.uploadId && !source.error && !editing ? (
                     <LoaderCircle className="size-5 animate-spin" />
                   ) : (
-                    <Sparkles className="size-5" />
+                    <Crop className="size-5" />
                   )}
                   {source?.kind === "file" && !source.uploadId && !editing
                     ? source.error
@@ -349,7 +349,7 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
                       : `Convert to ${settings.aspects.join(" + ")}`}
                 </button>
                 {editing && (
-                  <button type="button" onClick={() => setEditing(false)} className="rounded-full px-4 py-3 text-sm font-medium text-muted transition hover:text-fg">
+                  <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-4 py-3 text-sm font-medium text-muted transition-colors hover:text-fg">
                     Cancel
                   </button>
                 )}
@@ -368,10 +368,10 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
                 <CircleAlert className="mt-0.5 size-4 shrink-0" /> {job.state === "cancelled" ? "Conversion cancelled." : job.error}
               </p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg">
+                <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg">
                   <RefreshCw className="size-4" /> Try again
                 </button>
-                <button type="button" onClick={clearSource} className="rounded-full border border-line-strong px-4 py-2 text-sm font-medium">
+                <button type="button" onClick={clearSource} className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium">
                   Use another video
                 </button>
               </div>
@@ -408,7 +408,7 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
                   type="button"
                   aria-selected={previewAspect === a}
                   onClick={() => setPreviewAspect(a)}
-                  className={clsx("rounded-full px-3 py-1 text-xs font-semibold transition", previewAspect === a ? "bg-fg text-bg" : "text-muted hover:text-fg")}
+                  className={clsx("rounded-lg px-3 py-1 text-xs font-medium transition-colors", previewAspect === a ? "bg-fg text-bg" : "text-muted hover:text-fg")}
                 >
                   {a}
                 </button>
@@ -427,7 +427,7 @@ export function ReframeTool({ preset }: { preset?: ToolPreset }) {
             result={resultUrl}
           />
           {!resultUrl && preview && (
-            <button type="button" onClick={() => setShowSafe((v) => !v)} className="mx-auto flex items-center gap-1.5 text-xs text-muted transition hover:text-fg">
+            <button type="button" onClick={() => setShowSafe((v) => !v)} className="mx-auto flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-fg">
               {showSafe ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
               {showSafe ? "Hide" : "Show"} app buttons overlay
             </button>
@@ -460,7 +460,7 @@ function SourceCard({ source, job, onClear, lockedTrim }: { source: SourceState;
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3 rounded-2xl border border-line bg-bg p-3">
-        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent">
+        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent-ink">
           {source?.kind === "link" && source.link.thumbnail ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={source.link.thumbnail} alt="" className="size-full object-cover" />
@@ -490,7 +490,7 @@ function SourceCard({ source, job, onClear, lockedTrim }: { source: SourceState;
           )}
           {source?.kind === "file" && source.error && <p className="mt-1 text-xs text-danger">{source.error}</p>}
         </div>
-        <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-line hover:text-fg">
+        <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-fg">
           <X className="size-4" />
         </button>
       </div>
@@ -519,8 +519,8 @@ function ProgressCard({ job, onCancel }: { job: Job; onCancel: () => void }) {
   return (
     <div className="space-y-4 rounded-2xl border border-line bg-bg p-4" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-semibold">
-          <LoaderCircle className="size-5 animate-spin text-accent" />
+        <p className="flex items-center gap-2 font-medium">
+          <LoaderCircle className="size-5 animate-spin text-accent-ink" />
           {job.state === "queued" && job.queue_position ? `Waiting in line (#${job.queue_position})` : job.stage}
         </p>
         <span className="font-mono text-sm text-muted">{pct}%</span>
@@ -537,7 +537,7 @@ function ProgressCard({ job, onCancel }: { job: Job; onCancel: () => void }) {
       </ol>
       <div className="flex items-center justify-between text-xs text-muted">
         <span>{formatEta(job.eta) || "You can keep this tab open and do other things."}</span>
-        <button type="button" onClick={onCancel} className="rounded-full px-3 py-1 font-medium transition hover:bg-line hover:text-fg">
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1 font-medium transition-colors hover:bg-line hover:text-fg">
           Cancel
         </button>
       </div>
@@ -572,7 +572,7 @@ function Results({
         {job.outputs.map((o) => (
           <li key={o.aspect} className={clsx("flex items-center gap-3 rounded-2xl border p-3", previewAspect === o.aspect ? "border-accent/60" : "border-line")}>
             <button type="button" onClick={() => setPreviewAspect(o.aspect)} className="min-w-0 flex-1 text-left">
-              <span className="block font-semibold">{o.aspect}</span>
+              <span className="block font-medium">{o.aspect}</span>
               <span className="block truncate text-xs text-muted">
                 {o.name} · {formatBytes(o.size)}
               </span>
@@ -580,7 +580,7 @@ function Results({
             <a
               href={o.url}
               download={o.name}
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg transition hover:brightness-105"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
             >
               <Download className="size-4" /> Download
             </a>
@@ -588,22 +588,22 @@ function Results({
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onEdit} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onEdit} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <Settings2 className="size-4" /> Change settings
         </button>
-        <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onNew} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <RefreshCw className="size-4" /> Convert another video
         </button>
-        <button type="button" onClick={onCompress} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg">
+        <button type="button" onClick={onCompress} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-fg">
           <Shrink className="size-4" /> Compress {job.outputs.length > 1 ? previewAspect : ""} for WhatsApp & more
         </button>
       </div>
       <button
         type="button"
         onClick={onCaptions}
-        className="flex w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent-soft/40 p-3 text-left text-sm transition hover:border-accent"
+        className="flex w-full items-center gap-3 rounded-2xl border border-accent/40 bg-accent-soft/40 p-3 text-left text-sm transition-colors hover:border-accent"
       >
-        <Subtitles className="size-5 shrink-0 text-accent" />
+        <Subtitles className="size-5 shrink-0 text-accent-ink" />
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{job.source.captions ? "Bring your captions back" : "Add captions"}</span>
           <span className="block text-muted">
@@ -612,7 +612,7 @@ function Results({
               : "AI captions with word highlights and emojis on your vertical video. Urdu, Hindi, Arabic & more."}
           </span>
         </span>
-        <ArrowRight className="size-4 shrink-0 text-accent" />
+        <ArrowRight className="size-4 shrink-0 text-accent-ink" />
       </button>
     </div>
   );

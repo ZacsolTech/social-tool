@@ -18,16 +18,16 @@ export function SiteFooter() {
         </div>
         {TOOLS.map((t) => (
           <div key={t.id}>
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <h2 className="flex items-center gap-2 text-sm font-medium">
               <ToolTile tool={t} size="sm" />
-              <Link href={t.href} className="transition hover:text-accent">
+              <Link href={t.href} className="transition-colors hover:text-accent-ink">
                 {t.name}
               </Link>
             </h2>
             <ul className="mt-3 space-y-2 text-sm text-muted">
               {t.pages.map((p) => (
                 <li key={p.href}>
-                  <Link href={p.href} className="transition hover:text-fg">
+                  <Link href={p.href} className="transition-colors hover:text-fg">
                     {p.label}
                   </Link>
                 </li>
@@ -36,7 +36,7 @@ export function SiteFooter() {
           </div>
         ))}
         <div>
-          <h2 className="flex h-8 items-center text-sm font-semibold">Company</h2>
+          <h2 className="flex h-8 items-center text-sm font-medium">Company</h2>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             {[
               ["/about", "About"],
@@ -46,7 +46,7 @@ export function SiteFooter() {
               ["/dmca", "Copyright & DMCA"],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="transition hover:text-fg">
+                <Link href={href} className="transition-colors hover:text-fg">
                   {label}
                 </Link>
               </li>

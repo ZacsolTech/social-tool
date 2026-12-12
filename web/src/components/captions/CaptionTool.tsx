@@ -12,14 +12,14 @@ import {
   Download,
   FileText,
   FileVideo,
+  Film,
   Link2,
   LoaderCircle,
   Palette,
   RefreshCw,
   Rocket,
-  Shrink,
   Share2,
-  Sparkles,
+  Shrink,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -446,7 +446,7 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
 
       {!ready && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-          <div className="min-w-0 space-y-5 rounded-3xl border border-line bg-elev p-4 shadow-card sm:p-6">
+          <div className="min-w-0 space-y-5 rounded-[20px] border border-line bg-elev p-4 shadow-card sm:p-6">
             {!job && !source && <SourcePicker config={config} onFile={startUpload} onLink={(l) => setSource(l)} />}
             {(source || job) && <SourceCard source={source} job={job} onClear={reset} />}
             {!job && source && (
@@ -467,12 +467,12 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
                   type="button"
                   onClick={() => start()}
                   disabled={submitting || (source.kind === "file" && !source.uploadId)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] transition hover:-translate-y-px hover:brightness-105 disabled:translate-y-0 disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:translate-y-0 disabled:opacity-60"
                 >
                   {submitting || (source.kind === "file" && !source.uploadId && !source.error) ? (
                     <LoaderCircle className="size-5 animate-spin" />
                   ) : (
-                    <Sparkles className="size-5" />
+                    <Captions className="size-5" />
                   )}
                   {source.kind === "file" && !source.uploadId
                     ? source.error
@@ -495,11 +495,11 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {source && (
-                    <button type="button" onClick={() => (setJob(null), writeSession(CAPTIONS_JOB_KEY, null))} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg">
+                    <button type="button" onClick={() => (setJob(null), writeSession(CAPTIONS_JOB_KEY, null))} className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg">
                       <RefreshCw className="size-4" /> Try again
                     </button>
                   )}
-                  <button type="button" onClick={reset} className="rounded-full border border-line-strong px-4 py-2 text-sm font-medium">
+                  <button type="button" onClick={reset} className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium">
                     Use another video
                   </button>
                 </div>
@@ -530,10 +530,10 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
 
       {ready && transcript && job && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:items-start">
-          <div className="order-2 min-w-0 rounded-3xl border border-line bg-elev p-4 shadow-card sm:p-5 lg:order-1">
+          <div className="order-2 min-w-0 rounded-[20px] border border-line bg-elev p-4 shadow-card sm:p-5 lg:order-1">
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{job.title}</p>
+                <p className="truncate font-medium">{job.title}</p>
                 <p className="text-xs text-muted">
                   {[
                     config?.languages.find((l) => l.code === transcript.language)?.name ?? transcript.language,
@@ -545,7 +545,7 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
                     .join(" · ")}
                 </p>
               </div>
-              <button type="button" onClick={reset} className="text-sm text-muted transition hover:text-fg">
+              <button type="button" onClick={reset} className="text-sm text-muted transition-colors hover:text-fg">
                 New video
               </button>
             </div>
@@ -563,7 +563,7 @@ export function CaptionTool({ preset }: { preset?: CaptionPreset }) {
                   type="button"
                   aria-selected={tab === id}
                   onClick={() => setTab(id)}
-                  className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+                  className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
                 >
                   <Icon className="size-4" /> {label}
                 </button>
@@ -708,7 +708,7 @@ function SourcePicker({ config, onFile, onLink }: { config: CConfig | null; onFi
               type="button"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
             >
               <Icon className="size-4" /> {label}
             </button>
@@ -729,16 +729,16 @@ function SourcePicker({ config, onFile, onLink }: { config: CConfig | null; onFi
             if (f) onFile(f);
           }}
           className={clsx(
-            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition",
+            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors",
             over ? "border-accent bg-accent-soft/50" : "border-line-strong hover:border-fg",
           )}
         >
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+          <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
             <Captions className="size-7" />
           </span>
-          <span className="text-lg font-semibold">Drop your video here</span>
+          <span className="text-lg font-medium">Drop your video here</span>
           <span className="text-sm text-muted">
-            or <span className="font-medium text-accent underline underline-offset-2">choose a file</span> · MP4, MOV, WebM, MKV · up to {config?.max_upload_mb ?? 1024} MB ·{" "}
+            or <span className="font-medium text-accent-ink underline underline-offset-2">choose a file</span> · MP4, MOV, WebM, MKV · up to {config?.max_upload_mb ?? 1024} MB ·{" "}
             {Math.round((config?.max_duration_sec ?? 3600) / 60)} min
           </span>
           <input
@@ -818,7 +818,7 @@ function SourceCard({ source, job, onClear }: { source: Src; job: CJob | null; o
   const uploading = source?.kind === "file" && !source.uploadId && !source.error;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-line bg-bg p-3">
-      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent">
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent-ink">
         {source?.kind === "link" && source.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={source.thumbnail} alt="" className="size-full object-cover" />
@@ -844,7 +844,7 @@ function SourceCard({ source, job, onClear }: { source: Src; job: CJob | null; o
         )}
         {source?.kind === "file" && source.error && <p className="mt-1 text-xs text-danger">{source.error}</p>}
       </div>
-      <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-line hover:text-fg">
+      <button type="button" onClick={onClear} aria-label="Use another video" className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-fg">
         <X className="size-4" />
       </button>
     </div>
@@ -881,7 +881,7 @@ function Setup({
       onClick={() => setLanguage(code)}
       aria-pressed={language === code}
       className={clsx(
-        "rounded-full border px-3 py-1.5 text-sm transition",
+        "rounded-lg border px-3 py-1.5 text-sm transition-colors",
         language === code ? "border-accent bg-accent text-accent-fg" : "border-line-strong hover:border-fg",
       )}
     >
@@ -892,12 +892,12 @@ function Setup({
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <p className="text-sm font-semibold">Language spoken in the video</p>
+        <p className="text-sm font-medium">Language spoken in the video</p>
         <div className="flex flex-wrap gap-2">
           {chip("auto", "Detect automatically")}
           {popular.map((l) => chip(l.code, l.name, l.native))}
           {!more && others.length > 0 && (
-            <button type="button" onClick={() => setMore(true)} className="rounded-full border border-dashed border-line-strong px-3 py-1.5 text-sm text-muted hover:text-fg">
+            <button type="button" onClick={() => setMore(true)} className="rounded-lg border border-dashed border-line-strong px-3 py-1.5 text-sm text-muted hover:text-fg">
               +{others.length} more
             </button>
           )}
@@ -940,7 +940,7 @@ function Setup({
                   e.target.value = "";
                 }}
               />
-              <button type="button" onClick={() => srtInput.current?.click()} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-1.5 text-sm transition hover:border-fg">
+              <button type="button" onClick={() => srtInput.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3.5 py-1.5 text-sm transition-colors hover:border-fg">
                 <FileText className="size-4" /> {subtitles ? subtitles.name : "Import SRT or VTT"}
               </button>
               {subtitles && (
@@ -973,8 +973,8 @@ function Progress({ job, onCancel, compact }: { job: CJob; onCancel: () => void;
   return (
     <div className={clsx("space-y-3 rounded-2xl border border-line bg-bg", compact ? "p-3" : "p-4")} aria-live="polite">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-sm font-semibold">
-          <LoaderCircle className="size-4 animate-spin text-accent" />
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <LoaderCircle className="size-4 animate-spin text-accent-ink" />
           {job.state === "queued" && job.queue_position ? `Waiting in line (#${job.queue_position})` : job.stage}
         </p>
         <span className="font-mono text-xs text-muted">{pct}%</span>
@@ -993,7 +993,7 @@ function Progress({ job, onCancel, compact }: { job: CJob; onCancel: () => void;
       )}
       <div className="flex items-center justify-between text-xs text-muted">
         <span>{formatEta(job.eta) || "You can keep this tab open and do other things."}</span>
-        <button type="button" onClick={onCancel} className="rounded-full px-3 py-1 font-medium transition hover:bg-line hover:text-fg">
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1 font-medium transition-colors hover:bg-line hover:text-fg">
           Cancel
         </button>
       </div>
@@ -1053,7 +1053,7 @@ function ExportPanel({
   }
 
   return (
-    <div className="space-y-3 rounded-3xl border border-line bg-elev p-4 shadow-card">
+    <div className="space-y-3 rounded-[20px] border border-line bg-elev p-4 shadow-card">
       <Segmented
         label="Quality"
         value={extras.quality}
@@ -1070,9 +1070,9 @@ function ExportPanel({
           type="button"
           onClick={onExport}
           disabled={working}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-base font-semibold text-accent-fg shadow-[0_10px_30px_-10px_var(--accent)] transition hover:-translate-y-px hover:brightness-105 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
         >
-          <Sparkles className="size-5" /> {job.output ? "Export again" : "Export video"}
+          <Film className="size-5" /> {job.output ? "Export again" : "Export video"}
         </button>
       )}
       {job.output && !rendering && (
@@ -1081,11 +1081,11 @@ function ExportPanel({
             <Check className="size-4 shrink-0 text-ok" /> Your captioned video is ready ({formatBytes(job.output.size)}).
           </p>
           <div className="flex gap-2">
-            <a href={job.output.url} download={job.output.name} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-fg px-4 py-2.5 text-sm font-semibold text-bg transition hover:opacity-90">
+            <a href={job.output.url} download={job.output.name} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-fg px-4 py-2.5 text-sm font-medium text-bg transition-colors hover:bg-fg/85">
               <Download className="size-4" /> Download MP4
             </a>
             {canShare && (
-              <button type="button" onClick={share} disabled={sharing} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2.5 text-sm font-medium">
+              <button type="button" onClick={share} disabled={sharing} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-4 py-2.5 text-sm font-medium">
                 {sharing ? <LoaderCircle className="size-4 animate-spin" /> : <Share2 className="size-4" />} Share
               </button>
             )}
@@ -1093,7 +1093,7 @@ function ExportPanel({
           <button
             type="button"
             onClick={() => router.push(compressHref({ kind: "captions", job: job.id, title: job.title, url: job.output!.url }))}
-            className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-muted transition hover:text-fg"
+            className="inline-flex w-full items-center justify-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-fg"
           >
             <Shrink className="size-3.5" /> Too big to send? Compress it for WhatsApp, Discord or email
           </button>
@@ -1103,22 +1103,22 @@ function ExportPanel({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-xs text-muted">Subtitle files:</span>
           {(["srt", "vtt", "txt"] as const).map((k) => (
-            <a key={k} href={`${job.files![k]}${q}`} download className="rounded-full border border-line-strong px-3 py-1 text-xs font-semibold uppercase transition hover:border-fg">
+            <a key={k} href={`${job.files![k]}${q}`} download className="rounded-lg border border-line-strong px-3 py-1 text-xs font-medium uppercase transition-colors hover:border-fg">
               {k}
             </a>
           ))}
           <button
             type="button"
             onClick={() => navigator.clipboard?.writeText(text).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))}
-            className="inline-flex items-center gap-1 rounded-full border border-line-strong px-3 py-1 text-xs font-semibold transition hover:border-fg"
+            className="inline-flex items-center gap-1 rounded-lg border border-line-strong px-3 py-1 text-xs font-medium transition-colors hover:border-fg"
           >
             {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? "Copied" : "Copy text"}
           </button>
         </div>
       )}
       {landscape && (
-        <button type="button" onClick={onVertical} className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-accent/50 p-3 text-left text-sm transition hover:border-accent">
-          <Crop className="size-5 shrink-0 text-accent" />
+        <button type="button" onClick={onVertical} className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-accent/50 p-3 text-left text-sm transition-colors hover:border-accent">
+          <Crop className="size-5 shrink-0 text-accent-ink" />
           <span>
             <span className="block font-medium">Make it vertical for TikTok & Reels</span>
             <span className="block text-xs text-muted">AI reframes to 9:16, then your captions come back with it.</span>

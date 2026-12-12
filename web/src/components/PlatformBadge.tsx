@@ -17,7 +17,7 @@ export function PlatformBadge({ platform, size = 28 }: { platform: Pick<Platform
   return (
     <span
       aria-hidden
-      className="inline-grid shrink-0 place-items-center rounded-lg font-semibold text-white"
+      className="inline-grid shrink-0 place-items-center rounded-lg font-medium text-white"
       style={{
         width: size,
         height: size,

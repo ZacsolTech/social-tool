@@ -90,7 +90,7 @@ async function SlugContent({ params }: { params: PageProps<"/[slug]">["params"] 
       <ClosingCta
         href="/ai-clip-generator"
         label="Try AI Clips free"
-        title="Got a long video? Turn it into Shorts."
+        title="Got a long video? Turn it into Shorts"
         body="AI Clips finds the best moments, frames the speaker and captions every word. Paste the same link, no re-uploading."
       />
     </>

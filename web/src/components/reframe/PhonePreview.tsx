@@ -1,7 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { Heart, MessageCircle, Music2, Send, Sparkles } from "lucide-react";
+import {
+  Heart,
+  MessageCircle,
+  Music2,
+  ScanFace,
+  Send,
+} from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Aspect, Look, Mode, SmartOptions } from "@/lib/reframe";
 import { ASPECTS } from "@/lib/reframe";
@@ -61,8 +67,8 @@ export function PhonePreview({
           "absolute inset-0 size-full object-cover",
         )}
         {mode === "smart" && (
-          <span className="absolute left-1/2 top-10 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur">
-            <Sparkles className="size-3" /> AI picks the framing per shot
+          <span className="absolute left-1/2 top-10 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-md bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+            <ScanFace className="size-3" /> AI picks the framing per shot
           </span>
         )}
       </>
@@ -119,7 +125,7 @@ function SafeZone({ app, aspect }: { app: SmartOptions["safe_zone"]; aspect: Asp
         <div className="h-2 w-1/2 rounded bg-white/70" />
         <div className="h-1.5 w-4/5 rounded bg-white/45" />
       </div>
-      <span className="absolute left-2 top-2 rounded bg-black/50 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider">
+      <span className="absolute left-2 top-2 rounded bg-black/50 px-1.5 py-0.5 text-[11px] font-medium">
         {app} safe zone
       </span>
     </div>

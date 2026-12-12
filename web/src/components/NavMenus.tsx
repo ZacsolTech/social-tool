@@ -33,7 +33,7 @@ export function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen((v) => !v)}
-        className="grid size-9 place-items-center rounded-full border border-line text-muted transition hover:text-fg md:hidden"
+        className="grid size-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:text-fg md:hidden"
       >
         {open ? <X className="size-4" /> : <Menu className="size-4" />}
       </button>
@@ -50,20 +50,20 @@ export function MobileMenu() {
                   open={t.featured}
                   className={clsx(
                     "group rounded-2xl border bg-elev",
-                    t.featured ? "border-violet-500/50" : "border-line",
+                    "border-line",
                   )}
                 >
                   <summary className="flex cursor-pointer items-center gap-3 p-3">
                     <ToolTile tool={t} />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold tracking-tight">
+                      <span className="block font-medium tracking-tight">
                         {t.name}
                       </span>
                       <span className="block text-xs text-muted">
                         {t.tagline}
                       </span>
                     </span>
-                    <ChevronDown className="size-4 shrink-0 text-subtle transition group-open:rotate-180" />
+                    <ChevronDown className="size-4 shrink-0 text-subtle transition-[color,background-color,border-color,transform] group-open:rotate-180" />
                   </summary>
                   <div className="border-t border-line px-3 pb-3 pt-2">
                     <Link
@@ -117,49 +117,36 @@ export function MobileMenu() {
   );
 }
 
-/** The tools as header links: the main one (AI Clips) as a filled pill, the page you're on marked. */
+/** The tools as quiet header links, the page you're on marked. */
 export function NavLinks() {
   const path = usePathname();
   const current = toolOfSlug(path.replace(/^\//, "")) ?? (path === "/" ? "clips" : null);
   return (
     <>
-      {TOOLS.map((t) =>
-        t.featured ? (
-          <Link
-            key={t.id}
-            href={t.href}
-            aria-current={current === t.id ? "page" : undefined}
-            className="mr-1 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 font-medium text-accent-fg shadow-sm transition hover:brightness-105"
-          >
-            <ToolIcon id={t.id} className="size-3.5" />
-            {t.name}
-          </Link>
-        ) : (
-          <Link
-            key={t.id}
-            href={t.href}
-            aria-current={current === t.id ? "page" : undefined}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-muted transition hover:bg-line hover:text-fg aria-[current=page]:bg-line aria-[current=page]:text-fg"
-          >
-            <span aria-hidden className={clsx("size-1.5 rounded-full", t.tone.dot)} />
-            {t.short}
-          </Link>
-        ),
-      )}
+      {TOOLS.map((t) => (
+        <Link
+          key={t.id}
+          href={t.href}
+          aria-current={current === t.id ? "page" : undefined}
+          className="inline-flex h-8 items-center rounded-lg px-3 text-muted transition-colors hover:bg-raised hover:text-fg aria-[current=page]:text-fg"
+        >
+          {t.short}
+        </Link>
+      ))}
     </>
   );
 }
 
-/** Phone header: the main tool, always one tap away. */
+/** The one header button: the main tool, always one tap away. */
 export function MobileFeatured() {
   const t = FEATURED;
   return (
     <Link
       href={t.href}
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg md:hidden"
+      className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-3 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
     >
-      <ToolIcon id={t.id} className="size-3.5" />
-      {t.name}
+      <ToolIcon id={t.id} className="size-4" />
+      Try {t.name}
     </Link>
   );
 }

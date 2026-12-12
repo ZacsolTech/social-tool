@@ -51,8 +51,8 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: `radial-gradient(70% 60% at 85% 0%, ${c.color}40, transparent 70%), #0b0b0d`,
-          color: "#f4f3ef",
+          background: `radial-gradient(70% 60% at 85% 0%, ${c.color}40, transparent 70%), #161513`,
+          color: "#efe9de",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -70,7 +70,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", fontSize: 72, fontWeight: 700, letterSpacing: -2.5, lineHeight: 1.05, maxWidth: 1050 }}>
           {words.map(({ w, hi }, i) => (
-            <span key={i} style={{ marginRight: 20, color: hi ? c.color : "#f4f3ef" }}>
+            <span key={i} style={{ marginRight: 20, color: hi ? c.color : "#efe9de" }}>
               {w}
             </span>
           ))}

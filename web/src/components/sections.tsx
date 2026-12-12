@@ -2,27 +2,26 @@ import {
   ArrowRight,
   AudioLines,
   Ban,
+  Captions,
   Check,
   ChevronDown,
   ChevronRight,
-  ClipboardPaste,
   Gauge,
   Languages,
   Layers,
-  MousePointerClick,
   Share2,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Workflow as WorkflowIcon,
   X as XIcon,
-  Zap,
+  BadgeCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { type CatalogTool, FEATURED, SECONDARY, type ToolId, UPCOMING, WORKFLOW, toolById } from "@/lib/catalog";
 import type { Faq } from "@/lib/content";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { SITE } from "@/lib/site";
+import { ClipFrame } from "./ClipFrame";
 import { Downloader } from "./downloader/Downloader";
 import { JsonLd } from "./JsonLd";
 import { PlatformBadge } from "./PlatformBadge";
@@ -31,9 +30,11 @@ import { TOOL_ICONS, ToolTile } from "./ToolIcon";
 
 /* ------------------------------------------------------------------ hero */
 
+/** Shared headline type for every page hero. */
+const H1 = "text-balance text-4xl font-medium leading-[1.04] tracking-[-0.03em] sm:text-6xl";
+
 export function Hero({
   title,
-  highlight,
   subtitle,
   platformHint,
   badge = "Free · No watermark · No sign-up · No pop-ups",
@@ -41,54 +42,41 @@ export function Hero({
   children,
 }: {
   title: string;
+  /** kept for the page data; the headline is set in one colour */
   highlight: string;
   subtitle: string;
   platformHint?: PlatformId;
   badge?: string;
-  /** breadcrumbs above the badge (downloader pages) */
+  /** breadcrumbs above the headline (downloader pages) */
   crumbs?: { href: string; label: string }[];
   /** shown under the downloader (the home page lists the other tools there) */
   children?: React.ReactNode;
 }) {
-  const [before, after] = title.split(highlight);
   return (
-    <section className="relative overflow-hidden">
-      <div aria-hidden className="aurora pointer-events-none absolute inset-0" />
-      <div aria-hidden className="grid-dots pointer-events-none absolute inset-0 opacity-60" />
-      <div className={`relative mx-auto max-w-3xl px-4 pb-10 sm:px-6 ${crumbs ? "pt-6 sm:pt-10" : "pt-12 sm:pt-20"}`}>
+    <section>
+      <div className={`mx-auto max-w-3xl px-4 pb-10 sm:px-6 ${crumbs ? "pt-6 sm:pt-10" : "pt-12 sm:pt-20"}`}>
         {crumbs && (
-          <div className="mb-6 sm:mb-8">
+          <div className="mb-8 sm:mb-12">
             <Breadcrumbs items={crumbs} />
           </div>
         )}
-        <div className="flex justify-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-elev/80 px-3 py-1 text-xs font-medium text-muted backdrop-blur">
-            <span className="size-1.5 rounded-full bg-ok" />
-            {badge}
-          </span>
-        </div>
-        <h1 className="mt-5 text-balance text-center text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
-          {before}
-          {after !== undefined && (
-            <span className="font-display text-[1.08em] font-normal italic tracking-[-0.01em] text-accent">{highlight}</span>
-          )}
-          {after}
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-pretty text-center text-base text-muted sm:text-lg">{subtitle}</p>
+        <h1 className={H1}>{title}</h1>
+        <p className="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted">{subtitle}</p>
+        <p className="mt-3 text-sm text-subtle">{badge}</p>
 
         <div className="mt-8">
           <Downloader platformHint={platformHint} />
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-subtle">
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-subtle">
           <span className="inline-flex items-center gap-1.5">
             <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">Ctrl</kbd>
             <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">V</kbd>
-            anywhere to paste & go
+            anywhere to paste and go
           </span>
           <span aria-hidden className="hidden sm:inline">·</span>
           <span className="inline-flex items-center gap-1.5">
-            <Share2 className="size-3.5" /> On mobile: Install, then share links straight to {SITE.name}
+            <Share2 className="size-3.5" /> On mobile: install, then share links straight to {SITE.name}
           </span>
         </div>
         {children}
@@ -101,14 +89,14 @@ export function Hero({
 
 export function PlatformStrip({ current }: { current?: PlatformId }) {
   return (
-    <section aria-label="Supported platforms" className="mx-auto max-w-5xl px-4 sm:px-6">
-      <div className="flex flex-wrap justify-center gap-2">
+    <section aria-label="Supported platforms" className="mx-auto max-w-3xl px-4 sm:px-6">
+      <div className="flex flex-wrap gap-2">
         {PLATFORMS.map((p) => (
           <Link
             key={p.id}
             href={`/${p.slug}`}
             aria-current={current === p.id ? "page" : undefined}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-elev py-1 pl-1 pr-3.5 text-sm transition hover:border-line-strong aria-[current=page]:border-fg"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-elev pl-1.5 pr-3 text-sm transition-colors hover:border-line-strong aria-[current=page]:border-fg"
           >
             <PlatformBadge platform={p} size={24} />
             {p.short}
@@ -127,25 +115,20 @@ export function HowItWorks({ steps, platformName, title }: { steps?: string[]; p
     "Paste it above, or press Ctrl+V anywhere. We detect the platform instantly.",
     "Pick HD MP4, MP3 or cover image. It downloads straight to your browser or IDM.",
   ];
-  const icons = [MousePointerClick, ClipboardPaste, Zap];
   const list = steps ?? defaults;
   return (
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
       <SectionHeading
         eyebrow="How it works"
-        title={title ?? (platformName ? `Download ${platformName} videos in 3 steps` : "Three steps. About five seconds.")}
+        title={title ?? (platformName ? `Download ${platformName} videos in 3 steps` : "Three steps, about five seconds")}
       />
-      <ol className="mt-10 grid gap-4 md:grid-cols-3">
-        {list.map((s, i) => {
-          const Icon = icons[i] ?? Zap;
-          return (
-            <li key={i} className="reveal relative rounded-3xl border border-line bg-elev p-6">
-              <span className="font-display text-5xl italic leading-none text-accent/30">{i + 1}</span>
-              <Icon className="absolute right-6 top-6 size-5 text-subtle" />
-              <p className="mt-4 text-pretty text-[15px] leading-relaxed">{s}</p>
-            </li>
-          );
-        })}
+      <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
+        {list.map((s, i) => (
+          <li key={i} className="border-t border-line-strong pt-5">
+            <span className="font-mono text-xs tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</span>
+            <p className="mt-3 text-pretty text-[15px] leading-relaxed">{s}</p>
+          </li>
+        ))}
       </ol>
     </section>
   );
@@ -157,20 +140,14 @@ export function HowItWorks({ steps, platformName, title }: { steps?: string[]; p
 export function Features() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow={`Why ${SITE.name}`} title="Everything the other sites get wrong, fixed." />
-      <div className="mt-10 grid auto-rows-[minmax(170px,auto)] gap-4 md:grid-cols-6">
-        <Bento className="md:col-span-4" icon={Ban} title="No pop-ups. No fake buttons. Ever.">
+      <SectionHeading eyebrow={`Why ${SITE.name}`} title="What other downloader sites get wrong, fixed" />
+      <div className="mt-10 grid gap-4 md:grid-cols-6">
+        <Bento className="md:col-span-4" icon={Ban} title="No pop-ups and no fake buttons">
           Most downloader sites hide the real button between ads and redirect you to spam. Here there is one input and your file.
           That&apos;s it.
-          <div className="mt-5 flex flex-wrap gap-2 text-xs">
-            {["0 pop-unders", "0 redirects", "0 fake download buttons", "No sign-up"].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1 rounded-full bg-ok/10 px-2.5 py-1 font-medium text-ok">
-                <Check className="size-3" /> {t}
-              </span>
-            ))}
-          </div>
+          <Facts items={["0 pop-unders", "0 redirects", "0 fake download buttons", "No sign-up"]} />
         </Bento>
-        <Bento className="md:col-span-2" icon={Sparkles} title="No watermark, HD">
+        <Bento className="md:col-span-2" icon={BadgeCheck} title="No watermark, HD">
           We pick the original, highest-quality file that plays on every phone.
         </Bento>
         <Bento className="md:col-span-2" icon={Gauge} title="Instant, native downloads">
@@ -199,20 +176,14 @@ export function Features() {
 export function StudioFeatures() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow={`Why ${SITE.name}`} title="What paid creator apps charge for. Free." />
-      <div className="mt-10 grid auto-rows-[minmax(170px,auto)] gap-4 md:grid-cols-6">
-        <Bento className="md:col-span-4" icon={Ban} title="No watermark. No sign-up. No pop-ups.">
+      <SectionHeading eyebrow={`Why ${SITE.name}`} title="What paid creator apps charge for, free" />
+      <div className="mt-10 grid gap-4 md:grid-cols-6">
+        <Bento className="md:col-span-4" icon={Ban} title="No watermark, no sign-up, no pop-ups">
           Every tool is free to use without an account, and nothing you make gets our logo stamped on it. No fake download buttons, no
           redirects, no &quot;upgrade to export&quot;.
-          <div className="mt-5 flex flex-wrap gap-2 text-xs">
-            {["0 watermarks", "0 pop-ups", "No account", "HD exports"].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1 rounded-full bg-ok/10 px-2.5 py-1 font-medium text-ok">
-                <Check className="size-3" /> {t}
-              </span>
-            ))}
-          </div>
+          <Facts items={["0 watermarks", "0 pop-ups", "No account", "HD exports"]} />
         </Bento>
-        <Bento className="md:col-span-2" icon={Sparkles} title="Captions heard twice">
+        <Bento className="md:col-span-2" icon={Captions} title="Captions heard twice">
           Two AI models listen, an AI judge settles where they differ and flags anything still unsure. You fix a line, not the whole
           video.
         </Bento>
@@ -237,6 +208,18 @@ export function StudioFeatures() {
   );
 }
 
+function Facts({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg">
+      {items.map((t) => (
+        <li key={t} className="inline-flex items-center gap-1.5">
+          <Check className="size-4 text-ok" /> {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Bento({
   icon: Icon,
   title,
@@ -249,11 +232,9 @@ function Bento({
   className?: string;
 }) {
   return (
-    <div className={`reveal rounded-3xl border border-line bg-elev p-6 ${className}`}>
-      <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
-        <Icon className="size-5" />
-      </span>
-      <h3 className="mt-4 text-lg font-semibold tracking-tight">{title}</h3>
+    <div className={`rounded-2xl border border-line bg-elev p-6 ${className}`}>
+      <Icon className="size-[18px] text-subtle" />
+      <h3 className="mt-4 text-base font-medium">{title}</h3>
       <div className="mt-1.5 text-pretty text-[15px] leading-relaxed text-muted">{children}</div>
     </div>
   );
@@ -299,28 +280,28 @@ function CompareTable({ title, rows, other }: { title: string; rows: Row[]; othe
     typeof v === "string" ? (
       <span className={good ? "font-medium" : "text-muted"}>{v}</span>
     ) : v ? (
-      <Check className={`mx-auto size-5 ${good ? "text-ok" : "text-muted"}`} aria-label="Yes" />
+      <Check className={`mx-auto size-[18px] ${good ? "text-ok" : "text-muted"}`} aria-label="Yes" />
     ) : (
-      <XIcon className={`mx-auto size-5 ${good ? "text-ok" : "text-subtle"}`} aria-label="No" />
+      <XIcon className={`mx-auto size-[18px] ${good ? "text-ok" : "text-subtle"}`} aria-label="No" />
     );
   return (
     <section className="mx-auto max-w-4xl px-4 pt-24 sm:px-6">
       <SectionHeading eyebrow="Compared" title={title} />
-      <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-elev">
+      <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-elev">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left">
-              <th className="p-4 font-medium text-muted">Feature</th>
-              <th className="w-28 p-4 text-center font-semibold sm:w-36">{SITE.name}</th>
-              <th className="w-28 p-4 text-center font-medium text-muted sm:w-36">{other}</th>
+              <th className="px-4 py-3 font-normal text-muted">Feature</th>
+              <th className="w-28 bg-raised/60 px-4 py-3 text-center font-medium sm:w-36">{SITE.name}</th>
+              <th className="w-28 px-4 py-3 text-center font-normal text-muted sm:w-36">{other}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map(([label, ours, theirs]) => (
               <tr key={label} className="border-b border-line last:border-0">
-                <td className="p-4">{label}</td>
-                <td className="bg-accent-soft/40 p-4 text-center">{cell(ours, true)}</td>
-                <td className="p-4 text-center">{cell(theirs, false)}</td>
+                <td className="px-4 py-3">{label}</td>
+                <td className="bg-raised/60 px-4 py-3 text-center">{cell(ours, true)}</td>
+                <td className="px-4 py-3 text-center">{cell(theirs, false)}</td>
               </tr>
             ))}
           </tbody>
@@ -335,21 +316,21 @@ function CompareTable({ title, rows, other }: { title: string; rows: Row[]; othe
 /** The secondary tools as compact cards (under the home hero). */
 export function ToolChips({ title = `Also free on ${SITE.name}` }: { title?: string }) {
   return (
-    <div className="mx-auto mt-10 max-w-4xl border-t border-line/70 pt-6">
-      <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">{title}</p>
-      <div className={`mt-3 grid gap-2 sm:grid-cols-2 ${SECONDARY.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+    <div className="mx-auto mt-12 max-w-3xl">
+      <p className="text-sm text-subtle">{title}</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {SECONDARY.map((t) => (
           <Link
             key={t.id}
             href={t.href}
-            className={`group flex items-center gap-3 rounded-2xl border border-line bg-elev/80 p-3 backdrop-blur transition hover:-translate-y-0.5 ${t.tone.ring}`}
+            className={`group flex items-center gap-3 rounded-xl border border-line bg-elev p-3 transition-colors ${t.tone.ring}`}
           >
-            <ToolTile tool={t} />
+            <ToolTile tool={t} size="sm" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold tracking-tight">{t.name}</span>
-              <span className="block text-xs leading-snug text-muted">{t.tagline}</span>
+              <span className="block text-sm font-medium">{t.name}</span>
+              <span className="block truncate text-xs text-muted">{t.tagline}</span>
             </span>
-            <ChevronRight className="size-4 shrink-0 text-subtle transition group-hover:translate-x-0.5" />
+            <ChevronRight className="size-4 shrink-0 text-subtle transition-colors group-hover:text-fg" />
           </Link>
         ))}
       </div>
@@ -359,26 +340,11 @@ export function ToolChips({ title = `Also free on ${SITE.name}` }: { title?: str
 
 /** A small picture of what AI Clips makes: three vertical clips with their virality scores. */
 function ClipsMock() {
-  const clips = [
-    { score: 94, hook: "Nobody tells you this", g: "from-violet-500 to-fuchsia-500" },
-    { score: 88, hook: "The rule that changed everything", g: "from-amber-400 to-orange-500" },
-    { score: 81, hook: "Never hire your friends", g: "from-sky-500 to-indigo-500" },
-  ];
   return (
-    <div aria-hidden className="flex items-end justify-center gap-3">
-      {clips.map((c, i) => (
-        <div
-          key={c.score}
-          className={`relative aspect-[9/16] w-[30%] max-w-36 overflow-hidden rounded-2xl bg-gradient-to-br ${c.g} shadow-card ${i === 1 ? "-translate-y-4" : ""}`}
-        >
-          <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-bold text-white">{c.score}</span>
-          <span className="absolute inset-x-2 top-9 text-center text-[11px] font-extrabold uppercase leading-tight text-white drop-shadow">{c.hook}</span>
-          <span className="absolute inset-x-3 bottom-8 rounded bg-black/55 py-1 text-center text-[10px] font-bold text-amber-300">word by word</span>
-          <span className="absolute inset-x-0 bottom-0 h-1 bg-white/30">
-            <span className="block h-full w-2/3 bg-white" />
-          </span>
-        </div>
-      ))}
+    <div aria-hidden className="grid grid-cols-3 items-start gap-3">
+      <ClipFrame score={94} hook="Nobody tells you this" caption="saving isn't about what's left" hot="saving" range="12:09 → 12:41" light="amber" played={0.62} />
+      <ClipFrame score={88} hook="The rule that changed everything" caption="save first, spend later" hot="first" range="31:02 → 31:37" light="rose" played={0.3} />
+      <ClipFrame score={81} hook="Never hire your friends" caption="it cost me the company" hot="company" range="47:15 → 47:49" light="slate" played={0.12} />
     </div>
   );
 }
@@ -388,28 +354,22 @@ function FeaturedCard({ tool }: { tool: CatalogTool }) {
   return (
     <Link
       href={tool.href}
-      className={`glow-card reveal group grid gap-8 overflow-hidden rounded-[2rem] p-6 shadow-card transition hover:-translate-y-0.5 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:items-center`}
+      className="group grid gap-8 overflow-hidden rounded-[20px] border border-line bg-elev p-6 shadow-card transition-colors hover:border-line-strong sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:items-center"
     >
       <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <ToolTile tool={tool} size="lg" />
-          <span className="rounded-full bg-violet-500/12 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-300">
-            Our main tool
-          </span>
-          <span className="rounded-full bg-ok/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ok">Free</span>
-        </div>
-        <h3 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{tool.name}</h3>
-        <p className={`mt-1 text-lg font-medium ${tool.tone.text}`}>{tool.tagline}</p>
+        <ToolTile tool={tool} size="lg" />
+        <h3 className="mt-5 text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{tool.name}</h3>
+        <p className="mt-1 text-lg text-muted">{tool.tagline}</p>
         <p className="mt-3 max-w-xl text-pretty text-[15px] leading-relaxed text-muted">{tool.body}</p>
         <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
           {tool.points.map((pt) => (
             <li key={pt} className="flex items-center gap-2">
-              <Check className="size-4 shrink-0 text-ok" /> {pt}
+              <Check className="size-4 shrink-0 text-subtle" /> {pt}
             </li>
           ))}
         </ul>
-        <span className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-fg transition group-hover:brightness-105">
-          {tool.cta} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+        <span className="mt-7 inline-flex h-10 items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-medium text-accent-fg transition-colors group-hover:bg-accent-hover">
+          {tool.cta} <ArrowRight className="size-4" />
         </span>
       </div>
       <ClipsMock />
@@ -421,24 +381,21 @@ function ToolCard({ tool }: { tool: CatalogTool }) {
   return (
     <Link
       href={tool.href}
-      className={`reveal group flex flex-col rounded-3xl border border-line bg-elev p-6 shadow-card transition hover:-translate-y-0.5 ${tool.tone.ring}`}
+      className={`group flex flex-col rounded-2xl border border-line bg-elev p-6 transition-colors ${tool.tone.ring}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <ToolTile tool={tool} size="lg" />
-        <span className="rounded-full bg-ok/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ok">Free</span>
-      </div>
-      <h3 className="mt-5 text-xl font-semibold tracking-tight">{tool.name}</h3>
-      <p className={`text-sm font-medium ${tool.tone.text}`}>{tool.tagline}</p>
-      <p className="mt-2 text-pretty text-[15px] leading-relaxed text-muted">{tool.body}</p>
+      <ToolTile tool={tool} />
+      <h3 className="mt-5 text-lg font-medium">{tool.name}</h3>
+      <p className="text-sm text-muted">{tool.tagline}</p>
+      <p className="mt-3 text-pretty text-[15px] leading-relaxed text-muted">{tool.body}</p>
       <ul className="mt-4 grid gap-1.5 text-sm">
         {tool.points.map((pt) => (
           <li key={pt} className="flex items-center gap-2">
-            <Check className="size-3.5 shrink-0 text-ok" /> {pt}
+            <Check className="size-3.5 shrink-0 text-subtle" /> {pt}
           </li>
         ))}
       </ul>
-      <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold">
-        {tool.cta} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+      <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium transition-colors group-hover:text-accent-ink">
+        {tool.cta} <ArrowRight className="size-4" />
       </span>
     </Link>
   );
@@ -448,7 +405,7 @@ function ToolCard({ tool }: { tool: CatalogTool }) {
 export function ToolsShowcase({
   exclude,
   eyebrow = "The tools",
-  title = "One studio, from long video to ready-to-post Shorts.",
+  title = "One studio, from long video to ready-to-post Shorts",
 }: {
   exclude?: ToolId;
   eyebrow?: string;
@@ -464,18 +421,16 @@ export function ToolsShowcase({
           <FeaturedCard tool={featured} />
         </div>
       )}
-      {featured && others.length > 0 && (
-        <p className="mt-10 text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">More free tools</p>
-      )}
-      <div className={`grid gap-4 sm:grid-cols-2 ${others.length === 3 ? "lg:grid-cols-3" : others.length >= 4 ? "lg:grid-cols-4" : ""} ${featured ? "mt-4" : "mt-10"}`}>
+      {featured && others.length > 0 && <p className="mt-10 text-sm text-subtle">More free tools</p>}
+      <div className={`grid gap-4 sm:grid-cols-2 ${others.length === 3 ? "lg:grid-cols-3" : others.length >= 4 ? "lg:grid-cols-4" : ""} ${featured ? "mt-3" : "mt-10"}`}>
         {others.map((t) => (
           <ToolCard key={t.id} tool={t} />
         ))}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {UPCOMING.map((u) => (
-          <div key={u.name} className="flex min-w-0 items-center gap-3 rounded-2xl border border-dashed border-line-strong px-4 py-3 text-sm">
-            <span className="rounded-full bg-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Soon</span>
+          <div key={u.name} className="flex min-w-0 items-center gap-3 rounded-xl border border-dashed border-line-strong px-4 py-3 text-sm">
+            <span className="font-mono text-[11px] text-subtle">Soon</span>
             <span className="shrink-0 font-medium">
               {SITE.name} {u.name}
             </span>
@@ -498,7 +453,7 @@ export function Workflow() {
   };
   return (
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow="How it fits together" title="Link in. Shorts out. No re-uploading." />
+      <SectionHeading eyebrow="How it fits together" title="From link to Shorts without re-uploading" />
       <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {WORKFLOW.map((id, i) => {
           const t = toolById(id);
@@ -507,35 +462,26 @@ export function Workflow() {
             <li key={id} className="relative">
               <Link
                 href={t.href}
-                className={`group flex h-full flex-col rounded-3xl border bg-elev p-5 transition ${t.tone.ring} ${t.featured ? "border-violet-500/50 shadow-card" : "border-line"}`}
+                className={`group flex h-full flex-col rounded-2xl border bg-elev p-5 transition-colors ${t.tone.ring} ${t.featured ? "border-line-strong" : "border-line"}`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-4xl italic leading-none text-subtle/60">{i + 1}</span>
-                  <span className={`grid size-9 place-items-center rounded-xl ${t.tone.tile}`}>
-                    <Icon className="size-4" />
-                  </span>
+                  <span className="font-mono text-xs tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</span>
+                  <Icon className={`size-[18px] ${t.featured ? "text-accent-ink" : "text-subtle"}`} />
                 </div>
-                <h3 className="mt-4 flex items-center gap-2 font-semibold tracking-tight">
-                  {t.name}
-                  {t.featured && (
-                    <span className="rounded-full bg-violet-500/12 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-300">
-                      Main
-                    </span>
-                  )}
-                </h3>
+                <h3 className="mt-6 font-medium">{t.name}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{steps[id]}</p>
               </Link>
               {i < WORKFLOW.length - 1 && (
-                <ArrowRight
+                <ChevronRight
                   aria-hidden
-                  className="absolute -right-3 top-1/2 z-10 hidden size-6 -translate-y-1/2 rounded-full border border-line bg-bg p-1 text-subtle lg:block"
+                  className="absolute -right-2.5 top-1/2 z-10 hidden size-5 -translate-y-1/2 rounded-full border border-line bg-bg p-0.5 text-subtle lg:block"
                 />
               )}
             </li>
           );
         })}
       </ol>
-      <p className="mx-auto mt-5 max-w-2xl text-pretty text-center text-sm text-muted">
+      <p className="mt-5 max-w-2xl text-pretty text-sm leading-relaxed text-muted">
         Every result has a button for the next step: a downloaded video opens in AI Clips or Reframe, a clip opens in the caption editor
         with its words already there, and any finished video can be compressed for WhatsApp, Discord or email in one tap.
       </p>
@@ -550,8 +496,8 @@ export function Tips({ tips }: { tips: { title: string; body: string }[] }) {
     <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
       <div className="grid gap-4 md:grid-cols-3">
         {tips.map((t) => (
-          <div key={t.title} className="rounded-3xl border border-line bg-elev p-6">
-            <h3 className="font-semibold tracking-tight">{t.title}</h3>
+          <div key={t.title} className="rounded-2xl border border-line bg-elev p-6">
+            <h3 className="font-medium">{t.title}</h3>
             <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t.body}</p>
           </div>
         ))}
@@ -566,14 +512,14 @@ export function FaqSection({ faqs, title = "Questions, answered" }: { faqs: Faq[
   return (
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 pt-24 sm:px-6">
       <SectionHeading eyebrow="FAQ" title={title} />
-      <div className="mt-10 divide-y divide-line rounded-3xl border border-line bg-elev">
+      <div className="mt-10 divide-y divide-line border-y border-line">
         {faqs.map((f) => (
-          <details key={f.q} className="group px-5 sm:px-6">
-            <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 font-medium">
+          <details key={f.q} className="group">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 font-medium transition-colors hover:text-accent-ink">
               {f.q}
-              <ChevronDown className="size-4 shrink-0 text-subtle transition group-open:rotate-180" />
+              <ChevronDown className="size-4 shrink-0 text-subtle transition-transform group-open:rotate-180" />
             </summary>
-            <p className="-mt-1 pb-5 text-[15px] leading-relaxed text-muted">{f.a}</p>
+            <p className="-mt-1 max-w-2xl pb-5 text-[15px] leading-relaxed text-muted">{f.a}</p>
           </details>
         ))}
       </div>
@@ -603,12 +549,12 @@ export function Breadcrumbs({ items }: { items: { href: string; label: string }[
           itemListElement: all.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.label, item: `${SITE.url}${it.href}` })),
         }}
       />
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-1 text-xs text-subtle">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-subtle">
         {all.map((it, i) => (
           <span key={it.href} className="inline-flex items-center gap-1">
             {i > 0 && <ChevronRight aria-hidden className="size-3" />}
             {i < all.length - 1 ? (
-              <Link href={it.href} className="transition hover:text-fg">
+              <Link href={it.href} className="transition-colors hover:text-fg">
                 {it.label}
               </Link>
             ) : (
@@ -623,13 +569,21 @@ export function Breadcrumbs({ items }: { items: { href: string; label: string }[
   );
 }
 
-/** Top of every AI tool page: breadcrumbs, the tool's badge, the headline, then the tool itself. */
+/** The headline sits on the same left edge as the tool under it: some tools are a centred panel, some span the page. */
+const TOOL_COLUMN: Record<ToolId, string> = {
+  clips: "mx-auto max-w-3xl",
+  compress: "mx-auto max-w-4xl",
+  download: "mx-auto max-w-3xl",
+  captions: "",
+  reframe: "",
+};
+
+/** Top of every AI tool page: breadcrumbs, the headline, then the tool itself. */
 export function ToolHero({
   tool,
   slug,
   label,
   h1,
-  highlight,
   intro,
   children,
 }: {
@@ -637,36 +591,22 @@ export function ToolHero({
   slug: string;
   label: string;
   h1: string;
+  /** kept for the page data; the headline is set in one colour */
   highlight: string;
   intro: string;
   children: React.ReactNode;
 }) {
   const t = toolById(tool);
-  const [before, after] = h1.split(highlight);
   const href = `/${slug}`;
   const crumbs = href === t.href ? [{ href, label: t.name }] : [{ href: t.href, label: t.name }, { href, label }];
   return (
-    <section className="relative overflow-hidden">
-      <div aria-hidden className="aurora pointer-events-none absolute inset-0" />
-      <div aria-hidden className="grid-dots pointer-events-none absolute inset-0 opacity-60" />
-      <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pt-10">
-        <Breadcrumbs items={crumbs} />
-        <div className="mx-auto mt-6 max-w-3xl text-center sm:mt-8">
-          <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-elev/80 py-1 pl-1 pr-3 text-xs font-medium text-muted backdrop-blur">
-            <ToolTile tool={t} size="sm" />
-            <span className="truncate">
-              <span className="font-semibold text-fg">
-                {SITE.name} {t.name}
-              </span>{" "}
-              · Free · No watermark · No sign-up
-            </span>
-          </span>
-          <h1 className="mt-5 text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
-            {before}
-            {after !== undefined && <span className="font-display text-[1.08em] font-normal italic tracking-[-0.01em] text-accent">{highlight}</span>}
-            {after}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base text-muted sm:text-lg">{intro}</p>
+    <section>
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pt-10">
+        <div className={TOOL_COLUMN[tool]}>
+          <Breadcrumbs items={crumbs} />
+          <h1 className={`mt-8 max-w-3xl sm:mt-12 ${H1}`}>{h1}</h1>
+          <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-muted">{intro}</p>
+          {tool !== "clips" && <p className="mt-3 text-sm text-subtle">Free · No watermark · No sign-up</p>}
         </div>
         <div id="tool" className="mt-8 scroll-mt-24">
           {children}
@@ -706,17 +646,17 @@ export function ToolJsonLd({ name, slug, description, howTo, faqs, h1 }: { name:
   );
 }
 
-/** Pills linking the tool's other pages (bottom of its landing pages). */
+/** Links to the tool's other pages (bottom of its landing pages). */
 export function PageLinks({ tool, current }: { tool: ToolId; current: string }) {
   const t = toolById(tool);
   return (
-    <section aria-label={`More ${t.name} pages`} className="mx-auto max-w-5xl px-4 pt-16 sm:px-6">
-      <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-subtle">More {t.name} pages</p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
+    <section aria-label={`More ${t.name} pages`} className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+      <p className="text-sm text-subtle">More {t.name} pages</p>
+      <div className="mt-3 flex flex-wrap gap-2">
         {t.pages
           .filter((p) => p.href !== `/${current}`)
           .map((p) => (
-            <Link key={p.href} href={p.href} className="rounded-full border border-line bg-elev px-3.5 py-1.5 text-sm transition hover:border-line-strong">
+            <Link key={p.href} href={p.href} className="rounded-lg border border-line bg-elev px-3 py-1.5 text-sm transition-colors hover:border-line-strong">
               {p.label}
             </Link>
           ))}
@@ -729,9 +669,9 @@ export function PageLinks({ tool, current }: { tool: ToolId; current: string }) 
 
 export function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
-    <div className="reveal mx-auto max-w-2xl text-center">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{eyebrow}</p>
-      <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{title}</h2>
+    <div className="max-w-2xl">
+      <p className="text-sm text-subtle">{eyebrow}</p>
+      <h2 className="mt-2 text-balance text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
     </div>
   );
 }

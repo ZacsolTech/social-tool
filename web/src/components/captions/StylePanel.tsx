@@ -47,12 +47,12 @@ export function StylePanel({ style, setStyle, config }: { style: CStyle; setStyl
               onClick={() => setStyle({ ...p.style, y: style.y })}
               aria-pressed={style.preset === p.id}
               className={clsx(
-                "relative grid h-[72px] place-items-center overflow-hidden rounded-xl border-2 bg-neutral-900 px-2 transition",
+                "relative grid h-[72px] place-items-center overflow-hidden rounded-xl border-2 bg-neutral-900 px-2 transition-colors",
                 style.preset === p.id ? "border-accent" : "border-transparent hover:border-line-strong",
               )}
             >
               <PresetSample style={p.style} label={p.label} />
-              <span className="absolute bottom-1 left-2 text-[10px] font-medium text-white/60">{p.label}</span>
+              <span className="absolute bottom-1 left-2 text-[11px] font-medium text-white/60">{p.label}</span>
             </button>
           ))}
         </div>
@@ -62,7 +62,7 @@ export function StylePanel({ style, setStyle, config }: { style: CStyle; setStyl
         <Field label="My styles" hint="Saved in this browser">
           <div className="flex flex-wrap gap-2">
             {saved.map((s) => (
-              <span key={s.name} className="inline-flex items-center overflow-hidden rounded-full border border-line-strong text-sm">
+              <span key={s.name} className="inline-flex items-center overflow-hidden rounded-lg border border-line-strong text-sm">
                 <button type="button" onClick={() => setStyle(s.style)} className="px-3 py-1.5 hover:bg-line">
                   {s.name}
                 </button>
@@ -157,7 +157,7 @@ export function StylePanel({ style, setStyle, config }: { style: CStyle; setStyl
       </div>
 
       <div className="grid gap-x-6 sm:grid-cols-2">
-        <Toggle label="UPPERCASE" checked={style.uppercase} onChange={(v) => set({ uppercase: v })} />
+        <Toggle label="All caps" checked={style.uppercase} onChange={(v) => set({ uppercase: v })} />
         <Toggle label="Emojis" hint="One per line, from the highlights" checked={style.emoji} onChange={(v) => set({ emoji: v })} />
         <Toggle label="Keyword colours" hint="Important words stand out" checked={style.keywords} onChange={(v) => set({ keywords: v })} />
         <Toggle label="Background box" checked={style.box} onChange={(v) => set({ box: v })} />
@@ -171,7 +171,7 @@ export function StylePanel({ style, setStyle, config }: { style: CStyle; setStyl
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
         {naming === null ? (
-          <button type="button" onClick={() => setNaming("")} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-1.5 text-sm font-medium transition hover:border-fg">
+          <button type="button" onClick={() => setNaming("")} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-fg">
             <BookmarkPlus className="size-4" /> Save as my style
           </button>
         ) : (
@@ -182,8 +182,8 @@ export function StylePanel({ style, setStyle, config }: { style: CStyle; setStyl
             }}
             className="flex items-center gap-2"
           >
-            <input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} placeholder="Style name (e.g. My brand)" maxLength={30} className="rounded-full border border-line-strong bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent" />
-            <button type="submit" aria-label="Save style" className="grid size-8 place-items-center rounded-full bg-accent text-accent-fg">
+            <input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} placeholder="Style name (e.g. My brand)" maxLength={30} className="rounded-lg border border-line-strong bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent" />
+            <button type="submit" aria-label="Save style" className="grid size-8 place-items-center rounded-lg bg-accent text-accent-fg">
               <Check className="size-4" />
             </button>
           </form>
