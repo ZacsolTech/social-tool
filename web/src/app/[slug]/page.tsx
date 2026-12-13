@@ -7,17 +7,18 @@ import { CompressLanding } from "@/components/compress/CompressLanding";
 import { JsonLd } from "@/components/JsonLd";
 import { ToolLanding } from "@/components/reframe/ToolLanding";
 import { FaqSection, Features, Hero, HowItWorks, PlatformStrip, Tips, ToolsShowcase, faqJsonLd } from "@/components/sections";
-import { CAPTION_PAGES, captionPageBySlug } from "@/lib/captionTools";
-import { CLIP_PAGES, clipPageBySlug } from "@/lib/clipTools";
-import { COMPRESS_PAGES, compressPageBySlug } from "@/lib/compressTools";
+import { captionPageBySlug } from "@/lib/captionTools";
+import { clipPageBySlug } from "@/lib/clipTools";
+import { compressPageBySlug } from "@/lib/compressTools";
 import { CONTENT } from "@/lib/content";
-import { PLATFORMS, bySlug } from "@/lib/platforms";
+import { bySlug } from "@/lib/platforms";
+import { SLUGS } from "@/lib/routes";
 import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
-import { TOOL_PAGES, toolBySlug } from "@/lib/tools";
+import { toolBySlug } from "@/lib/tools";
 
 export function generateStaticParams() {
-  return [...PLATFORMS.map((p) => ({ slug: p.slug })), ...TOOL_PAGES.map((t) => ({ slug: t.slug })), ...CAPTION_PAGES.map((t) => ({ slug: t.slug })), ...CLIP_PAGES.map((t) => ({ slug: t.slug })), ...COMPRESS_PAGES.map((t) => ({ slug: t.slug }))];
+  return SLUGS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   const tool = toolBySlug(slug) ?? captionPageBySlug(slug) ?? clipPageBySlug(slug) ?? compressPageBySlug(slug);
   if (tool) return pageMeta({ title: tool.title, description: tool.description, path: `/${tool.slug}` });
   const p = bySlug(slug);
-  if (!p) return {};
+  if (!p) notFound();
   const c = CONTENT[p.id];
   return pageMeta({ title: c.title, description: c.description, path: `/${p.slug}` });
 }
