@@ -16,7 +16,7 @@ import { TOOL_PAGES } from "./tools";
 export const SLUGS: string[] = [...PLATFORMS, ...TOOL_PAGES, ...CAPTION_PAGES, ...CLIP_PAGES, ...COMPRESS_PAGES].map((p) => p.slug);
 
 /** The other top-level routes (folders and files in src/app without a file extension in their URL). */
-const STATIC_ROUTES = ["about", "contact", "dmca", "privacy", "terms", "video-downloader", "opengraph-image", "pwa-icon", "_not-found"];
+const STATIC_ROUTES = ["about", "blog", "contact", "dmca", "privacy", "terms", "video-downloader", "opengraph-image", "pwa-icon", "_not-found"];
 
 const KNOWN = new Set([...SLUGS, ...STATIC_ROUTES]);
 

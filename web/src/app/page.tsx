@@ -1,13 +1,22 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ClipWhy } from "@/components/clips/ClipLanding";
 import { ClipTool } from "@/components/clips/ClipTool";
 import { ShareRedirect } from "@/components/downloader/ShareRedirect";
 import { JsonLd } from "@/components/JsonLd";
+import { SeoSchema } from "@/components/SeoSchema";
 import { ClipsDemo, ClosingCta, TrustRow } from "@/components/marketing";
 import { FaqSection, StudioComparison, ToolsShowcase, faqJsonLd } from "@/components/sections";
 import { TOOLS } from "@/lib/catalog";
 import { HOME_FAQS } from "@/lib/content";
+import { HOME_TITLE } from "@/lib/pages";
+import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { SITE } from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("home", pageMeta({ title: HOME_TITLE, description: SITE.description, path: "/", brand: false }));
+}
 
 export default function Home() {
   return (
@@ -45,6 +54,7 @@ export default function Home() {
         }}
       />
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
+      <SeoSchema id="home" />
 
       <section>
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6 sm:pt-20">

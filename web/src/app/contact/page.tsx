@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import { FIXED } from "@/lib/pages";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { LegalPage } from "@/components/LegalPage";
+import { SeoSchema } from "@/components/SeoSchema";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta({ title: "Contact", description: `Contact the ${SITE.name} team: questions, feedback or a problem with AI Clips, Captions, Reframe, the Video Compressor or the video downloader. We reply within two days.`, path: "/contact" });
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("contact", pageMeta({ ...FIXED.contact, path: "/contact" }));
+}
 
 export default function Page() {
   return (
     <LegalPage title="Contact">
+      <SeoSchema id="contact" />
       <p>
         Questions, feedback, a link that doesn&apos;t work, a clip the AI picked badly or a caption it got wrong? Email us at{" "}
         <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. We usually reply within two working days. If it&apos;s about a

@@ -5,6 +5,7 @@ import { CaptionLanding } from "@/components/captions/CaptionLanding";
 import { ClipLanding } from "@/components/clips/ClipLanding";
 import { CompressLanding } from "@/components/compress/CompressLanding";
 import { JsonLd } from "@/components/JsonLd";
+import { SeoSchema } from "@/components/SeoSchema";
 import { ToolLanding } from "@/components/reframe/ToolLanding";
 import { FaqSection, Features, Hero, HowItWorks, PlatformStrip, Tips, ToolsShowcase, faqJsonLd } from "@/components/sections";
 import { captionPageBySlug } from "@/lib/captionTools";
@@ -14,6 +15,7 @@ import { CONTENT } from "@/lib/content";
 import { bySlug } from "@/lib/platforms";
 import { SLUGS } from "@/lib/routes";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { SITE } from "@/lib/site";
 import { toolBySlug } from "@/lib/tools";
 
@@ -24,11 +26,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const tool = toolBySlug(slug) ?? captionPageBySlug(slug) ?? clipPageBySlug(slug) ?? compressPageBySlug(slug);
-  if (tool) return pageMeta({ title: tool.title, description: tool.description, path: `/${tool.slug}` });
+  if (tool) return withSeo(tool.slug, pageMeta({ title: tool.title, description: tool.description, path: `/${tool.slug}` }));
   const p = bySlug(slug);
   if (!p) notFound();
   const c = CONTENT[p.id];
-  return pageMeta({ title: c.title, description: c.description, path: `/${p.slug}` });
+  return withSeo(p.slug, pageMeta({ title: c.title, description: c.description, path: `/${p.slug}` }));
 }
 
 /** Every slug is prerendered (generateStaticParams). Reading `params` inside a Suspense boundary keeps
@@ -36,9 +38,15 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
 export default function SlugPage({ params }: PageProps<"/[slug]">) {
   return (
     <Suspense fallback={<div className="min-h-[80vh]" aria-busy="true" />}>
+      <SlugSchema params={params} />
       <SlugContent params={params} />
     </Suspense>
   );
+}
+
+/** Structured data saved for this page in ZACBOS (the page id is its slug). */
+async function SlugSchema({ params }: { params: PageProps<"/[slug]">["params"] }) {
+  return <SeoSchema id={(await params).slug} />;
 }
 
 async function SlugContent({ params }: { params: PageProps<"/[slug]">["params"] }) {

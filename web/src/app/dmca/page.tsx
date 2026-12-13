@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import { FIXED } from "@/lib/pages";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { LegalPage } from "@/components/LegalPage";
+import { SeoSchema } from "@/components/SeoSchema";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta({ title: "Copyright & DMCA", description: `How to send a copyright or DMCA notice to ${SITE.name}, what to include, and how we act on valid notices quickly.`, path: "/dmca" });
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("dmca", pageMeta({ ...FIXED.dmca, path: "/dmca" }));
+}
 
 export default function Page() {
   return (
     <LegalPage title="Copyright & DMCA" updated="December 5, 2026">
+      <SeoSchema id="dmca" />
       <p>
         {SITE.name} does not host or publish videos. Downloads are streamed from public posts only when a user asks. Files that
         have to be converted (such as MP3) are kept only until the user downloads them, at most 30 minutes. Videos people upload to our tools (AI Clips, Captions, Reframe, Video Compressor) are private to them,

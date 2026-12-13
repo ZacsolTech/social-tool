@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ZACBOS database (SQLite) - production keeps it on a volume
+/.data/

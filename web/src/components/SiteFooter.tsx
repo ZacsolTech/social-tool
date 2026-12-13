@@ -42,6 +42,7 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-muted">
             {[
               ["/about", "About"],
+              ["/blog", "Blog"],
               ["/contact", "Contact"],
               ["/privacy", "Privacy policy"],
               ["/terms", "Terms of service"],

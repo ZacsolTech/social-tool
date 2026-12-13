@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import { FIXED } from "@/lib/pages";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { LegalPage } from "@/components/LegalPage";
+import { SeoSchema } from "@/components/SeoSchema";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta({ title: "Privacy Policy", description: `How ${SITE.name} handles your data: most downloads stream straight to you, converted files are deleted within 30 minutes, uploads within 24 hours, and nothing is used to train AI.`, path: "/privacy" });
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("privacy", pageMeta({ ...FIXED.privacy, path: "/privacy" }));
+}
 
 export default function Page() {
   return (
     <LegalPage title="Privacy Policy" updated="December 5, 2026">
+      <SeoSchema id="privacy" />
       <p>This policy explains what {SITE.name} collects when you use the site and what we do with it. The short version: as little as possible.</p>
       <h2>Links and files</h2>
       <p>

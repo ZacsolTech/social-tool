@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import { FIXED } from "@/lib/pages";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { SeoSchema } from "@/components/SeoSchema";
 import { TOOLS } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta({ title: "About", description: `${SITE.name} is a free AI studio for creators: AI Clips turns long videos into Shorts, plus AI Captions, Smart Reframe, a Video Compressor and a video downloader.`, path: "/about" });
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("about", pageMeta({ ...FIXED.about, path: "/about" }));
+}
 
 export default function Page() {
   return (
     <LegalPage title={`About ${SITE.name}`}>
+      <SeoSchema id="about" />
       <p>
         {SITE.name} is a free studio of video tools for creators. Our slogan is the whole workflow: <strong>grab it, clip it, post
         it</strong>. Get a video from a link, find the moments worth posting, make them vertical, caption them, and post. All without

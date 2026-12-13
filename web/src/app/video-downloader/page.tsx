@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { SeoSchema } from "@/components/SeoSchema";
 import { Comparison, FaqSection, Features, Hero, HowItWorks, PlatformStrip, ToolsShowcase, faqJsonLd } from "@/components/sections";
 import { DOWNLOADER_FAQS } from "@/lib/content";
+import { FIXED } from "@/lib/pages";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { SITE } from "@/lib/site";
 
-const TITLE = "Free Video Downloader: No Watermark, HD & MP3";
-const DESCRIPTION =
-  "Download YouTube, TikTok, Instagram, Facebook and X videos in HD without watermark, or as MP3. One paste, no sign-up, no pop-up ads. Free.";
+const { title: TITLE, description: DESCRIPTION } = FIXED.downloader;
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/video-downloader" });
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("video-downloader", pageMeta({ title: TITLE, description: DESCRIPTION, path: "/video-downloader" }));
+}
 
 export default function Page() {
   return (
@@ -27,6 +30,7 @@ export default function Page() {
         }}
       />
       <JsonLd data={faqJsonLd(DOWNLOADER_FAQS)} />
+      <SeoSchema id="video-downloader" />
 
       <Hero
         title="Download any social video, without the junk"

@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import { FIXED } from "@/lib/pages";
 import { pageMeta } from "@/lib/seo";
+import { withSeo } from "@/lib/seoData";
 import { LegalPage } from "@/components/LegalPage";
+import { SeoSchema } from "@/components/SeoSchema";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = pageMeta({ title: "Terms of Service", description: `The terms for using ${SITE.name} AI Clips, Captions, Reframe, the Video Compressor and the video downloader: fair use, your content and AI results.`, path: "/terms" });
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("terms", pageMeta({ ...FIXED.terms, path: "/terms" }));
+}
 
 export default function Page() {
   return (
     <LegalPage title="Terms of Service" updated="December 4, 2026">
+      <SeoSchema id="terms" />
       <p>By using {SITE.name} you agree to these terms.</p>
       <h2>Use content you have the right to use</h2>
       <p>
