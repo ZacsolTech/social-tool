@@ -30,19 +30,19 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
   const c = CARDS[slug] ?? { tool: SITE.name, h1: SITE.slogan };
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#161513", color: "#efe9de" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34, fontWeight: 500 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#0f1014", color: "#f4f4f5" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34, fontWeight: 600 }}>
           <svg width="52" height="52" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="9" fill="#ff6a3d" />
+            <rect width="32" height="32" rx="8" fill="#e11d48" />
             <path d="M12 9.5v13l11-6.5-11-6.5Z" fill="#ffffff" />
           </svg>
           {SITE.name}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 28, color: "#aaa398" }}>{c.tool}</div>
-          <div style={{ display: "flex", fontSize: 76, fontWeight: 500, letterSpacing: -2.5, lineHeight: 1.04, maxWidth: 1000 }}>{c.h1}</div>
+          <div style={{ display: "flex", fontSize: 28, color: "#fb7185" }}>{c.tool}</div>
+          <div style={{ display: "flex", fontSize: 76, fontWeight: 600, letterSpacing: -2.5, lineHeight: 1.04, maxWidth: 1000 }}>{c.h1}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#8a847a" }}>Free · No watermark · No sign-up</div>
+        <div style={{ display: "flex", fontSize: 26, color: "#71717a" }}>Free · No watermark · No sign-up</div>
       </div>
     ),
     size,

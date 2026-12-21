@@ -57,12 +57,13 @@ export default function Home() {
       <SeoSchema id="home" />
 
       <section>
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6 sm:pt-20">
-          <div className="mx-auto max-w-3xl">
-            <h1 className="text-balance text-4xl font-medium leading-[1.04] tracking-[-0.03em] sm:text-6xl">Long videos in, Shorts out</h1>
-            <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-muted">
-              Drop a podcast, interview or stream, or paste a YouTube link. {SITE.name} picks the moments worth posting and turns them into
-              captioned vertical clips for TikTok, Reels and Shorts.
+        <div className="mx-auto max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
+          <div className="mx-auto max-w-2xl text-center">
+            <h1 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
+              Long videos in, Shorts out
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-pretty text-base leading-relaxed text-muted">
+              Upload a video or paste a link. {SITE.name} finds the best moments and turns them into captioned vertical clips.
             </p>
           </div>
           <div id="tool" className="mt-8 scroll-mt-24">
@@ -80,8 +81,8 @@ export default function Home() {
       <ClosingCta
         href="#tool"
         label="Find my clips"
-        title="Your best Shorts are already inside your video"
-        body="Drop it in. A few minutes later you have scored, captioned, vertical clips ready to post."
+        title="Ready to clip your video?"
+        body="Drop a video above and get scored, captioned Shorts in minutes."
       />
     </>
   );

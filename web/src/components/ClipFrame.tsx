@@ -30,7 +30,7 @@ export function ClipFrame({ score, hook, caption, hot, range, light = "amber", p
   return (
     <figure className={clsx("min-w-0", className)}>
       <div
-        className="relative aspect-[9/16] overflow-hidden rounded-xl"
+        className="relative aspect-[9/16] overflow-hidden rounded-xl border border-black/10 shadow-sm dark:border-white/10"
         style={{ background: `radial-gradient(120% 65% at 50% 34%, ${l.glow} 0%, ${l.floor} 72%)` }}
       >
         <svg aria-hidden viewBox="0 0 90 160" className="absolute inset-x-0 bottom-0 w-full" preserveAspectRatio="xMidYMax meet">

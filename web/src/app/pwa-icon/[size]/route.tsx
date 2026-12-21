@@ -15,9 +15,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/pwa-icon/[size]">) 
   const inner = maskable ? px * 0.62 : px;
   return new ImageResponse(
     (
-      <div style={{ width: px, height: px, display: "flex", alignItems: "center", justifyContent: "center", background: maskable ? "#ff4f1f" : "transparent" }}>
+      <div style={{ width: px, height: px, display: "flex", alignItems: "center", justifyContent: "center", background: maskable ? "#e11d48" : "transparent" }}>
         <svg width={inner} height={inner} viewBox="0 0 32 32">
-          {!maskable && <rect width="32" height="32" rx="9" fill="#ff4f1f" />}
+          {!maskable && <rect width="32" height="32" rx="8" fill="#e11d48" />}
           <path d="M12 9.5v13l11-6.5-11-6.5Z" fill="#fff" />
           <path d="M8 24.5h16" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".55" />
         </svg>

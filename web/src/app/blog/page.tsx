@@ -17,20 +17,23 @@ const formatDate = (iso: string | null) =>
 export default async function BlogIndex() {
   const posts = await getPublishedPosts();
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-14 sm:px-6 sm:pt-20">
+    <div className="mx-auto max-w-3xl px-4 pt-12 sm:px-6 sm:pt-16">
       <SeoSchema id="blog" />
-      <h1 className="text-4xl font-medium tracking-[-0.03em]">Blog</h1>
-      <p className="mt-3 text-muted">{FIXED.blog.description}</p>
+      <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Blog</h1>
+      <p className="mt-3 text-base text-muted">{FIXED.blog.description}</p>
       {posts.length === 0 ? (
-        <p className="mt-10 text-sm text-subtle">No posts yet.</p>
+        <p className="mt-10 rounded-2xl border border-line bg-elev p-6 text-sm text-subtle shadow-card">No posts yet.</p>
       ) : (
-        <ul className="mt-10 divide-y divide-line border-y border-line">
+        <ul className="mt-10 space-y-4">
           {posts.map((p) => (
-            <li key={p.id} className="py-6">
-              <Link href={`/blog/${p.slug}`} className="group block">
-                <h2 className="text-lg font-medium transition-colors group-hover:text-accent-ink">{p.title}</h2>
-                {p.excerpt && <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{p.excerpt}</p>}
-                <p className="mt-2 text-xs text-subtle">{formatDate(p.published_at)}</p>
+            <li key={p.id}>
+              <Link
+                href={`/blog/${p.slug}`}
+                className="group block rounded-2xl border border-line bg-elev p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-line-strong"
+              >
+                <h2 className="text-lg font-semibold text-fg transition-colors group-hover:text-accent-ink">{p.title}</h2>
+                {p.excerpt && <p className="mt-2 text-[15px] leading-relaxed text-muted">{p.excerpt}</p>}
+                <p className="mt-3 text-xs font-medium text-subtle">{formatDate(p.published_at)}</p>
               </Link>
             </li>
           ))}

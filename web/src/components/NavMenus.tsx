@@ -39,7 +39,7 @@ export function MobileMenu() {
         createPortal(
           <div
             id="mobile-menu"
-            className="animate-in fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto border-t border-line bg-bg px-4 pb-10 pt-2 sm:top-16 md:hidden"
+            className="animate-in fixed inset-x-0 bottom-0 top-14 z-30 overflow-y-auto border-t border-line bg-elev px-4 pb-10 pt-2 sm:top-16 md:hidden"
           >
             <nav aria-label="Tools" className="divide-y divide-line border-b border-line">
               {TOOLS.map((t) => (
@@ -74,6 +74,7 @@ export function MobileMenu() {
             </nav>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
               {[
+                ["/blog", "Blog"],
                 ["/about", "About"],
                 ["/contact", "Contact"],
                 ["/privacy", "Privacy"],
@@ -96,7 +97,7 @@ export function MobileMenu() {
   );
 }
 
-/** The tools as quiet header links, the page you're on marked. */
+/** The tools as clean header links, with an active pill for the current section. */
 export function NavLinks() {
   const path = usePathname();
   const current = toolOfSlug(path.replace(/^\//, "")) ?? (path === "/" ? "clips" : null);
@@ -107,22 +108,29 @@ export function NavLinks() {
           key={t.id}
           href={t.href}
           aria-current={current === t.id ? "page" : undefined}
-          className="inline-flex h-8 items-center rounded-lg px-3 text-muted transition-colors hover:bg-raised hover:text-fg aria-[current=page]:text-fg"
+          className="inline-flex h-8 items-center rounded-lg px-3 text-muted transition-colors hover:bg-raised/80 hover:text-fg aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-fg"
         >
           {t.short}
         </Link>
       ))}
+      <Link
+        href="/blog"
+        aria-current={path.startsWith("/blog") ? "page" : undefined}
+        className="inline-flex h-8 items-center rounded-lg px-3 text-muted transition-colors hover:bg-raised/80 hover:text-fg aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-fg"
+      >
+        Blog
+      </Link>
     </>
   );
 }
 
-/** The one header button: the main tool, always one tap away. */
+/** The primary header button: the main tool, always one tap away. */
 export function MobileFeatured() {
   const t = FEATURED;
   return (
     <Link
       href={t.href}
-      className="inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-accent px-3 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
+      className="inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-accent px-3.5 text-sm font-medium text-accent-fg shadow-xs transition-colors hover:bg-accent-hover"
     >
       Try {t.name}
     </Link>

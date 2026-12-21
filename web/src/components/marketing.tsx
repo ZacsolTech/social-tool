@@ -1,15 +1,21 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { ClipFrame, type ClipFrameProps } from "./ClipFrame";
 import { SectionHeading } from "./sections";
 
 /* ------------------------------------------------------------- trust row */
 
-/** Plain facts under the main tool. Every item is true of the service (no invented numbers). */
+const TRUST_ITEMS = ["No watermark", "No sign-up", "40+ languages", "Up to 90 min", "Auto-deleted in 24h"];
+
 export function TrustRow() {
   return (
-    <p className="mx-auto mt-4 max-w-3xl text-sm text-subtle">
-      No watermark · No sign-up · 40+ languages · Videos up to 90 min · Deleted within 24 h
-    </p>
+    <ul className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-subtle">
+      {TRUST_ITEMS.map((item) => (
+        <li key={item} className="inline-flex items-center gap-1.5">
+          <Check className="size-3.5 text-ok" aria-hidden />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -29,42 +35,40 @@ const DEMO_CLIPS: (ClipFrameProps & { title: string; scores: number[] })[] = [
   { score: 81, title: "Save first, spend later", hook: "Save first", caption: "the day you get paid", hot: "paid", range: "12:14 → 12:38", light: "slate", played: 0.18, scores: [82, 84, 80, 76] },
 ];
 
-/** How AI Clips works, as a still: the timed transcript, the lines it picked, and the clips it cut from them. */
 export function ClipsDemo() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <SectionHeading eyebrow="See it work" title="It reads your video like an editor, then cuts the moments that travel" />
-      <div className="mt-10 grid gap-6 rounded-[20px] border border-line bg-elev p-4 shadow-card sm:p-6 lg:grid-cols-[1fr_1.1fr] lg:items-start lg:gap-8">
+    <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20">
+      <SectionHeading eyebrow="How it looks" title="Transcript in, scored clips out" />
+      <div className="mt-6 grid gap-6 rounded-2xl border border-line bg-elev p-4 shadow-card sm:p-6 lg:grid-cols-[1fr_1.12fr] lg:items-start lg:gap-8">
         <div className="rounded-xl border border-line bg-bg p-4 sm:p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-medium">Transcript, every word timed</p>
-            <span className="font-mono text-[11px] tabular-nums text-subtle">12:04 → 12:25</span>
+          <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
+            <p className="text-sm font-semibold">Timed transcript</p>
+            <span className="rounded-md border border-line bg-elev px-2 py-0.5 font-mono text-[11px] tabular-nums text-subtle">12:04 → 12:25</span>
           </div>
-          <ol className="mt-4 space-y-1">
+          <ol className="mt-3 space-y-1.5">
             {DEMO_LINES.map((l) => (
               <li
                 key={l.t}
-                className={`flex gap-3 rounded-lg border-l-2 py-2 pl-3 pr-2 text-[15px] leading-snug ${l.pick ? "border-accent bg-accent-soft/50 text-fg" : "border-transparent text-muted"}`}
+                className={`flex gap-3 rounded-lg border-l-2 py-2 pl-3 pr-2.5 text-sm leading-snug ${
+                  l.pick ? "border-accent bg-accent-soft/80 font-medium text-fg" : "border-transparent text-muted"
+                }`}
               >
                 <span className="mt-0.5 shrink-0 font-mono text-xs tabular-nums text-subtle">{l.t}</span>
                 <span>{l.text}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-xs leading-relaxed text-subtle">
-            Each candidate is scored on hook, flow, value and shareability, then cut on full sentences, never mid-word.
-          </p>
         </div>
         <div className="grid grid-cols-3 items-start gap-3 sm:gap-4">
           {DEMO_CLIPS.map((c) => (
             <div key={c.score} className="min-w-0">
               <ClipFrame {...c} />
-              <p className="mt-1 line-clamp-2 text-xs font-medium leading-snug sm:text-sm">{c.title}</p>
-              <dl className="mt-2 grid grid-cols-4 gap-1 text-[11px] text-subtle">
+              <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug sm:text-sm">{c.title}</p>
+              <dl className="mt-2 grid grid-cols-4 gap-1 rounded-lg border border-line bg-bg p-1.5 text-center text-[10px] text-subtle sm:text-[11px]">
                 {["Hook", "Flow", "Value", "Share"].map((k, j) => (
                   <div key={k}>
                     <dt className="truncate">{k}</dt>
-                    <dd className="font-mono tabular-nums text-fg">{c.scores[j]}</dd>
+                    <dd className="font-mono font-medium tabular-nums text-fg">{c.scores[j]}</dd>
                   </div>
                 ))}
               </dl>
@@ -72,7 +76,6 @@ export function ClipsDemo() {
           ))}
         </div>
       </div>
-      <p className="mt-3 text-xs text-subtle">Example of the result. Your clips, titles and scores come from your own video.</p>
     </section>
   );
 }
@@ -81,16 +84,16 @@ export function ClipsDemo() {
 
 export function ClosingCta({ href, label, title, body }: { href: string; label: string; title: string; body: string }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-      <div className="grid gap-8 rounded-[20px] border border-line bg-elev px-6 py-10 shadow-card sm:px-10 sm:py-12 md:grid-cols-[1fr_auto] md:items-end">
+    <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-24">
+      <div className="grid gap-6 rounded-2xl border border-line bg-elev px-6 py-10 shadow-card sm:px-10 sm:py-12 md:grid-cols-[1fr_auto] md:items-center">
         <div>
-          <h2 className="max-w-2xl text-balance text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
-          <p className="mt-3 max-w-xl text-pretty text-muted sm:text-lg">{body}</p>
+          <h2 className="max-w-2xl text-balance text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{title}</h2>
+          <p className="mt-2.5 max-w-xl text-pretty text-muted sm:text-base">{body}</p>
         </div>
         <div className="flex flex-col items-start gap-3 md:items-end">
           <a
             href={href}
-            className="inline-flex h-12 items-center gap-2 rounded-lg bg-accent px-5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover active:scale-[0.98]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-fg shadow-xs transition-colors hover:bg-accent-hover active:scale-[0.98]"
           >
             {label} <ArrowRight className="size-4" />
           </a>

@@ -30,7 +30,7 @@ export function SourcePicker({
   return (
     <div>
       {allowLinks && (
-        <div role="tablist" className="mb-4 flex gap-1 rounded-xl bg-line/60 p-1">
+        <div role="tablist" className="mb-4 flex gap-1 rounded-xl border border-line bg-raised/70 p-1">
           {(
             [
               ["upload", "Upload a video", CloudUpload],
@@ -43,7 +43,7 @@ export function SourcePicker({
               type="button"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === id ? "bg-elev shadow-card" : "text-muted hover:text-fg")}
+              className={clsx("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors", tab === id ? "bg-elev text-fg shadow-xs" : "text-muted hover:text-fg")}
             >
               <Icon className="size-4" /> {label}
             </button>
@@ -64,8 +64,8 @@ export function SourcePicker({
             if (f) onFile(f);
           }}
           className={clsx(
-            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors",
-            over ? "border-accent bg-accent-soft/50" : "border-line-strong hover:border-fg",
+            "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed bg-bg/50 px-6 py-14 text-center transition-colors",
+            over ? "border-accent bg-accent-soft/60" : "border-line-strong hover:border-accent/60 hover:bg-bg",
           )}
         >
           <span className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
@@ -127,15 +127,15 @@ function LinkInput({ onLink }: { onLink: (l: LinkHandoff) => void }) {
 
   return (
     <div className="space-y-3">
-      <form onSubmit={go} className="flex gap-2 rounded-2xl border border-line-strong bg-bg p-1.5 focus-within:border-accent">
+      <form onSubmit={go} className="flex gap-2 rounded-xl border border-line-strong bg-bg p-1.5 transition-colors focus-within:border-accent">
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Paste a YouTube, TikTok, Instagram, Facebook or X link"
           inputMode="url"
-          className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-subtle"
         />
-        <button type="submit" disabled={busy || !value.trim()} className="inline-flex items-center gap-1.5 rounded-xl bg-fg px-4 text-sm font-medium text-bg disabled:opacity-50">
+        <button type="submit" disabled={busy || !value.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50">
           {busy ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowRight className="size-4" />} Use
         </button>
       </form>

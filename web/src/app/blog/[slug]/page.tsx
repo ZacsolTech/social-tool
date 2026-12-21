@@ -79,17 +79,17 @@ async function Post({ params }: { params: PageProps<"/blog/[slug]">["params"] })
         </Link>
         {post.category && <span> / {post.category}</span>}
       </nav>
-      <h1 className="mt-3 text-balance text-4xl font-medium tracking-[-0.03em]">{post.title}</h1>
+      <h1 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{post.title}</h1>
       <p className="mt-3 text-sm text-subtle">
         {[post.author, post.published_at && formatDate(post.published_at)].filter(Boolean).join(" · ")}
       </p>
       {cover && (
         // Served from the database by /blog/media/[id]; its alt text is set in ZACBOS.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={cover} alt={post.image!.alt} className="mt-8 w-full rounded-2xl border border-line object-cover" />
+        <img src={cover} alt={post.image!.alt} className="mt-8 w-full rounded-2xl border border-line object-cover shadow-card" />
       )}
       <div
-        className="mt-8 space-y-4 text-[15px] leading-relaxed text-muted [&_a]:text-accent-ink [&_a]:underline-offset-2 hover:[&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_code]:font-mono [&_h1]:mt-10 [&_h1]:text-xl [&_h1]:font-medium [&_h1]:text-fg [&_h2]:mt-10 [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-fg [&_h3]:mt-8 [&_h3]:font-medium [&_h3]:text-fg [&_img]:rounded-xl [&_li]:ml-5 [&_ol>li]:list-decimal [&_pre]:overflow-x-auto [&_strong]:text-fg [&_table]:w-full [&_td]:border [&_td]:border-line [&_td]:p-2 [&_th]:border [&_th]:border-line [&_th]:p-2 [&_ul>li]:list-disc"
+        className="mt-8 space-y-4 text-[15px] leading-relaxed text-muted [&_a]:font-medium [&_a]:text-accent-ink [&_a]:underline-offset-2 hover:[&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-accent/40 [&_blockquote]:pl-4 [&_code]:font-mono [&_h1]:mt-10 [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:text-fg [&_h2]:mt-10 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-fg [&_h3]:mt-8 [&_h3]:font-semibold [&_h3]:text-fg [&_img]:rounded-xl [&_li]:ml-5 [&_ol>li]:list-decimal [&_pre]:overflow-x-auto [&_strong]:font-semibold [&_strong]:text-fg [&_table]:w-full [&_td]:border [&_td]:border-line [&_td]:p-2 [&_th]:border [&_th]:border-line [&_th]:p-2 [&_ul>li]:list-disc"
         // Sanitized when it was saved (src/lib/postHtml.ts); image alt text comes from ZACBOS.
         dangerouslySetInnerHTML={{ __html: post.html }}
       />

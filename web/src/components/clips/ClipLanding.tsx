@@ -23,15 +23,15 @@ export function ClipLanding({ page }: { page: ClipPage }) {
 export function ClipWhy() {
   return (
     <FeatureList
-      eyebrow="Why creators switch"
-      title="What paid clipping apps do, free"
+      eyebrow="Features"
+      title="Everything included, free"
       items={[
-        { title: "A virality score you can read", body: "Every clip is scored on hook, flow, value and shareability, with the reason in one line." },
-        { title: "Cut on full sentences", body: "Clips start and end on whole sentences with a breath of room. Never mid-word." },
-        { title: "Speaker always in frame", body: "Smart Reframe follows whoever talks, splits two people and keeps slides whole." },
-        { title: "Captions and a hook built in", body: "Animated word-by-word captions, keyword colours, emojis and a hook title on top." },
-        { title: "Urdu, Hindi and 40+ languages", body: "Roman Urdu, Nastaliq, Hindi and Arabic right-to-left. Titles in your own language." },
-        { title: "Edit, then download all", body: "Move a clip by a sentence or rewrite its hook. Then take every clip in one ZIP with its SRT, titles and hashtags." },
+        { title: "Virality scoring", body: "Each clip is scored on hook, flow, value, and shareability." },
+        { title: "Sentence-level cuts", body: "Clips start and end on complete sentences, never mid-word." },
+        { title: "Speaker tracking", body: "Auto-reframe keeps the active speaker centered in 9:16." },
+        { title: "Animated captions", body: "Word-by-word captions, keyword highlights, and hook titles." },
+        { title: "40+ languages", body: "English, Urdu Nastaliq, Roman Urdu, Hindi, and Arabic RTL." },
+        { title: "Batch ZIP export", body: "Edit any clip, then download all clips with SRT and titles." },
       ]}
     />
   );
