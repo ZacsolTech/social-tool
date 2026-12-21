@@ -1,4 +1,5 @@
-"""Klyprima API: social video downloader, Reframe (landscape -> portrait), Captions, AI Clips and Compressor tools."""
+"""Klyprima API: social video downloader, Reframe (landscape -> portrait), Captions, AI Clips, Compressor and
+Splitter tools."""
 
 from __future__ import annotations
 
@@ -34,6 +35,8 @@ from .clips import jobs as clips_jobs
 from .reframe import api as reframe_api
 from .reframe import jobs as reframe_jobs
 from .reframe import uploads as reframe_uploads
+from .split import api as split_api
+from .split import jobs as split_jobs
 from .stream import RELAY_KEY, StreamError, _parse_range, open_ffmpeg, open_relay
 
 log = logging.getLogger("uvicorn.error")
@@ -50,6 +53,7 @@ async def _janitor() -> None:
         await asyncio.to_thread(captions_jobs.prune, settings.reframe_ttl_sec)
         await asyncio.to_thread(clips_jobs.prune, settings.reframe_ttl_sec)
         await asyncio.to_thread(compress_jobs.prune, settings.reframe_ttl_sec)
+        await asyncio.to_thread(split_jobs.prune, settings.reframe_ttl_sec)
         await asyncio.to_thread(reframe_uploads.prune, settings.reframe_ttl_sec)
 
 
@@ -70,7 +74,7 @@ def _restore_jobs() -> None:
     t = time.monotonic()
     counts = {"uploads": reframe_uploads.restore()}   # first: the tools count which uploads they still use
     for name, mod in (("reframe", reframe_jobs), ("captions", captions_jobs), ("clips", clips_jobs),
-                      ("compress", compress_jobs)):
+                      ("compress", compress_jobs), ("split", split_jobs)):
         try:
             counts[name] = mod.restore()
         except Exception as e:  # noqa: BLE001  never keep the server from starting
@@ -113,6 +117,7 @@ app.include_router(reframe_api.router)
 app.include_router(captions_api.router)
 app.include_router(clips_api.router)
 app.include_router(compress_api.router)
+app.include_router(split_api.router)
 
 
 # ---------------------------------------------------------------- helpers
@@ -206,7 +211,8 @@ async def health() -> dict[str, Any]:
     return {"ok": True, "cached": len(cache), "reframe_jobs": len(reframe_jobs._jobs), "reframe_waiting": len(reframe_jobs._waiting),
             "captions_jobs": len(captions_jobs._jobs), "captions_waiting": len(captions_jobs._waiting),
             "clips_jobs": len(clips_jobs._jobs), "clips_waiting": len(clips_jobs._waiting),
-            "compress_jobs": len(compress_jobs._jobs), "compress_waiting": len(compress_jobs._waiting)}
+            "compress_jobs": len(compress_jobs._jobs), "compress_waiting": len(compress_jobs._waiting),
+            "split_jobs": len(split_jobs._jobs), "split_waiting": len(split_jobs._waiting)}
 
 
 @app.get("/api/platforms")

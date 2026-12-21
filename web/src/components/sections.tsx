@@ -342,6 +342,7 @@ export function Breadcrumbs({ items }: { items: { href: string; label: string }[
 const TOOL_COLUMN: Record<ToolId, string> = {
   clips: "mx-auto max-w-3xl",
   compress: "mx-auto max-w-4xl",
+  split: "mx-auto max-w-5xl",
   download: "mx-auto max-w-3xl",
   captions: "",
   reframe: "",

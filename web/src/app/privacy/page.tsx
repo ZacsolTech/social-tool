@@ -32,11 +32,12 @@ export default function Page() {
         shared, listed or used to train AI, and are <strong>deleted automatically within 24 hours</strong>. The AI that frames your video
         (face, object, text and speech detection) runs on our own servers. Your video is not sent to any AI company.
       </p>
-      <h2>Videos you upload (Video Compressor)</h2>
+      <h2>Videos you upload (Video Compressor and Video Splitter)</h2>
       <p>
-        The Video Compressor needs your video on our server to compress it. The video and the compressed file are stored privately,
-        are never shared, listed or used to train AI, and are <strong>deleted automatically within 24 hours</strong>. Compression runs
-        entirely on our own servers; no AI company is involved. The compressed file leaves out hidden metadata such as the GPS
+        The Video Compressor and the Video Splitter need your video on our server to compress or cut it. The video and the files made
+        from it are stored privately, are never shared, listed or used to train AI, and are <strong>deleted automatically within 24
+        hours</strong>. Both run entirely on our own servers; no AI company is involved. To draw the splitter&apos;s timeline, the sound
+        is measured for loudness (to find pauses), never turned into text. The files made leave out hidden metadata such as the GPS
         location your phone may have saved in the original.
       </p>
       <h2>Videos you upload (Captions and AI Clips)</h2>

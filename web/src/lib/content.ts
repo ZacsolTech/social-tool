@@ -245,6 +245,10 @@ export const HOME_FAQS: Faq[] = [
     a: `Use the ${SITE.name} Video Compressor: upload the video, tap WhatsApp (under 16 MB), Discord (under 10 MB) or Email (under 15 MB), or type any size in MB. You see the size before you start, and the result is guaranteed to be under the limit. On a phone you can share it straight to the app.`,
   },
   {
+    q: "How do I split a long video for WhatsApp Status or Instagram Stories?",
+    a: `Use the ${SITE.name} Video Splitter: drop the video and it opens on a timeline, already cut into 60-second parts (tap 30 s for older WhatsApp versions). Each cut sits in a pause, so nobody is cut off mid-word. Drag any cut, remove parts you don't need, and download them all as a ZIP, lossless.`,
+  },
+  {
     q: "Which sites can I download from?",
     a: "YouTube (videos and Shorts), TikTok, Instagram, Facebook, X (Twitter), Reddit, Pinterest, Dailymotion and Twitch. Paste any public post link and we detect the platform automatically. MP3 and cover images are there too.",
   },
@@ -254,7 +258,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "What happens to my videos?",
-    a: "Most downloads stream straight to your device and are never saved on our servers; files we have to convert (like MP3) are deleted within 30 minutes. Videos you upload to AI Clips, Captions, Reframe or the Video Compressor are processed privately, never shared or used to train AI, and deleted automatically within 24 hours.",
+    a: "Most downloads stream straight to your device and are never saved on our servers; files we have to convert (like MP3) are deleted within 30 minutes. Videos you upload to AI Clips, Captions, Reframe, the Video Compressor or the Video Splitter are processed privately, never shared or used to train AI, and deleted automatically within 24 hours.",
   },
   {
     q: "Is downloading and reposting videos legal?",

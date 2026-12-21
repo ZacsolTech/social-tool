@@ -16,7 +16,7 @@ export default function Page() {
       <SeoSchema id="dmca" />
       <p>
         {SITE.name} does not host or publish videos. Downloads are streamed from public posts only when a user asks. Files that
-        have to be converted (such as MP3) are kept only until the user downloads them, at most 30 minutes. Videos people upload to our tools (AI Clips, Captions, Reframe, Video Compressor) are private to them,
+        have to be converted (such as MP3) are kept only until the user downloads them, at most 30 minutes. Videos people upload to our tools (AI Clips, Captions, Reframe, Video Compressor, Video Splitter) are private to them,
         never listed or shared, and deleted automatically within 24 hours. We respect creators&apos; rights and respond quickly
         to valid notices.
       </p>

@@ -112,12 +112,13 @@ class SettingsIn(BaseModel):
 
 
 class SourceIn(BaseModel):
-    type: Literal["upload", "link", "reframe", "captions", "clip"]
+    type: Literal["upload", "link", "reframe", "captions", "clip", "split"]
     id: str | None = Field(None, max_length=64)
     token: str | None = Field(None, max_length=64)
     index: int = Field(0, ge=0, le=50)
     aspect: str | None = Field(None, max_length=8)      # reframe output
     clip: str | None = Field(None, max_length=64)       # AI Clips: which clip
+    part: int | None = Field(None, ge=1, le=1000)       # Splitter: which part
 
 
 class JobIn(BaseModel):
@@ -184,7 +185,7 @@ def _check_length(duration: float, trim_start: float, trim_end: float | None) ->
 
 
 def _tool_file(src: SourceIn, ip: str) -> tuple[Path, str]:
-    """The finished video of another tool (Reframe, Captions, AI Clips) that belongs to this visitor."""
+    """The finished video of another tool (Reframe, Captions, AI Clips, Splitter) that belongs to this visitor."""
     if src.type == "reframe":
         try:
             rj = rjobs.get(src.id or "")
@@ -207,6 +208,18 @@ def _tool_file(src: SourceIn, ip: str) -> tuple[Path, str]:
         if cj.output is None or not cj.output.path.exists():
             raise HTTPException(409, "Export the captioned video first, then compress it.")
         return cj.output.path, f"{cj.title}-captions"
+    if src.type == "split":
+        from ..split import jobs as sjobs
+        try:
+            sj = sjobs.get(src.id or "")
+            sp = sjobs.part(sj, src.part or 1)
+        except sjobs.JobError as e:
+            raise HTTPException(e.status, e.message) from e
+        if sj.ip != ip:
+            raise HTTPException(403, "That video belongs to someone else.")
+        if sp.state != "done" or sp.path is None or not Path(sp.path).exists():
+            raise HTTPException(409, "That part isn't ready yet.")
+        return Path(sp.path), Path(sp.file_name).stem
     from ..clips import jobs as kjobs
     try:
         kj = kjobs.get(src.id or "")
@@ -262,7 +275,8 @@ async def job_create(request: Request):
     else:
         copy_from, title = _tool_file(src, ip)
         kw["title"] = body.title or title
-        kw["source"].update(id=src.id, **({"aspect": src.aspect} if src.aspect else {}), **({"clip": src.clip} if src.clip else {}))
+        kw["source"].update(id=src.id, **({"aspect": src.aspect} if src.aspect else {}), **({"clip": src.clip} if src.clip else {}),
+                            **({"part": src.part} if src.part else {}))
 
     _daily_quota(request)
     job = jobs.new_job(ip=ip, choice=body.settings.choice(), trim_start=body.trim_start, trim_end=body.trim_end, **kw)

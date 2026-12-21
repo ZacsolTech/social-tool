@@ -1,4 +1,4 @@
-# Klyprima: Social Video Downloader + Reframe (landscape → portrait) + Captions + AI Clips + Video Compressor
+# Klyprima: Social Video Downloader + Reframe (landscape → portrait) + Captions + AI Clips + Video Compressor + Video Splitter
 
 1. **Downloader**: paste a YouTube / TikTok / Instagram / Facebook / X / Reddit / Pinterest / Dailymotion / Twitch link → get HD MP4 (no watermark), MP3, or the cover image.
 2. **Reframe**: upload a video or paste a link → get 9:16 / 4:5 / 1:1 versions. An AI "Auto Director" follows the speaker, switches between people, uses split screen, stacks a facecam over gameplay, and keeps slides whole. Or Blur Fill / Crop / Fit + Colour. Spec: `landscape-to-portrait-proposal.md`.
@@ -8,6 +8,8 @@
 4. **AI Clips**: upload a long video (up to 90 min) or paste a link → AI listens, picks the best moments (hook, flow, value, shareability → virality score), cuts them on sentence edges, reframes to 9:16 / 4:5 / 1:1 with Smart Reframe, burns in animated captions and a hook title → MP4s, SRTs, titles, post text and hashtags, one by one or as a ZIP. Every clip can be trimmed, restyled and re-made on its own.
 
 5. **Video Compressor**: upload a video, paste a link, or hand over a result from another tool → pick where it's going (WhatsApp 16 MB, Discord 10 MB, email 15 MB, Instagram, TikTok, YouTube, X, Facebook, LinkedIn, website) or any size / quality → see the estimated size first → a smaller MP4 that's guaranteed under the limit, with before/after compare, download and share-to-app.
+
+6. **Video Splitter**: upload a video or paste a link → it opens in an editor at once (you can cut while it uploads) with a timeline of pictures, the waveform with the pauses shaded and the scene changes marked → split with S at the playhead, drag cuts, auto split every N seconds / into equal parts / at scene changes with cuts moved into the pauses, name, remove or keep parts, undo everything → separate MP4s (and a ZIP) or the kept parts joined into one video, Precise (frame-exact) or Fast (lossless, on keyframes).
 
 ## Stack (Nov 2026)
 
@@ -128,7 +130,7 @@ Two services from this repo, both built from their Dockerfiles:
 
 | Service | Root directory | Variables | Public domain |
 |---|---|---|---|
-| `backend` | `/backend` | `PORT=8000`, optional `CF_PROXY`, `CF_COOKIES_TXT`, `CF_ENABLE_YOUTUBE`, `CF_REFRAME_*`, `CF_GROQ_API_KEY` + `CF_ANTHROPIC_API_KEY` (Captions, recommended), `CF_CAPTIONS_*`, `CF_CLIPS_*`, `CF_COMPRESS_*` (see `.env.example`) | No (private only) |
+| `backend` | `/backend` | `PORT=8000`, optional `CF_PROXY`, `CF_COOKIES_TXT`, `CF_ENABLE_YOUTUBE`, `CF_REFRAME_*`, `CF_GROQ_API_KEY` + `CF_ANTHROPIC_API_KEY` (Captions, recommended), `CF_CAPTIONS_*`, `CF_CLIPS_*`, `CF_COMPRESS_*`, `CF_SPLIT_*` (see `.env.example`) | No (private only) |
 | `web` | `/web` | `PORT=3000`, `API_ORIGIN=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:8000`, `NEXT_PUBLIC_SITE_URL=https://<your domain>` | Yes |
 
 Backend health check: `/api/health`. Keep 1 replica (the link cache and rate limits are in memory).
@@ -168,5 +170,20 @@ Tests: `tests/test_clips_unit.py` (finder, refinement, AI parsing/windows/fallba
 API: `GET /api/compress/config`, `POST /api/compress/plan`, `POST /api/compress/jobs`, `GET /api/compress/jobs/{id}`, `POST …/run`, `DELETE …/{id}?remove=`, `GET|HEAD …/file`, `…/source`.
 
 Pages: `/video-compressor` plus 6 SEO landing pages (`web/src/lib/compressTools.ts`): WhatsApp, Discord, email, Instagram, MP4, reduce video size. Every other tool hands its result over ("Compress for WhatsApp" on the downloader result, Reframe results, caption export, each AI clip).
+
+## Video Splitter (`backend/app/split/`, `web/src/components/split/`)
+
+| Stage | File | What happens |
+|---|---|---|
+| Source | `api.py`, `jobs.py` | Upload (shared chunked uploads) or a downloader link. A *project* per video: it is prepared once and can be split again and again |
+| Prepare | `analyze.py` | Keyframes (ffprobe packet scan), loudness every 50 ms → waveform peaks + pauses (threshold adapts to the recording's own noise floor), a filmstrip sprite, then scene changes on a separate thread (skipped over `CF_SPLIT_SCENES_MAX_SEC`) |
+| Cut | `cut.py` | Precise: x264 CRF 18 + AAC, frame-exact, HDR tone-mapped. Fast: stream copy (H.264/HEVC + AAC/MP3 only), start snapped to a keyframe. Join: Precise parts via MKV/PCM + concat demuxer; Fast via an ffconcat list with in/out points (offset by the file's start time) |
+| Jobs | `jobs.py` | Queue + worker, per-part progress, a failed part doesn't stop the others, cancel back to the editor, `version` per split so stale part links 404, ZIP on demand, survives restarts, 24 h cleanup |
+
+API: `GET /api/split/config`, `POST /api/split/jobs`, `GET /api/split/jobs/{id}`, `…/analysis`, `…/filmstrip`, `POST …/split`, `DELETE …/{id}?remove=`, `GET|HEAD …/parts/{i}/file`, `…/parts/{i}/thumb`, `…/zip`, `…/source`.
+
+Pages: `/video-splitter` plus 4 landing pages (`web/src/lib/splitTools.ts`): WhatsApp Status and Instagram Stories (60 s parts), equal parts, video cutter (join). Long downloader results link to it; every part hands over to the Compressor.
+
+Tests: `tests/test_split_unit.py` (parsing, pauses in loud/quiet/noisy audio, peaks, filmstrip, keyframe snapping, request checks, file names, commands), `tests/test_split_api.py` (real cuts: frame-exact colours, Fast frames bit-identical, joins with equal audio/video length, timestamp offsets, re-split/cancel, limits, rotated/silent/VP9, link source, compressor handoff), `tests/test_persist.py` (restart mid-split), `tests/e2e/test_split_browser.py` (real site: SEO, edit with keyboard/drag/undo, rename/remove, split → ZIP, Fast join, phone + dark, nav/footer/sitemap), `web/src/lib/splitCore.test.ts`.
 
 Tests: `tests/test_compress_unit.py` (planner: budgets, ladder, fps, size guarantee for every preset × length), `tests/test_compress_api.py` (real two-pass encodes through the API: limits honoured, metadata stripped, copy/re-run/cancel, link and tool handoffs), `tests/test_fields.py` (long Facebook/Instagram captions as titles on all tools), `tests/e2e/test_compress_browser.py` (real site: SEO tags, upload → estimate → compress → download, impossible size → fix, phone layout + Reframe handoff, site-wide nav/footer/sitemap), `web/src/lib/compressCore.test.ts`.

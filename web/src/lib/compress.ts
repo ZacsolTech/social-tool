@@ -40,13 +40,14 @@ export type CompressJob = {
   output: { size: number; name: string; width: number; height: number; duration: number; copied: boolean; url: string } | null;
 };
 
-export type SourceType = "upload" | "link" | "reframe" | "captions" | "clip";
+export type SourceType = "upload" | "link" | "reframe" | "captions" | "clip" | "split";
 export type CompressSource =
   | { type: "upload"; id: string }
   | { type: "link"; token: string; index: number }
   | { type: "reframe"; id: string; aspect: string }
   | { type: "captions"; id: string }
-  | { type: "clip"; id: string; clip: string };
+  | { type: "clip"; id: string; clip: string }
+  | { type: "split"; id: string; part: number };
 
 /** What the plan endpoint needs to know about a video. */
 export type PlanInfo = { duration: number; width: number; height: number; fps?: number; has_audio?: boolean; size?: number | null };
@@ -108,7 +109,8 @@ export type CompressHandoff =
   | { kind: "link"; token: string; index: number; title: string; thumbnail: string | null; duration: number | null; width: number | null; height: number | null }
   | { kind: "reframe"; job: string; aspect: string; title: string; url: string }
   | { kind: "captions"; job: string; title: string; url: string }
-  | { kind: "clip"; job: string; clip: string; title: string; url: string };
+  | { kind: "clip"; job: string; clip: string; title: string; url: string }
+  | { kind: "split"; job: string; part: number; title: string; url: string };
 
 export const COMPRESS_HANDOFF_KEY = "klyprima:compress-source";
 export const COMPRESS_JOB_KEY = "klyprima:compress-job";

@@ -17,7 +17,7 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:grid-cols-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:grid-cols-4 sm:px-6 lg:grid-cols-7">
         {TOOLS.map((t) => (
           <div key={t.id}>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-subtle">

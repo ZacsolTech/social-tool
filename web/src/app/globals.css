@@ -156,3 +156,8 @@ video:-webkit-full-screen {
 
 /* One icon weight everywhere (lucide) */
 svg.lucide { stroke-width: 1.5; }
+
+/* Video Splitter: a part marked "removed" on the timeline (darkened, striped). */
+.split-removed {
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.62) 0 6px, rgba(0, 0, 0, 0.48) 6px 12px);
+}

@@ -4,9 +4,10 @@ import { CAPTION_PAGES, CAPTIONS_SLUG } from "./captionTools";
 import { CLIP_PAGES, CLIPS_SLUG } from "./clipTools";
 import { COMPRESS_PAGES, COMPRESS_SLUG } from "./compressTools";
 import { PLATFORMS } from "./platforms";
+import { SPLIT_PAGES, SPLIT_SLUG } from "./splitTools";
 import { REFRAME_SLUG, TOOL_PAGES } from "./tools";
 
-export type ToolId = "download" | "clips" | "captions" | "reframe" | "compress";
+export type ToolId = "download" | "clips" | "captions" | "reframe" | "compress" | "split";
 
 export type CatalogTool = {
   id: ToolId;
@@ -75,6 +76,16 @@ export const TOOLS: CatalogTool[] = [
     cta: "Compress a video",
     pages: COMPRESS_PAGES.map((p) => ({ href: `/${p.slug}`, label: p.nav })),
   },
+  {
+    id: "split",
+    name: "Video Splitter",
+    short: "Split",
+    href: `/${SPLIT_SLUG}`,
+    tagline: "Cut a video into parts",
+    body: "Split on a timeline with the pictures and sound, every N seconds or into equal parts, cut in the pauses. Lossless, or frame-exact.",
+    cta: "Split a video",
+    pages: SPLIT_PAGES.map((p) => ({ href: `/${p.slug}`, label: p.nav })),
+  },
 ];
 
 export const toolById = (id: ToolId) => TOOLS.find((t) => t.id === id)!;
@@ -89,6 +100,7 @@ export function toolOfSlug(slug: string): ToolId | null {
   if (CAPTION_PAGES.some((p) => p.slug === slug)) return "captions";
   if (TOOL_PAGES.some((p) => p.slug === slug)) return "reframe";
   if (COMPRESS_PAGES.some((p) => p.slug === slug)) return "compress";
+  if (SPLIT_PAGES.some((p) => p.slug === slug)) return "split";
   if (slug === "video-downloader" || PLATFORMS.some((p) => p.slug === slug)) return "download";
   return null;
 }

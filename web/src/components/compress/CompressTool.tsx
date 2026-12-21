@@ -67,7 +67,7 @@ type LinkSource = { kind: "link"; link: LinkHandoff };
 type ToolSource = { kind: "tool"; handoff: Exclude<CompressHandoff, { kind: "link" }>; meta: Meta | null; size: number | null };
 type SourceState = FileSource | LinkSource | ToolSource | null;
 
-const TOOL_NAMES = { reframe: "Smart Reframe", captions: "AI Captions", clip: "AI Clips" } as const;
+const TOOL_NAMES = { reframe: "Smart Reframe", captions: "AI Captions", clip: "AI Clips", split: "Video Splitter" } as const;
 
 function initialSettings(preset?: CompressPreset): CompressSettings {
   return {
@@ -294,7 +294,14 @@ export function CompressTool({ preset }: { preset?: CompressPreset }) {
           title = source.link.title;
         } else if (source?.kind === "tool") {
           const h = source.handoff;
-          src = h.kind === "reframe" ? { type: "reframe", id: h.job, aspect: h.aspect } : h.kind === "captions" ? { type: "captions", id: h.job } : { type: "clip", id: h.job, clip: h.clip };
+          src =
+            h.kind === "reframe"
+              ? { type: "reframe", id: h.job, aspect: h.aspect }
+              : h.kind === "captions"
+                ? { type: "captions", id: h.job }
+                : h.kind === "split"
+                  ? { type: "split", id: h.job, part: h.part }
+                  : { type: "clip", id: h.job, clip: h.clip };
           title = h.title;
         } else return;
         j = await createCompressJob(src, s, trim, title);

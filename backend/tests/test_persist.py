@@ -29,23 +29,25 @@ from app.main import app
 from app.reframe import api as rapi
 from app.reframe import jobs as rjobs
 from app.reframe import uploads
+from app.split import api as sapi
+from app.split import jobs as sjobs
 from tests.conftest import wait_for
 from tests.test_api import finished as reframe_finished
 from tests.test_api import upload
 from tests.test_captions_api import SPEECH, fake_words
 
-TOOLS = (rjobs, cjobs, pjobs, kjobs)
+TOOLS = (rjobs, cjobs, pjobs, kjobs, sjobs)
 
 
 @pytest.fixture
 def client(isolated, monkeypatch):
     monkeypatch.setattr(get_settings(), "persist_jobs", True)
-    for mod, name in ((cjobs, "captions"), (pjobs, "clips"), (kjobs, "compress")):
+    for mod, name in ((cjobs, "captions"), (pjobs, "clips"), (kjobs, "compress"), (sjobs, "split")):
         monkeypatch.setattr(mod, "JOBS_DIR", isolated / name)
     for mod in TOOLS:
         mod._jobs.clear()
         mod._waiting.clear()
-    for limits in (rapi._minute, rapi._daily, capi._minute, capi._window, kapi._minute, kapi._daily):
+    for limits in (rapi._minute, rapi._daily, capi._minute, capi._window, kapi._minute, kapi._daily, sapi._minute, sapi._daily):
         limits.clear()
 
     def transcribe(audio, language, prompt=None, cancelled=lambda: False, progress=lambda p: None,
@@ -210,6 +212,48 @@ def test_compress_result_and_interrupted_job_survive_restart(client, media):
     persist.closing = True
     r = client.post("/api/compress/jobs", json={"source": {"type": "upload", "id": uid}, "settings": {}})
     assert r.status_code == 503 and "updating" in r.json()["detail"]
+
+
+def split_settled(c: TestClient, jid: str) -> dict:
+    out: dict = {}
+
+    def done() -> bool:
+        nonlocal out
+        out = c.get(f"/api/split/jobs/{jid}").json()
+        return out["state"] not in sjobs.ACTIVE
+    wait_for(done, 240)
+    return out
+
+
+def test_split_project_parts_and_an_interrupted_split_survive_restart(client, media):
+    uid = upload(client, media["cuts"])
+    job = split_settled(client, client.post("/api/split/jobs", json={"source": {"type": "upload", "id": uid}}).json()["id"])
+    assert job["state"] == "ready", job["error"]
+    wait_for(lambda: client.get(f"/api/split/jobs/{job['id']}").json()["scenes"]["state"] == "done", 120)
+    analysis = client.get(f"/api/split/jobs/{job['id']}/analysis").json()
+    r = client.post(f"/api/split/jobs/{job['id']}/split", json={"segments": [{"start": 0, "end": 2, "name": "A"},
+                                                                          {"start": 2, "end": 6}]})
+    assert r.status_code == 200, r.text
+    job = split_settled(client, job["id"])
+    assert job["state"] == "done", job["error"]
+    before = client.get(job["parts"][0]["url"]).content
+
+    counts = restart()
+    assert counts["split"] == 1 and uploads.get(uid).used_by == 1
+    again = client.get(f"/api/split/jobs/{job['id']}").json()
+    assert again["parts"] == job["parts"] and again["segments"] == job["segments"]
+    assert client.get(again["parts"][0]["url"]).content == before
+    assert client.get(f"/api/split/jobs/{job['id']}/analysis").json() == analysis   # the editor's data too
+    assert client.get(again["filmstrip"]["url"]).status_code == 200
+
+    # Killed while splitting: the split runs again by itself after the restart, same parts.
+    live = sjobs.get(job["id"])
+    live.state, live.stage, live.task = "splitting", "Cutting part 1 of 2", "split"
+    sjobs.STORE.save(live)
+    restart()
+    job = split_settled(client, job["id"])
+    assert job["state"] == "done", job["error"]
+    assert [p["name"] for p in job["parts"]] == ["A", ""] and client.get(job["parts"][1]["url"]).status_code == 200
 
 
 def caption_settled(c: TestClient, jid: str) -> dict:

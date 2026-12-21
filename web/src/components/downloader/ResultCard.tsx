@@ -15,6 +15,7 @@ import {
   Music,
   RotateCcw,
   Shrink,
+  SquareSplitHorizontal,
   Subtitles,
   Video,
   VolumeX,
@@ -30,6 +31,7 @@ import { CLIPS_SLUG } from "@/lib/clipTools";
 import { compressHref } from "@/lib/compress";
 import { byId } from "@/lib/platforms";
 import { HANDOFF_KEY, type LinkHandoff, writeSession } from "@/lib/reframe";
+import { splitHref } from "@/lib/split";
 import { REFRAME_SLUG } from "@/lib/tools";
 import { PlatformBadge } from "../PlatformBadge";
 import { dlKey, type DownloadStatus, useDownloads } from "./useDownloads";
@@ -133,6 +135,7 @@ export function ResultCard({ data, onReset }: { data: Resolved; onReset: () => v
             <>
               <OptionGroups item={item} status={status} waitLeft={waitLeft[item.index] ?? 0} onStart={(o) => start(item, o)} />
               {item.options.some((o) => o.kind === "video") && <CompressLink data={data} item={item} />}
+              {item.options.some((o) => o.kind === "video") && (item.duration ?? 0) > 60 && <SplitLink data={data} item={item} />}
             </>
           )}
         </div>
@@ -169,6 +172,35 @@ function CompressLink({ data, item }: { data: Resolved; item: Item }) {
     >
       <Shrink className="size-4 text-emerald-600 dark:text-emerald-300" />
       Too big to send? <span className="underline underline-offset-2">Compress it for WhatsApp, Discord or email</span>
+    </button>
+  );
+}
+
+/** "Too long for a Status?": open the link in the splitter, already cut into 60-second parts. */
+function SplitLink({ data, item }: { data: Resolved; item: Item }) {
+  const router = useRouter();
+  function go() {
+    router.push(
+      splitHref({
+        kind: "link",
+        token: data.token,
+        index: item.index,
+        title: item.title || data.title,
+        thumbnail: item.thumbnail,
+        duration: item.duration,
+        width: item.width,
+        height: item.height,
+      }, "split-video-for-whatsapp-status"),
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={go}
+      className="mt-2 flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg"
+    >
+      <SquareSplitHorizontal className="size-4 text-sky-600 dark:text-sky-300" />
+      Too long for a Status? <span className="underline underline-offset-2">Split it into parts</span>
     </button>
   );
 }

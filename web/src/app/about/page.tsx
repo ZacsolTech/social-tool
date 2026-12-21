@@ -31,8 +31,8 @@ export default function Page() {
       </ul>
       <p>
         The tools hand off to each other. A downloaded video opens in AI Clips or Reframe with one click, a clip opens in the
-        caption editor with its words already there, and any finished video can be compressed for WhatsApp, Discord or email in one
-        tap. Coming next: splitting and merging clips.
+        caption editor with its words already there, any finished video can be compressed for WhatsApp, Discord or email in one
+        tap, and a long video can be split into Status-length parts on a timeline. Coming next: merging clips.
       </p>
       <h2>Built for every language</h2>
       <p>
