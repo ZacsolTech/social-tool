@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line bg-elev">
+    <footer className="mt-16 border-t border-line bg-elev">
       <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
         <div className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">

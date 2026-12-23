@@ -9,6 +9,12 @@ import {
   blockReason,
   cutRange,
   deleteSide,
+  movePart,
+  nextInSequence,
+  seqTimeOf,
+  sequence,
+  sourceAt,
+  ordered,
   fitTo,
   formatLength,
   formatTime,
@@ -23,6 +29,7 @@ import {
   partAt,
   push,
   redo,
+  sameCuts,
   removeCut,
   segments,
   setPart,
@@ -99,6 +106,42 @@ test("Q / W delete the piece before or after the playhead in one step", () => {
   assert.deepEqual(onCut.cuts.parts.map((p) => p.keep), [true, false, true]);
   assert.equal(deleteSide(EMPTY, 0, "before", 10), null);
   assert.equal(deleteSide(EMPTY, 10, "after", 10), null);
+});
+
+test("parts can be reordered; the request, splits and a restored split keep that order", () => {
+  const c = fromCuts([5, 10, 15], 20);
+  const moved = movePart(c, 20, 3, 0);                               // the last part first
+  assert.deepEqual(ordered(moved, 20).map((s) => s.index), [3, 0, 1, 2]);
+  assert.deepEqual(toRequest(moved, 20).map((s) => s.start), [15, 0, 5, 10]);
+  // Splitting a part keeps both halves where the part was in the order.
+  const split = addCut(moved, 2, 20)!;
+  assert.deepEqual(ordered(split, 20).map((s) => s.start), [15, 0, 2, 5, 10]);
+  // Deleted parts stay in the list but not in the request.
+  const del = setPart(moved, 0, { keep: false });
+  assert.deepEqual(toRequest(del, 20).map((s) => s.start), [15, 5, 10]);
+  // The server's segments come back in that order.
+  const back = fromSegments(toRequest(del, 20), 20);
+  assert.deepEqual(toRequest(back, 20).map((s) => s.start), [15, 5, 10]);
+  assert.equal(movePart(c, 20, 1, 1), c);                             // no move, same value (no undo step)
+  assert.ok(!sameCuts(c, moved));
+});
+
+test("the timeline and playback follow the chosen order", () => {
+  const c = movePart(fromCuts([5, 10, 15], 20), 20, 3, 0);           // 15-20 first, then 0-5, 5-10, 10-15
+  const seq = sequence(c, 20);
+  assert.deepEqual(seq.map((s) => [s.index, s.at]), [[3, 0], [0, 5], [1, 10], [2, 15]]);
+  assert.equal(seqTimeOf(seq, c, 17), 2);                            // 2 s into the first clip
+  assert.equal(seqTimeOf(seq, c, 1), 6);
+  assert.deepEqual(sourceAt(seq, 2), { index: 3, t: 17 });
+  assert.deepEqual(sourceAt(seq, 6), { index: 0, t: 1 });
+  assert.deepEqual(sourceAt(seq, 99), { index: 2, t: 15 });          // past the end: the end of the last clip
+  assert.equal(nextInSequence(seq, 3)!.index, 0);                    // after 15-20 comes 0-5
+  const del = setPart(c, 0, { keep: false });
+  assert.equal(nextInSequence(sequence(del, 20), 3)!.index, 1);      // deleted clips are skipped
+  assert.equal(nextInSequence(seq, 2), null);
+  // No reorder: the sequence is plain video time.
+  const plain = sequence(fromCuts([5], 20), 20);
+  assert.equal(seqTimeOf(plain, fromCuts([5], 20), 7), 7);
 });
 
 test("removing a cut merges its parts (kept if either was)", () => {
@@ -278,7 +321,7 @@ test("the main button says what will happen, and a split that can't run says why
   assert.equal(blockReason(c, D, o), null);
   assert.match(blockReason(EMPTY, D, o)!, /Add a cut first/);
   assert.equal(blockReason(EMPTY, D, { ...o, output: "join" }), null);
-  assert.match(blockReason(c, D, { ...o, preciseMaxSec: 30 })!, /Choose Fast/);
+  assert.match(blockReason(c, D, { ...o, preciseMaxSec: 30 })!, /split it in two goes/);
   assert.match(blockReason(c, D, { ...o, maxParts: 1 })!, /up to 1 at a time/);
   const none = setPart(setPart(setPart(c, 0, { keep: false }), 1, { keep: false }), 2, { keep: false });
   assert.match(blockReason(none, D, o)!, /Restore at least one/);

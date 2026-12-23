@@ -1,37 +1,29 @@
 "use client";
 
-/** The splitter editor's panels: Auto split, the list of parts, and the output options. */
+/** The splitter editor's panels: the list of parts and the output options (plus the landing pages' automatic cuts). */
 
 import clsx from "clsx";
-import { Check, ChevronDown, Info, Play, RotateCcw, Sparkles, Trash2, Wand2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { formatSize } from "@/lib/compressCore";
-import type { Filmstrip } from "@/lib/split";
+import { Check, GripVertical, Play, RotateCcw, Trash2 } from "lucide-react";
+import { useState } from "react";
 import {
   type Cuts,
   type Hints,
   type Segment,
-  type SplitMode,
   type SplitOutput,
-  estimateBytes,
   formatLength,
   formatTime,
   keptDuration,
-  segments,
+  ordered,
   splitAtScenes,
   splitEqual,
   splitEvery,
-  thumbIndex,
 } from "@/lib/splitCore";
 import { PART_COLORS } from "./colors";
 
-/* ------------------------------------------------------------------ auto split */
+/* ------------------------------------------------------------------ the landing pages' automatic cuts */
 
 export type AutoKind = "every" | "parts" | "scenes";
 export type AutoChoice = { kind: AutoKind; seconds: number; count: number };
-
-const SECONDS = [15, 30, 60, 90];
-const COUNTS = [2, 3, 4, 5, 10];
 
 export function autoCuts(a: AutoChoice, duration: number, hints: Hints, smart: boolean, fast: boolean, minPart: number): number[] {
   const o = { smart, fast, minPart };
@@ -40,267 +32,132 @@ export function autoCuts(a: AutoChoice, duration: number, hints: Hints, smart: b
   return splitAtScenes(duration, hints, o);
 }
 
-export function AutoSplit({
-  open,
-  onToggle,
-  choice,
-  setChoice,
-  smart,
-  setSmart,
-  duration,
-  hints,
-  fast,
-  minPart,
-  scenes,
-  hasCuts,
-  analysed,
-  onApply,
-}: {
-  open: boolean;
-  onToggle: (open: boolean) => void;
-  choice: AutoChoice;
-  setChoice: (a: AutoChoice) => void;
-  smart: boolean;
-  setSmart: (v: boolean) => void;
-  duration: number;
-  hints: Hints;
-  fast: boolean;
-  minPart: number;
-  scenes: { state: string; progress: number; max_sec: number } | null;
-  hasCuts: boolean;
-  analysed: boolean;
-  onApply: (cuts: number[]) => void;
-}) {
-  const [secText, setSecText] = useState(String(choice.seconds));
-  const [countText, setCountText] = useState(String(choice.count));
-  useEffect(() => setSecText(String(choice.seconds)), [choice.seconds]);
-  useEffect(() => setCountText(String(choice.count)), [choice.count]);
-
-  const preview = useMemo(() => autoCuts(choice, duration, hints, smart, fast, minPart), [choice, duration, hints, smart, fast, minPart]);
-  const parts = preview.length + 1;
-  const longest = useMemo(() => {
-    const e = [0, ...preview, duration];
-    return Math.max(...e.slice(1).map((t, i) => t - e[i]));
-  }, [preview, duration]);
-
-  const sceneState = scenes?.state ?? "none";
-  const sceneNote =
-    sceneState === "skipped"
-      ? `Scene detection works on videos up to ${Math.round((scenes?.max_sec ?? 1800) / 60)} minutes.`
-      : sceneState === "running" || sceneState === "queued"
-        ? `Looking for scene changes… ${Math.round((scenes?.progress ?? 0) * 100)}%`
-        : sceneState === "error"
-          ? "Scene changes couldn't be found in this video."
-          : sceneState === "done" && !hints.scenes?.length
-            ? "No scene changes found: it looks like one continuous shot."
-            : !analysed
-              ? "Scene changes are found once the video is prepared."
-              : null;
-  const canApply = choice.kind !== "scenes" || !!hints.scenes?.length;
-
-  return (
-    <details open={open} onToggle={(e) => onToggle((e.currentTarget as HTMLDetailsElement).open)} className="group rounded-2xl border border-line bg-bg">
-      <summary className="flex cursor-pointer items-center gap-2 px-4 py-3">
-        <Wand2 className="size-4 text-accent-ink" />
-        <span className="text-sm font-medium">Auto split</span>
-        <span className="hidden text-xs text-muted sm:inline">every N seconds, equal parts or at scene changes</span>
-        <ChevronDown className="ml-auto size-4 text-subtle transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="space-y-3 border-t border-line px-4 pb-4 pt-3">
-        <div role="radiogroup" aria-label="Split by" className="flex gap-1 rounded-xl bg-line/60 p-1">
-          {(
-            [
-              ["every", "Every N seconds"],
-              ["parts", "Equal parts"],
-              ["scenes", "Scene changes"],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={choice.kind === id}
-              onClick={() => setChoice({ ...choice, kind: id })}
-              className={clsx("flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors sm:text-sm", choice.kind === id ? "bg-elev text-fg shadow-card" : "text-muted hover:text-fg")}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {choice.kind === "every" && (
-          <div className="flex flex-wrap items-center gap-2">
-            {SECONDS.map((s) => (
-              <Chip key={s} active={choice.seconds === s} onClick={() => setChoice({ ...choice, seconds: s })}>
-                {s} s
-              </Chip>
-            ))}
-            <label className="flex items-center gap-1.5 text-sm text-muted">
-              or
-              <input
-                aria-label="Seconds per part"
-                inputMode="decimal"
-                value={secText}
-                onChange={(e) => setSecText(e.target.value)}
-                onBlur={() => {
-                  const n = Number(secText.replace(",", "."));
-                  if (n >= 1 && n <= 36_000) setChoice({ ...choice, seconds: Math.round(n * 10) / 10 });
-                  else setSecText(String(choice.seconds));
-                }}
-                className="w-16 rounded-lg border border-line-strong bg-elev px-2 py-1 text-center font-mono text-sm text-fg outline-none focus:border-accent"
-              />
-              s
-            </label>
-          </div>
-        )}
-        {choice.kind === "parts" && (
-          <div className="flex flex-wrap items-center gap-2">
-            {COUNTS.map((n) => (
-              <Chip key={n} active={choice.count === n} onClick={() => setChoice({ ...choice, count: n })}>
-                {n}
-              </Chip>
-            ))}
-            <label className="flex items-center gap-1.5 text-sm text-muted">
-              or
-              <input
-                aria-label="Number of parts"
-                inputMode="numeric"
-                value={countText}
-                onChange={(e) => setCountText(e.target.value)}
-                onBlur={() => {
-                  const n = Math.round(Number(countText));
-                  if (n >= 2 && n <= 100) setChoice({ ...choice, count: n });
-                  else setCountText(String(choice.count));
-                }}
-                className="w-16 rounded-lg border border-line-strong bg-elev px-2 py-1 text-center font-mono text-sm text-fg outline-none focus:border-accent"
-              />
-              parts
-            </label>
-          </div>
-        )}
-        {choice.kind === "scenes" && (
-          <p className="text-sm text-muted">
-            {sceneNote ?? `${hints.scenes?.length ?? 0} scene change${hints.scenes?.length === 1 ? "" : "s"} found: a cut at each one (at least 1 s apart).`}
-          </p>
-        )}
-
-        <label className="flex cursor-pointer items-start gap-2.5">
-          <input type="checkbox" checked={smart} onChange={(e) => setSmart(e.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
-          <span className="text-sm">
-            <span className="inline-flex items-center gap-1 font-medium">
-              <Sparkles className="size-3.5 text-accent-ink" /> Smart cut points
-            </span>
-            <span className="block text-xs text-muted">
-              {analysed
-                ? hints.pauses.length
-                  ? "Each cut moves to the nearest pause or scene change, so nobody is cut off mid-word."
-                  : "No pauses found in the sound: cuts stay on the second."
-                : "Cuts move into the pauses as soon as we've listened to the video."}
-            </span>
-          </span>
-        </label>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={!canApply}
-            onClick={() => onApply(preview)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition-opacity disabled:opacity-40"
-          >
-            <Wand2 className="size-4" /> Split into {parts} part{parts === 1 ? "" : "s"}
-          </button>
-          {canApply && parts > 1 && <span className="text-xs text-muted">longest {formatLength(longest)}</span>}
-          {hasCuts && <span className="text-xs text-subtle">Replaces your cuts (Ctrl+Z undoes it)</span>}
-        </div>
-      </div>
-    </details>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={clsx(
-        "rounded-lg border px-3 py-1 text-sm font-medium transition-colors",
-        active ? "border-accent bg-accent-soft text-accent-ink" : "border-line-strong text-muted hover:border-fg hover:text-fg",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 /* ------------------------------------------------------------------ parts */
 
+type RowDrag = { index: number; from: number; over: number; dy: number; startY: number; rowH: number };
+
+/** The parts in output order (the order of the files, or of the join). Drag a row by its handle to reorder it
+ * (mouse or touch), or focus the handle and press ↑ / ↓. */
 export function PartsList({
   cuts,
   duration,
   current,
-  filmstrip,
-  sourceBytes,
   locked,
   onSeek,
   onPlay,
   onRename,
   onToggleKeep,
+  onMove,
 }: {
   cuts: Cuts;
   duration: number;
   current: number;
-  filmstrip: Filmstrip | null;
-  sourceBytes: number | null;
   locked: boolean;
   onSeek: (s: Segment) => void;
   onPlay: (s: Segment) => void;
   onRename: (i: number, name: string) => void;
   onToggleKeep: (i: number) => void;
+  onMove: (index: number, to: number) => void;
 }) {
-  const segs = segments(cuts, duration);
+  const list = ordered(cuts, duration);
+  const deleted = list.filter((s) => !s.keep).length;
+  const [drag, setDrag] = useState<RowDrag | null>(null);
+
+  function down(e: React.PointerEvent, s: Segment, pos: number) {
+    if (e.button !== 0 || locked) return;
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const row = (e.currentTarget as HTMLElement).closest("li")!;
+    setDrag({ index: s.index, from: pos, over: pos, dy: 0, startY: e.clientY, rowH: row.offsetHeight + 4 });
+  }
+  function move(e: React.PointerEvent) {
+    if (!drag) return;
+    const dy = e.clientY - drag.startY;
+    const over = Math.max(0, Math.min(list.length - 1, drag.from + Math.round(dy / drag.rowH)));
+    setDrag({ ...drag, dy, over });
+  }
+  function up() {
+    if (drag && drag.over !== drag.from) onMove(drag.index, drag.over);
+    setDrag(null);
+  }
+  /** How far a row slides out of the way of the one being dragged. */
+  const shift = (pos: number) => {
+    if (!drag || pos === drag.from) return 0;
+    if (drag.from < drag.over && pos > drag.from && pos <= drag.over) return -drag.rowH;
+    if (drag.from > drag.over && pos < drag.from && pos >= drag.over) return drag.rowH;
+    return 0;
+  };
+
   return (
     <div>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-medium">
-          Parts <span className="text-muted">({segs.filter((s) => s.keep).length} kept{segs.some((s) => !s.keep) ? `, ${segs.filter((s) => !s.keep).length} deleted` : ""})</span>
-        </h3>
-        <span className="hidden text-xs text-subtle sm:inline">Each part becomes its own video</span>
-      </div>
-      <ol className="max-h-[22rem] space-y-1.5 overflow-y-auto pr-1 [scrollbar-width:thin]" data-testid="parts">
-        {segs.map((s) => {
+      <h3 className="mb-2 flex items-baseline justify-between gap-2">
+        <span className={SECTION}>
+          Parts <span className="font-normal normal-case tracking-normal">· {list.length - deleted} kept{deleted ? `, ${deleted} deleted` : ""}</span>
+        </span>
+        <span className="text-xs tabular-nums text-muted" title="Length of the kept parts">
+          {formatLength(keptDuration(cuts, duration))}
+        </span>
+      </h3>
+      {list.length > 1 && <p className="mb-2 -mt-1 text-[11px] text-subtle">Drag a part to change the order.</p>}
+      <ol className="space-y-1" data-testid="parts">
+        {list.map((s, pos) => {
           const c = PART_COLORS[s.index % PART_COLORS.length];
-          const est = estimateBytes(s.end - s.start, duration, sourceBytes);
+          const dragging = drag?.index === s.index;
           return (
             <li
               key={`${s.index}-${s.start}`}
               data-testid="part-row"
+              data-index={s.index}
               aria-current={current === s.index ? "true" : undefined}
-              onClick={() => onSeek(s)}
+              onClick={() => !drag && onSeek(s)}
+              style={{ transform: `translateY(${dragging ? drag!.dy : shift(pos)}px)` }}
               className={clsx(
-                "flex cursor-pointer items-center gap-2.5 rounded-xl border p-1.5 pr-2 transition-colors",
-                current === s.index ? "border-fg/40 bg-elev" : "border-line bg-bg hover:border-line-strong",
-                !s.keep && "opacity-60",
+                "relative flex cursor-pointer items-center gap-1.5 rounded-lg border px-1 py-1 pr-1.5",
+                dragging ? "z-10 border-accent bg-elev shadow-lg" : "transition-transform duration-150",
+                !dragging && (current === s.index ? "border-fg/40 bg-elev" : "border-line bg-bg hover:border-line-strong"),
+                !s.keep && !dragging && "opacity-60",
               )}
             >
-              <span className={clsx("grid h-9 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold text-white", s.keep ? c.chip : "bg-subtle")}>{s.index + 1}</span>
-              <Thumb filmstrip={filmstrip} t={(s.start + s.end) / 2} removed={!s.keep} />
-              <div className="min-w-0 flex-1">
-                <input
-                  aria-label={`Name of part ${s.index + 1}`}
-                  value={s.name}
-                  placeholder={`Part ${s.index + 1}`}
-                  maxLength={80}
+              {list.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={`Move part ${s.index + 1}`}
+                  title="Drag to reorder (or ↑ ↓)"
                   disabled={locked}
                   onClick={(e) => e.stopPropagation()}
-                  onChange={(e) => onRename(s.index, e.target.value)}
-                  className={clsx("w-full truncate rounded-md bg-transparent px-1 py-0.5 text-sm font-medium outline-none placeholder:text-fg/60 focus:bg-raised", !s.keep && "line-through")}
-                />
-                <p className="truncate px-1 font-mono text-[11px] text-muted">
-                  {formatTime(s.start)} – {formatTime(s.end)} · <span className="font-sans">{formatLength(s.end - s.start)}</span>
-                  {est && s.keep ? <span className="font-sans text-subtle"> · ≈ {formatSize(est)}</span> : null}
-                </p>
-              </div>
+                  onPointerDown={(e) => down(e, s, pos)}
+                  onPointerMove={move}
+                  onPointerUp={up}
+                  onPointerCancel={() => setDrag(null)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onMove(s.index, pos + (e.key === "ArrowUp" ? -1 : 1));
+                  }}
+                  data-testid="part-handle"
+                  className="grid h-7 w-5 shrink-0 cursor-grab touch-none place-items-center rounded text-subtle hover:text-fg active:cursor-grabbing"
+                >
+                  <GripVertical className="size-4" />
+                </button>
+              )}
+              <span className={clsx("grid size-6 shrink-0 place-items-center rounded text-[11px] font-semibold text-white", s.keep ? c.chip : "bg-subtle")}>{s.index + 1}</span>
+              <input
+                aria-label={`Name of part ${s.index + 1}`}
+                value={s.name}
+                placeholder={`Part ${s.index + 1}`}
+                maxLength={80}
+                disabled={locked}
+                onClick={(e) => e.stopPropagation()}
+                onChange={(e) => onRename(s.index, e.target.value)}
+                className={clsx("min-w-0 flex-1 truncate rounded bg-transparent px-1 py-0.5 text-sm outline-none placeholder:text-fg/70 focus:bg-raised", !s.keep && "line-through")}
+              />
+              <span className="shrink-0 font-mono text-[11px] text-muted">
+                <span className="hidden sm:inline">
+                  {formatTime(s.start)} – {formatTime(s.end)} ·{" "}
+                </span>
+                <span className="font-sans">{formatLength(s.end - s.start)}</span>
+              </span>
               <button
                 type="button"
                 aria-label={`Play part ${s.index + 1}`}
@@ -309,27 +166,26 @@ export function PartsList({
                   e.stopPropagation();
                   onPlay(s);
                 }}
-                className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line hover:text-fg"
+                className="grid size-7 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-line hover:text-fg"
               >
-                <Play className="size-4" />
+                <Play className="size-3.5" />
               </button>
               <button
                 type="button"
                 disabled={locked}
                 aria-pressed={!s.keep}
+                aria-label={s.keep ? "Delete" : "Restore"}
                 title={s.keep ? "Delete this part" : "Restore this part"}
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleKeep(s.index);
                 }}
                 className={clsx(
-                  "inline-flex shrink-0 items-center gap-1 rounded-lg border p-2 text-xs font-medium transition-colors disabled:opacity-50 sm:px-2 sm:py-1",
-                  s.keep ? "border-line-strong text-muted hover:border-danger hover:text-danger" : "border-ok/50 text-ok hover:bg-ok/10",
+                  "grid size-7 shrink-0 place-items-center rounded-md transition-colors disabled:opacity-50",
+                  s.keep ? "text-muted hover:bg-danger/10 hover:text-danger" : "text-ok hover:bg-ok/10",
                 )}
               >
                 {s.keep ? <Trash2 className="size-3.5" /> : <RotateCcw className="size-3.5" />}
-                {/* icon only on phones, so the part's times fit */}
-                <span className="sr-only sm:not-sr-only">{s.keep ? "Delete" : "Restore"}</span>
               </button>
             </li>
           );
@@ -339,96 +195,27 @@ export function PartsList({
   );
 }
 
-function Thumb({ filmstrip, t, removed }: { filmstrip: Filmstrip | null; t: number; removed: boolean }) {
-  const H = 36;
-  if (!filmstrip) return <span className="hidden h-9 w-16 shrink-0 rounded-md bg-line sm:block" />;
-  const w = Math.min(64, (H * filmstrip.tile_w) / filmstrip.tile_h);
-  const scale = H / filmstrip.tile_h;
-  const idx = thumbIndex(t, filmstrip.interval, filmstrip.count);
-  return (
-    <span className="relative hidden h-9 w-16 shrink-0 justify-center overflow-hidden rounded-md bg-black sm:flex">
-      <span
-        className={clsx("h-full", removed && "grayscale")}
-        style={{
-          width: w,
-          backgroundImage: `url(${filmstrip.url})`,
-          backgroundSize: `${filmstrip.cols * filmstrip.tile_w * scale}px ${filmstrip.rows * H}px`,
-          backgroundPosition: `-${(idx % filmstrip.cols) * filmstrip.tile_w * scale + (filmstrip.tile_w * scale - w) / 2}px -${Math.floor(idx / filmstrip.cols) * H}px`,
-        }}
-      />
-    </span>
-  );
-}
-
 /* ------------------------------------------------------------------ output */
 
-export function OutputOptions({
-  output,
-  setOutput,
-  mode,
-  setMode,
-  fastOk,
-  fastKnown,
-  keySpacing,
-  cuts,
-  duration,
-  locked,
-}: {
-  output: SplitOutput;
-  setOutput: (o: SplitOutput) => void;
-  mode: SplitMode;
-  setMode: (m: SplitMode) => void;
-  fastOk: boolean;
-  fastKnown: boolean;
-  keySpacing: number | null;
-  cuts: Cuts;
-  duration: number;
-  locked: boolean;
-}) {
-  const segs = segments(cuts, duration);
-  const kept = segs.filter((s) => s.keep);
-  const removed = segs.length - kept.length;
-  const keptLen = keptDuration(cuts, duration);
+export function OutputOptions({ output, setOutput, locked }: { output: SplitOutput; setOutput: (o: SplitOutput) => void; locked: boolean }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="sm:max-w-md">
       <Choice
         label="You get"
         value={output}
         onChange={(v) => setOutput(v as SplitOutput)}
         disabled={locked}
         options={[
-          { id: "separate", title: "Separate videos", hint: kept.length > 1 ? `${kept.length} files, or all in a ZIP` : "One file per part" },
-          { id: "join", title: "One video", hint: "The kept parts, joined" },
+          { id: "separate", title: "Separate videos", hint: "One file per part" },
+          { id: "join", title: "One video", hint: "Kept parts joined" },
         ]}
       />
-      <Choice
-        label="Cutting"
-        value={mode}
-        onChange={(v) => setMode(v as SplitMode)}
-        disabled={locked}
-        options={[
-          { id: "precise", title: "Precise", hint: "Exact frame · re-encoded" },
-          {
-            id: "fast",
-            title: "Fast",
-            hint: fastKnown && !fastOk ? "Not for this video's format" : "Lossless · cuts on keyframes",
-            disabled: fastKnown && !fastOk,
-          },
-        ]}
-      />
-      <p className="flex items-start gap-1.5 text-xs text-muted sm:col-span-2">
-        <Info className="mt-0.5 size-3.5 shrink-0" />
-        <span>
-          {mode === "fast"
-            ? `Fast copies the original video bit for bit, in seconds. A lossless cut can only land on a keyframe${keySpacing ? ` (about every ${keySpacing < 10 ? keySpacing.toFixed(1) : Math.round(keySpacing)} s in this video)` : ""}, so the cuts sit there.`
-            : "Precise cuts on the exact frame and re-encodes each part at a quality that looks the same as the original."}{" "}
-          {kept.length} part{kept.length === 1 ? "" : "s"} kept · {formatLength(keptLen)}
-          {removed ? ` · ${removed} deleted (${formatLength(duration - keptLen)})` : ""}.
-        </span>
-      </p>
     </div>
   );
 }
+
+/** The side panel's section labels. */
+const SECTION = "text-[11px] font-semibold uppercase tracking-[0.08em] text-subtle";
 
 function Choice({
   label,
@@ -445,7 +232,7 @@ function Choice({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium text-subtle">{label}</p>
+      <p className={clsx(SECTION, "mb-2")}>{label}</p>
       <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-1.5">
         {options.map((o) => (
           <button
@@ -456,8 +243,8 @@ function Choice({
             disabled={disabled || o.disabled}
             onClick={() => onChange(o.id)}
             className={clsx(
-              "flex min-h-[3.5rem] flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-              value === o.id ? "border-accent bg-accent-soft/60 ring-1 ring-accent" : "border-line bg-bg hover:border-line-strong",
+              "flex flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+              value === o.id ? "border-accent bg-accent-soft/60 ring-1 ring-accent" : "border-line-strong/70 bg-elev hover:border-fg/30",
             )}
           >
             <span className="flex w-full items-center justify-between gap-1 text-sm font-medium">

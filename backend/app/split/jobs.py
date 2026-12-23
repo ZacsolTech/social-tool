@@ -300,7 +300,7 @@ def request_split(job: Job, segments: list[Segment], mode: str, output: str) -> 
     join = output == "join"
     if join:
         name = segments[0].name if len(segments) == 1 else ""
-        parts = [Part(index=1, name=name, start=segments[0].start, end=segments[-1].end,
+        parts = [Part(index=1, name=name, start=min(g.start for g in segments), end=max(g.end for g in segments),
                       duration=sum(g.duration for g in segments), file_name=_file_name(job, 1, name, True))]
     else:
         parts = [Part(index=i + 1, name=g.name, start=g.start, end=g.end, duration=g.duration,
@@ -318,19 +318,18 @@ def request_split(job: Job, segments: list[Segment], mode: str, output: str) -> 
 
 
 def _snap_fast(segments: list[Segment], keyframes: list[float], join: bool) -> list[Segment]:
-    """Lossless parts start on keyframes. In a join, a part that now starts earlier trims the one before it, so
-    nothing plays twice."""
+    """Lossless parts start on keyframes. In a join, a part that now starts earlier trims the part it reaches
+    into (whatever their order in the list), so nothing plays twice; a part trimmed to nothing is dropped."""
+    starts = [cut.snap_start(g.start, keyframes) for g in segments]
     out: list[Segment] = []
-    for g in segments:
-        start = cut.snap_start(g.start, keyframes)
-        if join and out and start < out[-1].end:
-            prev = out[-1]
-            if start - prev.start < 0.1:              # the previous part would vanish: merge the two
-                out[-1] = Segment(prev.start, g.end, prev.name)
-                continue
-            out[-1] = Segment(prev.start, start, prev.name)
-        if g.end - start >= 0.1:
-            out.append(Segment(start, g.end, g.name))
+    for i, g in enumerate(segments):
+        end = g.end
+        if join:
+            for j, s in enumerate(starts):
+                if j != i and starts[i] < s < end:
+                    end = s
+        if end - starts[i] >= 0.1:
+            out.append(Segment(starts[i], end, g.name))
     return out or segments
 
 

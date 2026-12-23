@@ -9,7 +9,7 @@
 
 5. **Video Compressor**: upload a video, paste a link, or hand over a result from another tool → pick where it's going (WhatsApp 16 MB, Discord 10 MB, email 15 MB, Instagram, TikTok, YouTube, X, Facebook, LinkedIn, website) or any size / quality → see the estimated size first → a smaller MP4 that's guaranteed under the limit, with before/after compare, download and share-to-app.
 
-6. **Video Splitter**: upload a video or paste a link → it opens in an editor at once (you can cut while it uploads) with a timeline of pictures, the waveform with the pauses shaded and the scene changes marked → split with S at the playhead, drag cuts, auto split every N seconds / into equal parts / at scene changes with cuts moved into the pauses, name, remove or keep parts, undo everything → separate MP4s (and a ZIP) or the kept parts joined into one video, Precise (frame-exact) or Fast (lossless, on keyframes).
+6. **Video Splitter**: upload a video or paste a link → it opens in an editor at once (you can cut while it uploads): a timeline of clips with their pictures and sound → S splits at the playhead, click a clip and press Delete to drop it, Q / W delete before / after the playhead, drag cuts (they snap to pauses), undo everything; playback skips deleted clips → separate MP4s (and a ZIP) or the kept parts joined into one video, Precise (frame-exact) or Fast (lossless, on keyframes). The WhatsApp / Stories / equal-parts pages open the video already cut (60 s or 3 parts, cuts in the pauses).
 
 ## Stack (Nov 2026)
 

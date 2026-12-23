@@ -5,7 +5,9 @@
  *   parts = [{..}, {..}, {..}]  (always cuts.length + 1: name, keep)
  * Every edit returns a new value, so undo/redo is a stack of them. */
 
-export type PartMeta = { name: string; keep: boolean };
+/** `rank`: the part's place in the output (files, or a join) once the parts have been reordered; until then the
+ * output is in time order. Both halves of a split part share its rank, so they stay together. */
+export type PartMeta = { name: string; keep: boolean; rank?: number };
 export type Cuts = { cuts: number[]; parts: PartMeta[] };
 export type Segment = { index: number; start: number; end: number; name: string; keep: boolean };
 export type Pause = [number, number];
@@ -40,7 +42,8 @@ export function addCut(c: Cuts, t: number, duration: number, minPart = MIN_PART)
   const i = partAt(c, t);
   const cuts = [...c.cuts.slice(0, i), t, ...c.cuts.slice(i)];
   const p = c.parts[i];
-  const parts = [...c.parts.slice(0, i), p, { name: "", keep: p.keep }, ...c.parts.slice(i + 1)];
+  const half: PartMeta = p.rank === undefined ? { name: "", keep: p.keep } : { name: "", keep: p.keep, rank: p.rank };
+  const parts = [...c.parts.slice(0, i), p, half, ...c.parts.slice(i + 1)];
   return { cuts, parts };
 }
 
@@ -50,6 +53,7 @@ export function removeCut(c: Cuts, i: number): Cuts {
   const a = c.parts[i];
   const b = c.parts[i + 1];
   const merged: PartMeta = { name: a.name || b.name, keep: a.keep || b.keep };
+  if (a.rank !== undefined) merged.rank = a.rank;
   return { cuts: c.cuts.filter((_, k) => k !== i), parts: [...c.parts.slice(0, i), merged, ...c.parts.slice(i + 2)] };
 }
 
@@ -122,9 +126,68 @@ export function keptDuration(c: Cuts, duration: number): number {
   return keptSegments(c, duration).reduce((a, s) => a + s.end - s.start, 0);
 }
 
-/** The API request: kept parts only, in order. */
+/** Every part in output order: by rank (after a reorder), then by time. */
+export function ordered(c: Cuts, duration: number): Segment[] {
+  const segs = segments(c, duration);
+  return [...segs].sort((a, b) => (c.parts[a.index].rank ?? a.index) - (c.parts[b.index].rank ?? b.index) || a.start - b.start);
+}
+
+/** The edit as one sequence, the way the timeline shows it and playback runs: every part (deleted ones too) in
+ * output order, each with `at`, where it starts on the sequence. Without a reorder this is plain video time. */
+export type SeqClip = Segment & { at: number };
+
+export function sequence(c: Cuts, duration: number): SeqClip[] {
+  let at = 0;
+  return ordered(c, duration).map((s) => {
+    const clip = { ...s, at };
+    at += s.end - s.start;
+    return clip;
+  });
+}
+
+/** Video time -> where it is on the sequence. */
+export function seqTimeOf(seq: SeqClip[], c: Cuts, t: number): number {
+  const i = partAt(c, t);
+  const s = seq.find((x) => x.index === i);
+  return s ? s.at + (t - s.start) : t;
+}
+
+/** A point on the sequence -> the part there and the video time it shows. */
+export function sourceAt(seq: SeqClip[], x: number): { index: number; t: number } {
+  let s = seq[seq.length - 1];
+  for (const clip of seq) {
+    if (x < clip.at + (clip.end - clip.start)) {
+      s = clip;
+      break;
+    }
+  }
+  return { index: s.index, t: Math.max(s.start, Math.min(s.end, s.start + (x - s.at))) };
+}
+
+/** The next part to play after part `index` in the sequence, skipping deleted ones; null at the end. */
+export function nextInSequence(seq: SeqClip[], index: number): SeqClip | null {
+  const pos = seq.findIndex((s) => s.index === index);
+  return seq.slice(pos + 1).find((s) => s.keep) ?? null;
+}
+
+/** Move part `index` to position `to` of the output order. Every part gets a rank, so the order sticks. */
+export function movePart(c: Cuts, duration: number, index: number, to: number): Cuts {
+  const order = ordered(c, duration).map((s) => s.index);
+  const from = order.indexOf(index);
+  if (from < 0) return c;
+  const dest = Math.max(0, Math.min(order.length - 1, to));
+  if (dest === from) return c;
+  order.splice(from, 1);
+  order.splice(dest, 0, index);
+  const rank = new Map(order.map((i, pos) => [i, pos]));
+  return { ...c, parts: c.parts.map((p, i) => ({ ...p, rank: rank.get(i)! })) };
+}
+
+/** The API request: kept parts only, in output order. */
 export function toRequest(c: Cuts, duration: number): { start: number; end: number; name: string }[] {
-  return keptSegments(c, duration).map((s) => ({ start: round3(s.start), end: round3(s.end), name: s.name.trim() }));
+  return ordered(c, duration)
+    .filter((s) => s.keep)
+    .map((s) => ({ start: round3(s.start), end: round3(s.end), name: s.name.trim() }));
 }
 
 /** Clamp a saved model to a (possibly slightly different) duration, dropping cuts that no longer fit. */
@@ -141,12 +204,21 @@ export function fitTo(c: Cuts, duration: number, minPart = MIN_PART): Cuts {
 export function fromSegments(segs: { start: number; end: number; name: string }[], duration: number, minPart = MIN_PART): Cuts {
   if (!segs.length) return EMPTY;
   const c = fromCuts(segs.flatMap((s) => [s.start, s.end]), duration, minPart);
+  // Sent in another order than time: give every part a rank so the editor shows (and keeps) that order.
+  const reordered = segs.some((s, i) => i > 0 && s.start < segs[i - 1].start);
+  let last = -0.5;
   return {
     cuts: c.cuts,
     parts: segments(c, duration).map((p) => {
       const mid = (p.start + p.end) / 2;
-      const seg = segs.find((s) => mid > s.start && mid < s.end);
-      return { name: seg && Math.abs(seg.start - p.start) < 0.01 ? seg.name : "", keep: !!seg };
+      const at = segs.findIndex((s) => mid > s.start && mid < s.end);
+      const seg = segs[at];
+      const meta: PartMeta = { name: seg && Math.abs(seg.start - p.start) < 0.01 ? seg.name : "", keep: !!seg };
+      if (reordered) {
+        meta.rank = seg ? at : last + 0.5;
+        if (seg) last = at;
+      }
+      return meta;
     }),
   };
 }
@@ -177,7 +249,7 @@ export function sameCuts(a: Cuts, b: Cuts): boolean {
   return (
     a.cuts.length === b.cuts.length &&
     a.cuts.every((x, i) => Math.abs(x - b.cuts[i]) < 1e-4) &&
-    a.parts.every((p, i) => p.name === b.parts[i].name && p.keep === b.parts[i].keep)
+    a.parts.every((p, i) => p.name === b.parts[i].name && p.keep === b.parts[i].keep && p.rank === b.parts[i].rank)
   );
 }
 
@@ -413,7 +485,7 @@ export function blockReason(c: Cuts, duration: number, o: { output: SplitOutput;
   if (!kept.length) return "Every part is deleted. Restore at least one.";
   if (o.output === "separate" && kept.length > o.maxParts) return `That's ${kept.length} parts. Please make up to ${o.maxParts} at a time.`;
   if (o.mode === "precise" && keptDuration(c, duration) > o.preciseMaxSec + 1)
-    return `Precise cuts can make up to ${formatLength(o.preciseMaxSec)} of video at a time. Choose Fast, or keep fewer parts.`;
+    return `Precise cuts can make up to ${formatLength(o.preciseMaxSec)} of this video at a time. Keep fewer parts, or split it in two goes.`;
   if (o.output === "separate" && kept.length === 1 && c.cuts.length === 0) return "Add a cut first: press S or use Auto split.";
   return null;
 }

@@ -3,13 +3,14 @@
 /** The splitter's timeline, laid out like a video editor's: a ruler you scrub on, the video as clips (pictures with
  * the sound under them) with a gap at every cut, the selected clip outlined, deleted clips greyed out. Drag a cut's
  * edge to move it (it snaps to pauses and the playhead, or to keyframes in Fast mode), double-click to cut, zoom
- * with the slider, + / - or Ctrl+wheel. */
+ * with the slider, + / - or Ctrl+wheel. Clips sit in the order the parts come out (reorder them in the parts list), so
+ * the timeline reads like the finished video; a cut handle shows only between clips that are still side by side. */
 
 import clsx from "clsx";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Filmstrip } from "@/lib/split";
-import { type Cuts, type Pause, type Segment, formatTime, nearestKeyframe, pauseMid, segments, snapTime, thumbIndex, tickStep } from "@/lib/splitCore";
+import { type Cuts, type Pause, type SeqClip, formatTime, nearestKeyframe, pauseMid, seqTimeOf, sequence, snapTime, sourceAt, thumbIndex, tickStep } from "@/lib/splitCore";
 import { PART_COLORS } from "./colors";
 
 const RULER_H = 24;
@@ -75,6 +76,9 @@ export function Timeline(p: TimelineProps) {
   const innerW = viewW * z;
   const pxPerSec = innerW / Math.max(0.001, duration);
   const x = (t: number) => (Math.max(0, Math.min(duration, t)) / duration) * innerW;
+  // Positions on the timeline are sequence time (the parts in output order); the video's own time maps onto it.
+  const seq = useMemo(() => sequence(p.cuts, duration), [p.cuts, duration]);
+  const head = seqTimeOf(seq, p.cuts, p.time);
 
   // Keep the point under the cursor (or the playhead) still while zooming.
   const zoomTo = useCallback(
@@ -82,12 +86,12 @@ export function Timeline(p: TimelineProps) {
       const el = scroller.current;
       if (!el || !viewW) return;
       const nz = Math.max(1, Math.min(maxZoom, next));
-      const ax = anchorX ?? Math.max(0, Math.min(el.clientWidth, (p.time / duration) * innerW - el.scrollLeft));
+      const ax = anchorX ?? Math.max(0, Math.min(el.clientWidth, (head / duration) * innerW - el.scrollLeft));
       const t = ((el.scrollLeft + ax) / innerW) * duration;
       pendingScroll.current = (t / duration) * viewW * nz - ax;
       setZoom(nz);
     },
-    [maxZoom, viewW, innerW, duration, p.time],
+    [maxZoom, viewW, innerW, duration, head],
   );
   useLayoutEffect(() => {
     if (pendingScroll.current != null && scroller.current) {
@@ -126,19 +130,17 @@ export function Timeline(p: TimelineProps) {
   useEffect(() => {
     const el = scroller.current;
     if (!el || drag || z <= 1) return;
-    const px = x(p.time);
+    const px = x(head);
     if (px < el.scrollLeft || px > el.scrollLeft + el.clientWidth - 24) el.scrollLeft = Math.max(0, px - el.clientWidth * 0.15);
-  }, [p.time, drag, z, innerW]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [head, drag, z, innerW]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const timeAt = (clientX: number) => {
+  /** Sequence time under the pointer. */
+  const seqAt = (clientX: number) => {
     const r = inner.current!.getBoundingClientRect();
     return Math.max(0, Math.min(duration, ((clientX - r.left) / r.width) * duration));
   };
-  const partIndexAt = (t: number) => {
-    let i = 0;
-    while (i < p.cuts.cuts.length && t >= p.cuts.cuts[i]) i++;
-    return i;
-  };
+  /** The part and video time under the pointer. */
+  const at = (clientX: number) => sourceAt(seq, seqAt(clientX));
 
   const pauseMids = useMemo(() => p.pauses.map(pauseMid), [p.pauses]);
   function snapCut(t: number, free: boolean): { t: number; snapped: Snap } {
@@ -155,17 +157,16 @@ export function Timeline(p: TimelineProps) {
   function onTrackDown(e: React.PointerEvent) {
     if (e.button !== 0) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    const t = timeAt(e.clientX);
+    const { index, t } = at(e.clientX);
     const onRuler = e.clientY - inner.current!.getBoundingClientRect().top < RULER_H;
-    if (!onRuler) p.onSelect(partIndexAt(t));
+    if (!onRuler) p.onSelect(index);
     p.onSeek(t);
     p.onScrub(true);
     setDrag({ kind: "scrub" });
   }
   function onTrackMove(e: React.PointerEvent) {
-    const t = timeAt(e.clientX);
-    if (drag?.kind === "scrub") p.onSeek(t);
-    else if (e.pointerType === "mouse") setHover(t);
+    if (drag?.kind === "scrub") p.onSeek(at(e.clientX).t);
+    else if (e.pointerType === "mouse") setHover(seqAt(e.clientX));
   }
   function onTrackUp() {
     if (drag?.kind === "scrub") p.onScrub(false);
@@ -184,7 +185,10 @@ export function Timeline(p: TimelineProps) {
   function onCutMove(e: React.PointerEvent, i: number) {
     if (drag?.kind !== "cut" || drag.index !== i) return;
     e.stopPropagation();
-    const s = snapCut(timeAt(e.clientX), e.altKey);
+    // The cut is the end of part i: pointer -> video time through that clip's place on the timeline.
+    const a = seq.find((c) => c.index === i);
+    if (!a) return;
+    const s = snapCut(a.start + (seqAt(e.clientX) - a.at), e.altKey);
     setDrag({ ...drag, t: s.t, snapped: s.snapped });
     p.onMoveCut(i, s.t, false);
   }
@@ -224,7 +228,12 @@ export function Timeline(p: TimelineProps) {
   }, [step, duration]);
   const minor = step / (step >= 1 ? 5 : 2);
 
-  const segs = segments(p.cuts, duration);
+  // A cut handle sits between part i and part i+1 only while they are still next to each other.
+  const handles = p.cuts.cuts.flatMap((t, i) => {
+    const pos = seq.findIndex((c) => c.index === i);
+    const b = seq[pos + 1];
+    return b && b.index === i + 1 ? [{ i, t, left: x(b.at) }] : [];
+  });
   const loud = !!p.peaks?.length && Math.max(...p.peaks) > 0.05;
   const totalH = TOP + STRIP_H + (loud ? WAVE_H : 0) + BOTTOM;
   const draggingCut = drag?.kind === "cut" ? drag : null;
@@ -232,9 +241,9 @@ export function Timeline(p: TimelineProps) {
   return (
     <div className="select-none">
       {/* toolbar */}
-      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-2">
+      <div className="mb-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-x-3">
         {p.controls}
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 sm:ml-0">
           <ZoomButton label="Zoom out (-)" onClick={() => zoomTo(z / 1.6)} disabled={z <= 1}>
             <Minus className="size-3.5" />
           </ZoomButton>
@@ -246,7 +255,7 @@ export function Timeline(p: TimelineProps) {
             value={maxZoom > 1 ? Math.round((Math.log(z) / Math.log(maxZoom)) * 100) : 0}
             onChange={(e) => zoomTo(Math.exp((Number(e.target.value) / 100) * Math.log(maxZoom)))}
             disabled={maxZoom <= 1}
-            className="h-1 w-16 accent-[var(--accent)] sm:w-24"
+            className="hidden h-1 w-24 accent-[var(--accent)] sm:block"
           />
           <ZoomButton label="Zoom in (+)" onClick={() => zoomTo(z * 1.6)} disabled={z >= maxZoom}>
             <Plus className="size-3.5" />
@@ -275,7 +284,7 @@ export function Timeline(p: TimelineProps) {
           onPointerUp={onTrackUp}
           onPointerCancel={onTrackUp}
           onPointerLeave={() => setHover(null)}
-          onDoubleClick={(e) => p.onAddCut(timeAt(e.clientX))}
+          onDoubleClick={(e) => p.onAddCut(at(e.clientX).t)}
         >
           {/* ruler */}
           <div className="absolute inset-x-0 top-0 cursor-ew-resize border-b border-line" style={{ height: RULER_H }}>
@@ -295,12 +304,13 @@ export function Timeline(p: TimelineProps) {
 
           {/* clips */}
           {innerW > 0 &&
-            segs.map((s) => (
+            seq.map((s) => (
               <Clip
                 key={`${s.index}-${s.start}`}
                 seg={s}
-                left={x(s.start)}
-                right={x(s.end)}
+                left={x(s.at)}
+                right={x(s.at + s.end - s.start)}
+                srcLeft={x(s.start)}
                 selected={p.selected === s.index}
                 filmstrip={p.filmstrip}
                 peaks={loud ? p.peaks : null}
@@ -318,7 +328,7 @@ export function Timeline(p: TimelineProps) {
           )}
 
           {/* cut edges */}
-          {p.cuts.cuts.map((t, i) => {
+          {handles.map(({ i, t, left }) => {
             const active = draggingCut?.index === i;
             return (
               <div
@@ -333,7 +343,7 @@ export function Timeline(p: TimelineProps) {
                 title="Drag to move this cut · double-click to remove it"
                 data-testid="cut"
                 className="group absolute z-[3] -ml-2.5 flex w-5 cursor-ew-resize touch-none justify-center outline-none"
-                style={{ left: x(t), top: TOP - 3, height: totalH - TOP - BOTTOM + 6 }}
+                style={{ left, top: TOP - 3, height: totalH - TOP - BOTTOM + 6 }}
                 onPointerDown={(e) => onCutDown(e, i)}
                 onPointerMove={(e) => onCutMove(e, i)}
                 onPointerUp={(e) => onCutUp(e, i)}
@@ -361,7 +371,7 @@ export function Timeline(p: TimelineProps) {
           })}
 
           {/* playhead */}
-          <div className="pointer-events-none absolute top-0 z-[5] w-0.5 -translate-x-1/2 bg-accent" style={{ left: x(p.time), height: totalH }}>
+          <div className="pointer-events-none absolute top-0 z-[5] w-0.5 -translate-x-1/2 bg-accent" style={{ left: x(head), height: totalH }}>
             <span className="absolute -left-[5px] top-0 h-3.5 w-3 rounded-b-[4px] rounded-t-sm bg-accent shadow" />
           </div>
         </div>
@@ -372,9 +382,12 @@ export function Timeline(p: TimelineProps) {
 
 /** One clip: its pictures (from the filmstrip sprite) and its sound, with a gap at each end. */
 function Clip(props: {
-  seg: Segment;
+  seg: SeqClip;
+  /** Where the clip sits on the timeline. */
   left: number;
   right: number;
+  /** Where its pictures sit on the video's own time scale (the clip may have been moved). */
+  srcLeft: number;
   selected: boolean;
   filmstrip: Filmstrip | null;
   peaks: number[] | null;
@@ -382,7 +395,8 @@ function Clip(props: {
   innerW: number;
   preparing: boolean;
 }) {
-  const { seg: s, left, right, selected, filmstrip: fs, peaks, duration, innerW } = props;
+  const { seg: s, left, right, srcLeft, selected, filmstrip: fs, peaks, duration, innerW } = props;
+  const srcRight = srcLeft + (right - left);
   const w = Math.max(2, right - left - 2 * GAP);
   const c = PART_COLORS[s.index % PART_COLORS.length];
   const tileW = fs ? (STRIP_H * fs.tile_w) / fs.tile_h : 0;
@@ -390,15 +404,15 @@ function Clip(props: {
   // Only the tiles under this clip, placed on the timeline's grid so pictures don't jump when a cut moves.
   const tiles = useMemo(() => {
     if (!fs || !tileW) return [];
-    const first = Math.floor(left / tileW);
-    const last = Math.min(Math.ceil(right / tileW), first + 400);
+    const first = Math.floor(srcLeft / tileW);
+    const last = Math.min(Math.ceil(srcRight / tileW), first + 400);
     const out: { k: number; col: number; row: number }[] = [];
     for (let k = first; k < last; k++) {
       const idx = thumbIndex(((k + 0.5) * tileW * duration) / innerW, fs.interval, fs.count);
       out.push({ k, col: idx % fs.cols, row: Math.floor(idx / fs.cols) });
     }
     return out;
-  }, [fs, tileW, left, right, duration, innerW]);
+  }, [fs, tileW, srcLeft, srcRight, duration, innerW]);
 
   const wave = useMemo(() => {
     if (!peaks?.length) return null;
@@ -416,8 +430,8 @@ function Clip(props: {
       data-deleted={!s.keep || undefined}
       aria-selected={selected}
       className={clsx(
-        "pointer-events-none absolute overflow-hidden rounded-md bg-neutral-800",
-        selected ? "z-[1] ring-2 ring-accent" : "ring-1 ring-black/15 dark:ring-white/10",
+        "pointer-events-none absolute overflow-hidden rounded-lg bg-neutral-800 transition-shadow",
+        selected ? "z-[1] shadow-[0_0_0_2px_var(--accent),0_6px_16px_-6px_var(--accent)]" : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.25)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]",
       )}
       style={{ left: left + GAP, width: w, top: TOP, height: STRIP_H + (peaks ? WAVE_H : 0) }}
     >
@@ -429,7 +443,7 @@ function Clip(props: {
                 key={k}
                 className="absolute top-0 h-full"
                 style={{
-                  left: k * tileW - left - GAP,
+                  left: k * tileW - srcLeft - GAP,
                   width: tileW,
                   backgroundImage: `url(${fs.url})`,
                   backgroundSize: `${fs.cols * tileW}px ${fs.rows * STRIP_H}px`,

@@ -161,3 +161,19 @@ svg.lucide { stroke-width: 1.5; }
 .split-removed {
   background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.62) 0 6px, rgba(0, 0, 0, 0.48) 6px 12px);
 }
+
+/* The splitter's full-screen editor opens with a short fade and lift. */
+.editor-in {
+  animation: editor-in 180ms ease-out;
+}
+@keyframes editor-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-in {
+    animation: none;
+  }
+}

@@ -35,7 +35,7 @@ const common: Faq[] = [
   },
   {
     q: "Will it cut someone off mid-word?",
-    a: "Not if you leave Smart cut points on. The splitter listens for the pauses between sentences and finds scene changes, and the automatic splits put each cut in the nearest pause instead of exactly on the second. When you drag a cut yourself, it clicks onto pauses and scene changes too.",
+    a: "No. The splitter listens for the pauses between sentences: the 60-second and equal-part pages put each cut in the nearest pause instead of exactly on the second, and when you drag a cut yourself it clicks onto the pauses too.",
   },
   {
     q: "Which formats work?",
@@ -64,23 +64,23 @@ export const SPLIT_PAGES: SplitPage[] = [
     title: "Free Video Splitter: Split Video into Parts Online",
     h1: "Split any video into parts, exactly where you want",
     description:
-      "Free online video splitter: cut a video into parts on a timeline, every N seconds, into equal parts or at scene changes. Lossless, no watermark, no sign-up.",
+      "Free online video splitter: cut a video into parts on a timeline, delete the bits you don't want, download the rest. Lossless, no watermark, no sign-up.",
     intro:
-      "Drop a video and it opens on a timeline with its pictures and sound. Press S to cut at the playhead, drag cuts to move them, or split it automatically. Remove the parts you don't want and download the rest, one by one or as a ZIP.",
+      "Drop a video and it opens on a timeline with its pictures and sound. Press S to cut at the playhead, drag cuts to move them, Delete to drop a part. Remove the parts you don't want and download the rest, one by one or as a ZIP.",
     preset: {},
     howTo: steps(
       "Upload your video (MP4, MOV, WebM, MKV) or paste a link to it. It opens in the editor right away.",
-      "Cut it: press S at any moment, drag the cuts, or use Auto split (every N seconds, equal parts, scene changes). Name the parts, remove the ones you don't need.",
+      "Cut it: press S at any moment and drag the cuts. Select a part and press Delete to drop it, or Q / W to delete everything before / after the playhead.",
     ),
     tips: [
-      { title: "Cuts land in the pauses", body: "Smart cut points find the gaps between sentences, so no part starts or ends mid-word." },
+      { title: "Editor shortcuts", body: "S splits, Delete deletes the selected part, Q / W delete before / after the playhead, Ctrl+Z undoes." },
       { title: "Lossless in seconds", body: "Fast copies the original video bit for bit. An hour splits in seconds with zero quality loss." },
       { title: "Frame-exact when it matters", body: "Precise cuts on the exact frame you pick, for clean edits on fast cuts and music." },
     ],
     faqs: [
       {
         q: "How do I split a video into parts for free?",
-        a: "Upload it above. Press S (or the Split button) wherever you want a cut, or choose Auto split. Then press Split: each part downloads as its own MP4, or all of them in one ZIP.",
+        a: "Upload it above. Press S (or the Split button) wherever you want a cut, and Delete on any part you don't want. Then press Split: each part downloads as its own MP4, or all of them in one ZIP.",
       },
       ...common,
     ],
@@ -93,11 +93,11 @@ export const SPLIT_PAGES: SplitPage[] = [
     description:
       "Cut a long video into Status-length parts for WhatsApp, cut in the pauses so nothing is cut off mid-word. Every part in order, ready to share. Free, no watermark.",
     intro:
-      "WhatsApp Status plays up to about a minute per video, and older versions of the app only 30 seconds. Drop your video: it's split into 60-second parts straight away, with each cut moved to the nearest pause. Switch to 30 s with one tap.",
+      "WhatsApp Status plays up to about a minute per video, and older versions of the app only 30 seconds. Drop your video: it's split into 60-second parts straight away, with each cut moved to the nearest pause. Move or add cuts if your WhatsApp only takes 30 seconds.",
     preset: { auto: { kind: "every", seconds: 60 } },
     howTo: steps(
       "Upload the video from your phone, or paste a link to it.",
-      "It's already split into 60-second parts at the pauses. Tap 30 s if your WhatsApp cuts Status videos at 30 seconds. Move any cut by dragging it.",
+      "It's already split into 60-second parts at the pauses. Drag any cut to move it, or press S to add one.",
     ),
     tips: [
       { title: "In the right order", body: "Parts are numbered 01, 02, 03… so they post to your Status in order." },
@@ -124,7 +124,7 @@ export const SPLIT_PAGES: SplitPage[] = [
     preset: { auto: { kind: "every", seconds: 60 } },
     howTo: steps(
       "Upload your video, or paste a link to it.",
-      "It's already split into parts of up to 60 seconds, cut at the pauses. Change the length or drag the cuts if you like.",
+      "It's already split into parts of up to 60 seconds, cut at the pauses. Drag the cuts if you like.",
     ),
     tips: [
       { title: "Ends on a full sentence", body: "Every cut moves back to the nearest pause, so no Story stops mid-word." },
@@ -147,21 +147,21 @@ export const SPLIT_PAGES: SplitPage[] = [
     description:
       "Divide a video into 2, 3, 4 or any number of equal parts. Cuts move to the nearest pause so nothing is cut off. Lossless, free, no watermark.",
     intro:
-      "Need a long video in halves, thirds or ten pieces? Pick the number of parts. They come out the same length, with each cut nudged to the nearest pause or scene change.",
+      "Need a long video in equal pieces? Drop it and it's cut into 3 equal parts, each cut nudged to the nearest pause. Add a cut with S or drag any cut to change them.",
     preset: { auto: { kind: "parts", count: 3 } },
     howTo: steps(
       "Upload your video, or paste a link to it.",
-      "It's split into 3 equal parts right away. Choose another number under Auto split, or drag any cut.",
+      "It's split into 3 equal parts right away. Press S to add a cut, or drag any cut.",
     ),
     tips: [
-      { title: "Any number of parts", body: "From 2 to 100. The length of each part shows before you split." },
-      { title: "Nudged to a pause", body: "Smart cut points move each cut a few seconds at most, to a pause or scene change." },
+      { title: "Any number of parts", body: "Add cuts with S, up to 100 parts. The length of each part shows before you split." },
+      { title: "Nudged to a pause", body: "Each cut moves a few seconds at most, to a pause, so nobody is cut off mid-word." },
       { title: "All in one ZIP", body: "Download every part together, numbered in order." },
     ],
     faqs: [
       {
         q: "How do I split a video into equal parts?",
-        a: "Upload it, open Auto split, choose Equal parts and the number you want. Every part has the same length (give or take the few seconds to the nearest pause), then press Split.",
+        a: "Upload it on this page: it's cut into 3 equal parts straight away (give or take the few seconds to the nearest pause). Add cuts with S or drag them, then press Split.",
       },
       ...common,
     ],

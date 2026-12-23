@@ -245,6 +245,20 @@ def test_keep_some_parts_and_join_them_precise(client, shots, tmp_path):
     assert [colour_at(f, t) for t in (1.0, 2.5, 3.5, 5.5)] == ["red", "pattern", "blue", "green"]
 
 
+@pytest.mark.parametrize("mode", ["precise", "fast"])
+def test_parts_come_out_in_the_order_chosen(client, shots, tmp_path, mode):
+    """The editor can reorder parts: the list order is the order of the join and of the numbered files."""
+    job = ready(client, shots["talk"])
+    job = split(client, job["id"], [(16, 18, "Green"), (0, 2, "Red")], mode=mode, output="join")
+    f = fetch(client, job["parts"][0], tmp_path)
+    assert probe(f).duration == pytest.approx(4.0, abs=0.15)
+    assert [colour_at(f, t) for t in (1.0, 3.0)] == ["green", "red"]
+    job = split(client, job["id"], [(10, 12), (0, 2)], mode=mode)
+    assert [p["file_name"] for p in job["parts"]] == ["talk-part-01.mp4", "talk-part-02.mp4"]
+    assert colour_at(fetch(client, job["parts"][0], tmp_path), 0.5) == "blue"
+    assert colour_at(fetch(client, job["parts"][1], tmp_path), 0.5) == "red"
+
+
 @pytest.mark.parametrize("name", ["talk", "offset"])
 def test_fast_join_on_files_that_do_not_start_at_zero(client, shots, tmp_path, name):
     job = ready(client, shots[name])
@@ -307,7 +321,7 @@ def test_bad_requests_get_a_reason(client, shots, monkeypatch):
     assert client.post(url, json={"segments": [{"start": 0, "end": 5}]}, headers=OTHER).status_code == 403
     monkeypatch.setattr(get_settings(), "split_precise_max_sec", 10)
     r = client.post(url, json={"segments": [{"start": 0, "end": 15}]})
-    assert r.status_code == 422 and "Choose Fast" in r.json()["detail"]
+    assert r.status_code == 422 and "two goes" in r.json()["detail"]
     assert client.get("/api/split/jobs/nope-not-a-job").status_code == 404
 
     # A format that can't be copied into an MP4 only offers Precise.

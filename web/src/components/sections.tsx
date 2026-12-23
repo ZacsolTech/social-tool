@@ -13,6 +13,8 @@ import { ToolTile } from "./ToolIcon";
 
 /** Shared headline type for every page hero. */
 const H1 = "text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl";
+/** Tool pages: a compact heading, so the tool itself is on screen straight away. */
+const TOOL_H1 = "text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl";
 
 export function Hero({
   title,
@@ -28,24 +30,22 @@ export function Hero({
 }) {
   return (
     <section>
-      <div className={`mx-auto max-w-3xl px-4 pb-10 sm:px-6 ${crumbs ? "pt-6 sm:pt-10" : "pt-12 sm:pt-20"}`}>
-        {crumbs && (
-          <div className="mb-8 sm:mb-12">
-            <Breadcrumbs items={crumbs} />
-          </div>
-        )}
-        <h1 className={H1}>{title}</h1>
-        <p className="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted">{subtitle}</p>
-        <p className="mt-3 text-sm text-subtle">Free · No watermark · No sign-up · No pop-ups</p>
+      <div className="mx-auto max-w-3xl px-4 pb-6 pt-4 sm:px-6 sm:pt-6">
+        {crumbs && <Breadcrumbs items={crumbs} />}
+        <h1 className={`${crumbs ? "mt-3" : ""} ${TOOL_H1}`}>{title}</h1>
 
-        <div className="mt-8">
+        <div className="mt-4">
           <Downloader platformHint={platformHint} />
         </div>
 
-        <p className="mt-4 hidden items-center gap-1.5 text-xs text-subtle sm:flex">
-          <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">Ctrl</kbd>
-          <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">V</kbd>
-          anywhere to paste
+        <p className="mt-5 max-w-2xl text-pretty leading-relaxed text-muted">{subtitle}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-subtle">
+          Free · No watermark · No sign-up · No pop-ups
+          <span className="hidden items-center gap-1.5 text-xs sm:inline-flex">
+            <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">Ctrl</kbd>
+            <kbd className="rounded border border-line-strong bg-elev px-1.5 py-0.5 font-mono text-[11px] text-muted">V</kbd>
+            anywhere to paste
+          </span>
         </p>
       </div>
     </section>
@@ -85,7 +85,7 @@ export function HowItWorks({ steps, platformName, title }: { steps?: string[]; p
   ];
   const list = steps ?? defaults;
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-24">
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <SectionHeading
         eyebrow="How it works"
         title={title ?? (platformName ? `Download ${platformName} videos in 3 steps` : "Three steps, about five seconds")}
@@ -109,7 +109,7 @@ export function HowItWorks({ steps, platformName, title }: { steps?: string[]; p
 /** A product's strengths as a clean card grid. */
 export function FeatureList({ eyebrow, title, items }: { eyebrow: string; title: string; items: { title: string; body: React.ReactNode }[] }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-24">
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <SectionHeading eyebrow={eyebrow} title={title} />
       <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((it) => (
@@ -190,7 +190,7 @@ function CompareTable({ title, rows, other }: { title: string; rows: Row[]; othe
       <XIcon className={`mx-auto size-[18px] ${good ? "text-ok" : "text-subtle"}`} aria-label="No" />
     );
   return (
-    <section className="mx-auto grid max-w-6xl gap-8 px-4 pt-20 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
+    <section className="mx-auto grid max-w-6xl gap-8 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
       <SectionHeading eyebrow="Compared" title={title} />
       <div className="overflow-hidden rounded-2xl border border-line bg-elev shadow-card">
         <table className="w-full text-sm">
@@ -230,7 +230,7 @@ export function ToolsShowcase({
 }) {
   const tools = [FEATURED, ...SECONDARY].filter((t) => t.id !== exclude);
   return (
-    <section id="tools" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-20 sm:px-6 sm:pt-24">
+    <section id="tools" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-12 sm:px-6 sm:pt-16">
       <SectionHeading eyebrow={eyebrow} title={title} />
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tools.map((t) => (
@@ -259,7 +259,7 @@ export function ToolsShowcase({
 
 export function Tips({ tips }: { tips: { title: string; body: string }[] }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <div className="rounded-2xl border border-line bg-raised/60 p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-wider text-subtle">Good to know</p>
         <div className="mt-4 grid gap-6 md:grid-cols-3 md:gap-8">
@@ -279,7 +279,7 @@ export function Tips({ tips }: { tips: { title: string; body: string }[] }) {
 
 export function FaqSection({ faqs, title = "Questions, answered" }: { faqs: Faq[]; title?: string }) {
   return (
-    <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-4 pt-20 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
+    <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-14">
       <SectionHeading eyebrow="FAQ" title={title} />
       <div className="space-y-3">
         {faqs.map((f) => (
@@ -369,17 +369,19 @@ export function ToolHero({
   const crumbs = href === t.href ? [{ href, label: t.name }] : [{ href: t.href, label: t.name }, { href, label }];
   return (
     <section>
-      <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pt-10">
+      <div className="mx-auto max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pt-6">
         <div className={TOOL_COLUMN[tool]}>
           <Breadcrumbs items={crumbs} />
-          <h1 className={`mt-8 max-w-3xl sm:mt-12 ${H1}`}>{h1}</h1>
-          <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-muted">{intro}</p>
-          {tool !== "clips" && <p className="mt-3 text-sm text-subtle">Free · No watermark · No sign-up</p>}
+          <h1 className={`mt-3 max-w-3xl ${TOOL_H1}`}>{h1}</h1>
         </div>
-        <div id="tool" className="mt-8 scroll-mt-24">
+        <div id="tool" className="mt-4 scroll-mt-20">
           {children}
         </div>
         {tool === "clips" && <TrustRow />}
+        <div className={`${TOOL_COLUMN[tool]} mt-6`}>
+          <p className="max-w-3xl text-pretty leading-relaxed text-muted">{intro}</p>
+          {tool !== "clips" && <p className="mt-2 text-sm text-subtle">Free · No watermark · No sign-up</p>}
+        </div>
       </div>
     </section>
   );
@@ -418,7 +420,7 @@ export function ToolJsonLd({ name, slug, description, howTo, faqs, h1 }: { name:
 export function PageLinks({ tool, current }: { tool: ToolId; current: string }) {
   const t = toolById(tool);
   return (
-    <section aria-label={`More ${t.name} pages`} className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+    <section aria-label={`More ${t.name} pages`} className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
       <p className="text-xs font-semibold uppercase tracking-wider text-subtle">More {t.name} pages</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {t.pages

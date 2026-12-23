@@ -117,6 +117,9 @@ def test_fast_join_never_plays_anything_twice():
     # A part swallowed by the snap merges into the one before.
     out = sjobs._snap_fast([sjobs.Segment(0.0, 2.05, "a"), sjobs.Segment(2.05, 3.0, "b")], [0.0, 2.0], join=True)
     assert [(g.start, g.end) for g in out] == [(0.0, 2.0), (2.0, 3.0)]
+    # Reordered parts: the trim follows time, not the list, and the list order is kept.
+    out = sjobs._snap_fast([segs[2], segs[1], segs[0]], keys, join=True)
+    assert [(g.start, g.end) for g in out] == [(6.0, 9.0), (2.0, 5.0), (0.0, 2.0)]
 
 
 # ---------------------------------------------------------------- segment checks
@@ -131,6 +134,11 @@ def test_segments_are_checked_and_clamped():
     assert [(g.start, g.end, g.name) for g in out] == [(0, 10, ""), (10, 20.0, "Intro part")]
     with pytest.raises(HTTPException, match="overlaps"):
         check_segments([seg(0, 10), seg(9, 12)], 20)
+    # Any order is fine (it's the order of the files / the join), as long as nothing overlaps.
+    out = check_segments([seg(12, 18, "b"), seg(0, 5, "a")], 20)
+    assert [(g.start, g.name) for g in out] == [(12, "b"), (0, "a")]
+    with pytest.raises(HTTPException, match="Part 1 overlaps part 2"):
+        check_segments([seg(4, 8), seg(0, 5)], 20)
     with pytest.raises(HTTPException, match="too short"):
         check_segments([seg(0, 0.1)], 20)
     with pytest.raises(HTTPException, match="after the end"):

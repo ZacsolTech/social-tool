@@ -246,7 +246,7 @@ export const HOME_FAQS: Faq[] = [
   },
   {
     q: "How do I split a long video for WhatsApp Status or Instagram Stories?",
-    a: `Use the ${SITE.name} Video Splitter: drop the video and it opens on a timeline, already cut into 60-second parts (tap 30 s for older WhatsApp versions). Each cut sits in a pause, so nobody is cut off mid-word. Drag any cut, remove parts you don't need, and download them all as a ZIP, lossless.`,
+    a: `Use the ${SITE.name} Video Splitter: drop the video and it opens on a timeline, already cut into 60-second parts. Each cut sits in a pause, so nobody is cut off mid-word. Drag any cut, remove parts you don't need, and download them all as a ZIP, lossless.`,
   },
   {
     q: "Which sites can I download from?",

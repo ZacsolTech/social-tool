@@ -82,7 +82,7 @@ export const TOOLS: CatalogTool[] = [
     short: "Split",
     href: `/${SPLIT_SLUG}`,
     tagline: "Cut a video into parts",
-    body: "Split on a timeline with the pictures and sound, every N seconds or into equal parts, cut in the pauses. Lossless, or frame-exact.",
+    body: "Split on a timeline like a video editor: press S to cut, Delete to drop a part, download the rest. Lossless, or frame-exact.",
     cta: "Split a video",
     pages: SPLIT_PAGES.map((p) => ({ href: `/${p.slug}`, label: p.nav })),
   },

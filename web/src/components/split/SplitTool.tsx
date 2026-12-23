@@ -40,11 +40,10 @@ import {
   fromCuts,
   fromSegments,
   history,
-  onKeyframes,
+  keptDuration,
   push,
   redo,
   sameCuts,
-  snapAllToKeyframes,
   toRequest,
   undo,
 } from "@/lib/splitCore";
@@ -94,12 +93,11 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [hist, setHist] = useState<History>(() => history());
   const [preview, setPreview] = useState<Cuts | null>(null);
-  const [mode, setModeState] = useState<SplitMode>("precise");
   const [output, setOutput] = useState<SplitOutput>(preset?.output ?? "separate");
-  const [smart, setSmart] = useState(true);
-  const [auto, setAuto] = useState<AutoChoice>(() => initialAuto(preset));
-  const [autoOpen, setAutoOpen] = useState(!!preset?.auto);
+  const [auto] = useState<AutoChoice>(() => initialAuto(preset));
   const [editing, setEditing] = useState(false);
+  /** The full-screen editor was closed with Back (the cuts are kept; "Continue editing" reopens it). */
+  const [closed, setClosed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -122,6 +120,10 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
   const videoUrl = source?.kind === "file" ? source.url : job?.prepared ? job.source.url : null;
   const minPart = config?.min_part_sec ?? MIN_PART;
   const cuts = preview ?? hist.present;
+  // How it's cut is decided for you: Precise (the exact frame) whenever it can be, the lossless copy (on keyframes)
+  // only when more video is kept than Precise makes at a time.
+  const preciseMax = config?.precise_max_sec ?? 3600;
+  const mode: SplitMode = duration && job?.fast_ok && keptDuration(hist.present, duration) > preciseMax + 1 ? "fast" : "precise";
   const hints: Hints = useMemo(
     () => ({ pauses: analysis?.pauses ?? [], scenes: analysis?.scenes ?? null, keyframes: analysis?.keyframes ?? [] }),
     [analysis],
@@ -162,14 +164,11 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
         const d = j.info?.duration ?? 0;
         if (draft) {
           setHist(history(fitTo(draft.cuts, d)));
-          setModeState(draft.mode);
           setOutput(draft.output);
         } else if (j.segments.length) {
           setHist(history(fromSegments(j.segments, d)));
-          setModeState(j.mode);
           setOutput(j.output);
         }
-        if (j.segments.length || draft?.cuts.cuts.length) setAutoOpen(false);
       })
       .catch((e) => isExpired(e) && writeSession(SPLIT_JOB_KEY, null));
   }, [startLink]);
@@ -247,26 +246,6 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
 
   const change = useCallback((next: Cuts) => setHist((h) => push(h, next)), []);
 
-  function setMode(m: SplitMode) {
-    setModeState(m);
-    setNotice(null);
-    if (m === "fast" && analysis?.keyframes.length && duration && !onKeyframes(hist.present, analysis.keyframes)) {
-      const snapped = snapAllToKeyframes(hist.present, analysis.keyframes, duration, minPart);
-      change(snapped);
-      setNotice(
-        snapped.cuts.length < hist.present.cuts.length
-          ? "Cuts moved to the nearest keyframes, and some that landed together were merged. Ctrl+Z undoes it."
-          : "Cuts moved to the nearest keyframes, where a lossless cut can start. Ctrl+Z undoes it.",
-      );
-    }
-  }
-  // Fast was picked before the keyframes were known: snap once they arrive.
-  useEffect(() => {
-    if (mode === "fast" && analysis?.keyframes.length && duration && !onKeyframes(hist.present, analysis.keyframes)) setMode("fast");
-  }, [analysis?.rev]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (job?.prepared && !job.fast_ok && mode === "fast") setModeState("precise");
-  }, [job?.prepared, job?.fast_ok, mode]);
 
   /* -------------------------------------------------------------- upload */
 
@@ -278,6 +257,7 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
       setJob(null);
       setAnalysis(null);
       setHist(history());
+      setClosed(false);
       autoApplied.current = null;
       restored.current = false;
       writeSession(SPLIT_JOB_KEY, null);
@@ -317,9 +297,9 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
     setHist(history());
     setPreview(null);
     setEditing(false);
+    setClosed(false);
     setError(null);
     setNotice(null);
-    setAutoOpen(!!preset?.auto);
     autoApplied.current = null;
     restored.current = false;
     writeSession(SPLIT_JOB_KEY, null);
@@ -362,14 +342,10 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
   const uploading = source?.kind === "file" && !source.uploadId && !source.error;
   const preparing = !!job && !job.prepared && !failedToPrepare;
   const reason = duration
-    ? blockReason(hist.present, duration, { output, mode, maxParts: config?.max_parts ?? 100, preciseMaxSec: config?.precise_max_sec ?? 3600 })
+    ? blockReason(hist.present, duration, { output, mode, maxParts: config?.max_parts ?? 100, preciseMaxSec: preciseMax })
     : null;
   const canSplit = !!job?.prepared && !working && !submitting && !reason;
 
-  let buttonLabel = duration ? actionLabel(hist.present, duration, output) : "Split";
-  if (source?.kind === "file" && source.error) buttonLabel = "Upload failed";
-  else if (uploading) buttonLabel = `Uploading… ${Math.round(source.progress * 100)}%`;
-  else if (preparing || (source?.kind === "file" && source.uploadId && !job)) buttonLabel = `Preparing the video… ${Math.round((job?.progress ?? 0) * 100)}%`;
 
   return (
     <div ref={rootRef} className="mx-auto max-w-5xl scroll-mt-24">
@@ -385,6 +361,9 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
               onLink={startLink}
             />
             {error && <Alert>{error}</Alert>}
+            <p className="text-center text-xs text-subtle">
+              Only split videos you own or have permission to use. Files are deleted automatically within {config?.ttl_hours ?? 24} hours.
+            </p>
           </>
         )}
 
@@ -424,19 +403,30 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
             job={job}
             onEdit={() => {
               setEditing(true);
-              setAutoOpen(false);
+              setClosed(false);
             }}
             onNew={reset}
             onCancel={cancel}
           />
         )}
 
-        {showEditor && (
+        {showEditor && closed && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => setClosed(false)}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover"
+            >
+              <Scissors className="size-5" /> Continue editing
+            </button>
+          </div>
+        )}
+
+        {showEditor && !closed && (
           <SplitEditor
             duration={duration!}
             fps={fps}
             videoUrl={videoUrl}
-            portrait={height > width}
             cuts={cuts}
             canUndo={hist.past.length > 0}
             canRedo={hist.future.length > 0}
@@ -449,51 +439,45 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
             onRedo={() => setHist(redo)}
             analysis={analysis}
             filmstrip={job?.filmstrip ?? null}
-            scenes={job?.scenes ?? null}
             preparing={!job?.prepared}
             fastOk={job?.fast_ok ?? true}
             fastKnown={!!job?.prepared}
             mode={mode}
-            setMode={setMode}
             output={output}
             setOutput={setOutput}
-            smart={smart}
-            setSmart={setSmart}
-            auto={auto}
-            setAuto={setAuto}
-            autoOpen={autoOpen}
-            setAutoOpen={setAutoOpen}
-            onAuto={(times) => {
-              setNotice(null);
-              change(fromCuts(times, duration!, minPart));
-              autoApplied.current = null;
-            }}
             minPart={minPart}
-            sourceBytes={job?.info?.size ?? (source?.kind === "file" ? source.file.size : null)}
             locked={submitting}
-          >
-            <div className="space-y-2 border-t border-line pt-5">
-              {notice && <p className="rounded-xl bg-accent-soft/60 px-3 py-2 text-xs text-fg">{notice}</p>}
-              {error && <Alert>{error}</Alert>}
-              {job?.state === "error" && job.prepared && <Alert>{job.error}</Alert>}
-              {job?.state === "ready" && job.stage === "Split cancelled" && <p className="text-center text-xs text-muted">Split cancelled. Change anything and split again.</p>}
-              <button
-                type="button"
-                onClick={doSplit}
-                disabled={!canSplit}
-                data-testid="split-button"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3.5 text-base font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-60"
-              >
-                {submitting || uploading || preparing ? <LoaderCircle className="size-5 animate-spin" /> : <Scissors className="size-5" />}
-                {buttonLabel}
-              </button>
-              {reason && !uploading && !preparing && <p className="text-center text-xs text-muted">{reason}</p>}
-              {(uploading || preparing) && <p className="text-center text-xs text-muted">You can cut while it {uploading ? "uploads" : "gets ready"}.</p>}
-              <p className="text-center text-xs text-subtle">
-                Only split videos you own or have permission to use. Files are deleted automatically within {config?.ttl_hours ?? 24} hours.
-              </p>
-            </div>
-          </SplitEditor>
+            title={source?.kind === "file" ? source.file.name : source?.kind === "link" ? source.link.title : (job?.title ?? "Video")}
+            subtitle={
+              source?.kind === "file" && source.error
+                ? source.error
+                : uploading
+                  ? `Uploading ${Math.round(source.progress * 100)}% · you can cut already`
+                  : preparing || (source?.kind === "file" && source.uploadId && !job)
+                    ? `Getting the video ready ${Math.round((job?.progress ?? 0) * 100)}% · you can cut already`
+                    : [width && height ? `${width}×${height}` : null, formatDuration(duration!), job?.info?.size ? formatSize(job.info.size) : null].filter(Boolean).join(" · ")
+            }
+            progress={uploading ? source.progress : preparing ? (job?.progress ?? 0) : null}
+            action={{
+              label: actionLabel(hist.present, duration!, output),
+              disabled: !canSplit,
+              busy: submitting || uploading || !!preparing,
+              reason,
+              onClick: doSplit,
+            }}
+            messages={
+              (notice || error || (job?.state === "error" && job.prepared) || (job?.state === "ready" && job.stage === "Split cancelled") || (reason && !uploading && !preparing)) && (
+                <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-xs sm:px-4">
+                  {error && <p role="alert" className="text-danger">{error}</p>}
+                  {job?.state === "error" && job.prepared && <p role="alert" className="text-danger">{job.error}</p>}
+                  {job?.state === "ready" && job.stage === "Split cancelled" && <p className="text-muted">Split cancelled. Change anything and split again.</p>}
+                  {notice && <p className="text-fg">{notice}</p>}
+                  {reason && !uploading && !preparing && <p className="text-muted">{reason}</p>}
+                </div>
+              )
+            }
+            onClose={() => setClosed(true)}
+          />
         )}
       </div>
     </div>

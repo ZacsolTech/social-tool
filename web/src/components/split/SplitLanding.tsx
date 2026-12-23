@@ -27,7 +27,7 @@ function SplitWhy() {
       title="A real timeline, not a form with two boxes"
       items={[
         { title: "See where you cut", body: "Pictures, the sound wave and the quiet gaps are drawn on the timeline, so you cut in the right place the first time." },
-        { title: "Never mid-word", body: "Smart cut points put each automatic cut in the nearest pause; dragged cuts click onto pauses and scene changes." },
+        { title: "Works like an editor", body: "S splits, Delete deletes the selected part, Q / W delete before or after the playhead. Playback skips what you deleted." },
         { title: "Lossless or frame-exact", body: "Fast copies the original bit for bit in seconds. Precise cuts on the exact frame you pick." },
         { title: "Keep or remove any part", body: "Split into separate files, or remove the bits you don't want and join the rest into one video." },
         { title: "Starts instantly", body: "Your video opens in the editor while it uploads. Start cutting straight away." },

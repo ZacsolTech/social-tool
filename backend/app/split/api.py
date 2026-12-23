@@ -206,8 +206,9 @@ class SplitIn(BaseModel):
 
 
 def check_segments(segs: list[SegmentIn], duration: float) -> list[jobs.Segment]:
-    """In time order, inside the video, long enough, not overlapping. Ends past the video are clamped (the
-    browser and FFmpeg can disagree on the length by a frame or two)."""
+    """Inside the video, long enough, not overlapping. Kept in the order given: that's the order of the files and
+    of a join. Ends past the video are clamped (the browser and FFmpeg can disagree on the length by a frame or
+    two)."""
     s = get_settings()
     if len(segs) > s.split_max_parts:
         raise HTTPException(422, f"Please make up to {s.split_max_parts} parts at a time.")
@@ -218,9 +219,11 @@ def check_segments(segs: list[SegmentIn], duration: float) -> list[jobs.Segment]
             raise HTTPException(422, f"Part {i} starts after the end of the video.")
         if end - g.start < s.split_min_part_sec - 1e-6:
             raise HTTPException(422, f"Part {i} is too short. Each part must be at least {s.split_min_part_sec:g} seconds.")
-        if out and g.start < out[-1].end - 0.001:
-            raise HTTPException(422, f"Part {i} overlaps the part before it.")
         out.append(jobs.Segment(start=g.start, end=end, name=g.name))
+    by_time = sorted(range(len(out)), key=lambda k: out[k].start)
+    for a, b in zip(by_time, by_time[1:]):
+        if out[b].start < out[a].end - 0.001:
+            raise HTTPException(422, f"Part {b + 1} overlaps part {a + 1}.")
     return out
 
 
@@ -236,7 +239,7 @@ async def job_split(jid: str, request: Request):
     s = get_settings()
     if body.mode == "precise" and sum(g.duration for g in segs) > s.split_precise_max_sec + 1:
         raise HTTPException(422, f"Precise cuts can make up to {jobs.human_duration(s.split_precise_max_sec)} of video "
-                                 "at a time. Choose Fast, or keep fewer parts.")
+                                 "at a time. Keep fewer parts, or split it in two goes.")
     _limit(request, "split-run", 12)
     _daily_quota(request)
     try:

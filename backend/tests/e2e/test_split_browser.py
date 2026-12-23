@@ -117,54 +117,79 @@ def test_equal_parts_edit_and_split(browser, shots):  # noqa: F811
     page.get_by_label("Name of part 1").press("Tab")
     page.get_by_test_id("part-row").nth(1).get_by_role("button", name="Delete").click()
     page.get_by_test_id("split-button").filter(has_text="Split into 2 videos").wait_for()
+
+    # Reorder in the side panel: drag part 3 above part 1 by its handle (the files come out in this order).
+    grip = page.get_by_test_id("part-handle").nth(2).bounding_box()
+    row = page.get_by_test_id("part-row").first.bounding_box()
+    page.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(grip["x"] + grip["width"] / 2, row["y"] + 4, steps=10)
+    page.mouse.up()
+    page.wait_for_function("() => [...document.querySelectorAll('[data-testid=part-row]')].map(r => r.dataset.index).join() === '2,0,1'")
     _snap(page, "split-3-edited")
+
+    # The timeline follows the new order (part 3, part 1, then the deleted part 2); only parts still side by side
+    # keep a cut handle between them.
+    labels = page.evaluate(
+        "() => [...document.querySelectorAll('[data-testid=clip]')]"
+        ".sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)"
+        ".map((c) => c.querySelector('span')?.textContent.split(' ')[0])"
+    )
+    assert labels == ["3", "1", "2"], labels
+    assert _cuts(page) == after[:1]
+    # Playback too: from the end of part 3 (the end of the video) it goes on with part 1.
+    first = page.get_by_test_id("clip").first.bounding_box()
+    page.mouse.click(first["x"] + first["width"] - 8, first["y"] + 20)
+    page.keyboard.press(" ")
+    page.wait_for_function("() => { const v = document.querySelector('[data-testid=player]'); return !v.paused && v.currentTime > 0.2 && v.currentTime < 5; }", timeout=10_000)
+    page.keyboard.press(" ")
 
     page.get_by_test_id("split-button").click()
     page.get_by_text(re.compile(r"Done: 2 videos ready")).wait_for(timeout=180_000)
     _snap(page, "split-4-done")
     assert page.get_by_test_id("result-part").count() == 2
-    assert page.get_by_test_id("result-part").first.get_by_text("Intro / hello").is_visible()
+    assert page.get_by_test_id("result-part").nth(1).get_by_text("Intro / hello").is_visible()
 
-    # Each part downloads, and so does the ZIP of both.
-    first = page.get_by_test_id("result-part").first.get_by_role("link", name=re.compile("Download")).get_attribute("href")
+    # Each part downloads, and so does the ZIP of both, in the order chosen.
+    first = page.get_by_test_id("result-part").nth(1).get_by_role("link", name=re.compile("Download")).get_attribute("href")
     resp = page.request.get(f"{BASE}{first}")
     assert resp.status == 200 and resp.headers["content-type"] == "video/mp4"
     assert "Intro-hello.mp4" in resp.headers.get("content-disposition", "")
     z = page.get_by_role("link", name=re.compile(r"Download all \(2,")).get_attribute("href")
     names = zipfile.ZipFile(io.BytesIO(page.request.get(f"{BASE}{z}").body())).namelist()
-    assert names == ["01-Intro-hello.mp4", "02-talk-part-02.mp4"]   # numbered as delivered, names
+    assert names == ["01-talk-part-01.mp4", "02-Intro-hello.mp4"], names   # numbered in the chosen order
 
     # A reload brings the result back; the cuts can still be changed.
     page.reload()
     page.get_by_text(re.compile(r"Done: 2 videos ready")).wait_for(timeout=30_000)
     page.get_by_role("button", name="Change the cuts").click()
     page.get_by_test_id("split-button").filter(has_text="Split into 2 videos").wait_for()
-    assert _cuts(page) == after
+    assert _cuts(page) == after[:1]
+    assert [r.get_attribute("data-index") for r in page.get_by_test_id("part-row").all()] == ["2", "0", "1"]
     assert not errors, errors
     page.close()
 
 
-def test_cutter_fast_join(browser, shots, tmp_path):  # noqa: F811
+def test_cutter_join(browser, shots, tmp_path):  # noqa: F811
     page, errors = _page(browser)
     page.goto(f"{BASE}/video-cutter")
     page.set_input_files("input[type=file]", str(shots["talk"]))
     _wait_ready(page)
 
-    # Fast: lossless, so the cuts land on keyframes (every 2 s in this video).
-    page.get_by_role("radio", name=re.compile(r"^Fast")).click()
-    assert page.get_by_role("radio", name=re.compile(r"^Fast")).get_attribute("aria-checked") == "true"
+    # The editor opens full screen once the video is chosen; no cutting options to pick (Precise by default).
+    page.get_by_test_id("editor").wait_for()
+    assert page.get_by_role("radio", name=re.compile(r"^(Fast|Precise)")).count() == 0
     _seek(page, 0.26)
     page.keyboard.press("s")
     _seek(page, 0.74)
     page.keyboard.press("s")
     page.wait_for_function("() => document.querySelectorAll('[data-testid=cut]').length === 2")
     cuts = _cuts(page)
-    assert all(abs(c / 2 - round(c / 2)) < 0.02 for c in cuts), cuts
+    assert abs(cuts[0] - 5.2) < 0.15 and abs(cuts[1] - 14.8) < 0.15, cuts   # frame-exact, where you clicked
 
     # Like in an editor: the second split selected the piece it ended, so Delete deletes the middle straight away.
     page.keyboard.press("Delete")
     page.wait_for_function("() => document.querySelectorAll('[data-testid=clip]')[1]?.dataset.deleted === 'true'")
-    assert page.get_by_test_id("status").get_by_text("deleted").is_visible()
     assert page.get_by_role("button", name="Restore Del").is_visible()
 
     # Q / W delete what's before / after the playhead in its clip, in one step each; undo takes them back.
@@ -184,9 +209,14 @@ def test_cutter_fast_join(browser, shots, tmp_path):  # noqa: F811
     assert "Join 2 parts into one video" in label, label
     _snap(page, "split-5-cutter")
 
+    # Back closes the editor and keeps the cuts; Continue editing opens it again.
+    page.get_by_role("button", name="Close the editor").click()
+    page.get_by_role("button", name="Continue editing").click()
+    page.get_by_test_id("editor").wait_for()
+    assert _cuts(page) == cuts
+
     page.get_by_test_id("split-button").click()
     page.get_by_text("Done: your video is ready").wait_for(timeout=120_000)
-    assert page.get_by_text("· lossless").is_visible()
     _snap(page, "split-6-joined")
     href = page.get_by_test_id("result-part").get_by_role("link", name=re.compile("Download")).get_attribute("href")
     got = _duration(page.request.get(f"{BASE}{href}").body(), tmp_path)
@@ -203,12 +233,17 @@ def test_phone_dark_status_page(browser, shots):  # noqa: F811
     _wait_ready(page)
     _no_overflow(page)
 
-    # 20 s is under one Status, so nothing's cut; ask for 5-second parts instead.
+    # 20 s is under one Status, so nothing's cut; cut it by hand with taps: the timeline, then Split.
     assert page.get_by_test_id("cut").count() == 0
-    page.get_by_label("Seconds per part").fill("5")
-    page.get_by_label("Seconds per part").press("Tab")
-    page.get_by_role("button", name="Split into 4 parts").click()
+    tl = page.get_by_test_id("timeline")
+    for f in (0.25, 0.5, 0.75):
+        tl.scroll_into_view_if_needed()
+        box = tl.bounding_box()
+        tl.tap(position={"x": box["width"] * f, "y": box["height"] - 15})
+        page.get_by_title("Split at the playhead (S)").tap()
     page.wait_for_function("() => document.querySelectorAll('[data-testid=cut]').length === 3")
+    # Tool first: the editor's toolbar is on screen without scrolling past an intro.
+    assert page.get_by_role("heading", level=1).bounding_box()["height"] < 120
     _no_overflow(page)
     _snap(page, "split-7-phone")
     page.get_by_test_id("split-button").click()
