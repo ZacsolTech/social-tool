@@ -5,6 +5,7 @@ import { COMPRESS_PAGES } from "@/lib/compressTools";
 import { CONTENT } from "@/lib/content";
 import { PLATFORMS } from "@/lib/platforms";
 import { SITE } from "@/lib/site";
+import { SPLIT_PAGES } from "@/lib/splitTools";
 import { TOOL_PAGES } from "@/lib/tools";
 
 export const alt = `${SITE.name}: free AI video tools`;
@@ -18,6 +19,7 @@ for (const p of CLIP_PAGES) CARDS[p.slug] = { tool: "AI Clips", h1: p.h1 };
 for (const p of CAPTION_PAGES) CARDS[p.slug] = { tool: "AI Captions", h1: p.h1 };
 for (const p of TOOL_PAGES) CARDS[p.slug] = { tool: "Smart Reframe", h1: p.h1 };
 for (const p of COMPRESS_PAGES) CARDS[p.slug] = { tool: "Video Compressor", h1: p.h1 };
+for (const p of SPLIT_PAGES) CARDS[p.slug] = { tool: "Video Splitter", h1: p.h1 };
 for (const p of PLATFORMS) CARDS[p.slug] = { tool: `${p.short} Downloader`, h1: CONTENT[p.id].h1 };
 
 export function generateStaticParams() {

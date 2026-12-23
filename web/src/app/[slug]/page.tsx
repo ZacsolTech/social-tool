@@ -7,6 +7,7 @@ import { CompressLanding } from "@/components/compress/CompressLanding";
 import { JsonLd } from "@/components/JsonLd";
 import { SeoSchema } from "@/components/SeoSchema";
 import { ToolLanding } from "@/components/reframe/ToolLanding";
+import { SplitLanding } from "@/components/split/SplitLanding";
 import { FaqSection, Features, Hero, HowItWorks, PlatformStrip, Tips, ToolsShowcase, faqJsonLd } from "@/components/sections";
 import { captionPageBySlug } from "@/lib/captionTools";
 import { clipPageBySlug } from "@/lib/clipTools";
@@ -17,6 +18,7 @@ import { SLUGS } from "@/lib/routes";
 import { pageMeta } from "@/lib/seo";
 import { withSeo } from "@/lib/seoData";
 import { SITE } from "@/lib/site";
+import { splitPageBySlug } from "@/lib/splitTools";
 import { toolBySlug } from "@/lib/tools";
 
 export function generateStaticParams() {
@@ -25,7 +27,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const tool = toolBySlug(slug) ?? captionPageBySlug(slug) ?? clipPageBySlug(slug) ?? compressPageBySlug(slug);
+  const tool = toolBySlug(slug) ?? captionPageBySlug(slug) ?? clipPageBySlug(slug) ?? compressPageBySlug(slug) ?? splitPageBySlug(slug);
   if (tool) return withSeo(tool.slug, pageMeta({ title: tool.title, description: tool.description, path: `/${tool.slug}` }));
   const p = bySlug(slug);
   if (!p) notFound();
@@ -59,6 +61,8 @@ async function SlugContent({ params }: { params: PageProps<"/[slug]">["params"] 
   if (clips) return <ClipLanding page={clips} />;
   const compress = compressPageBySlug(slug);
   if (compress) return <CompressLanding page={compress} />;
+  const split = splitPageBySlug(slug);
+  if (split) return <SplitLanding page={split} />;
 
   const p = bySlug(slug);
   if (!p) notFound();

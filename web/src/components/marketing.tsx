@@ -37,7 +37,7 @@ const DEMO_CLIPS: (ClipFrameProps & { title: string; scores: number[] })[] = [
 
 export function ClipsDemo() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20">
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <SectionHeading eyebrow="How it looks" title="Transcript in, scored clips out" />
       <div className="mt-6 grid gap-6 rounded-2xl border border-line bg-elev p-4 shadow-card sm:p-6 lg:grid-cols-[1fr_1.12fr] lg:items-start lg:gap-8">
         <div className="rounded-xl border border-line bg-bg p-4 sm:p-5">
@@ -84,7 +84,7 @@ export function ClipsDemo() {
 
 export function ClosingCta({ href, label, title, body }: { href: string; label: string; title: string; body: string }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-24">
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
       <div className="grid gap-6 rounded-2xl border border-line bg-elev px-6 py-10 shadow-card sm:px-10 sm:py-12 md:grid-cols-[1fr_auto] md:items-center">
         <div>
           <h2 className="max-w-2xl text-balance text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">{title}</h2>

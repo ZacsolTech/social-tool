@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Captions, Crop, Download, Scissors, Shrink } from "lucide-react";
+import { Captions, Crop, Download, Scissors, Shrink, SquareSplitHorizontal } from "lucide-react";
 import type { CatalogTool, ToolId } from "@/lib/catalog";
 
 export const TOOL_ICONS: Record<ToolId, React.ComponentType<{ className?: string }>> = {
@@ -8,6 +8,7 @@ export const TOOL_ICONS: Record<ToolId, React.ComponentType<{ className?: string
   captions: Captions,
   reframe: Crop,
   compress: Shrink,
+  split: SquareSplitHorizontal,
 };
 
 /** The tool's icon on a crisp bordered tile; the featured tool carries the brand accent. */

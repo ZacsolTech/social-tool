@@ -74,7 +74,6 @@ export function MobileMenu() {
             </nav>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
               {[
-                ["/blog", "Blog"],
                 ["/about", "About"],
                 ["/contact", "Contact"],
                 ["/privacy", "Privacy"],
@@ -113,13 +112,6 @@ export function NavLinks() {
           {t.short}
         </Link>
       ))}
-      <Link
-        href="/blog"
-        aria-current={path.startsWith("/blog") ? "page" : undefined}
-        className="inline-flex h-8 items-center rounded-lg px-3 text-muted transition-colors hover:bg-raised/80 hover:text-fg aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-fg"
-      >
-        Blog
-      </Link>
     </>
   );
 }

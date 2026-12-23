@@ -148,11 +148,35 @@ video:-webkit-full-screen {
   button:disabled { cursor: not-allowed; }
 }
 
-/* Keyboard focus: one visible ring, in the accent */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Keyboard focus: one visible ring, in the accent. In the base layer so a field that shows focus its own way
+ * (outline-none + a coloured border on its box) doesn't also get a square ring inside its rounded box. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* One icon weight everywhere (lucide) */
 svg.lucide { stroke-width: 1.5; }
+
+/* Video Splitter: a part marked "removed" on the timeline (darkened, striped). */
+.split-removed {
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.62) 0 6px, rgba(0, 0, 0, 0.48) 6px 12px);
+}
+
+/* The splitter's full-screen editor opens with a short fade and lift. */
+.editor-in {
+  animation: editor-in 180ms ease-out;
+}
+@keyframes editor-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-in {
+    animation: none;
+  }
+}

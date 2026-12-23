@@ -131,6 +131,20 @@ class Settings(BaseSettings):
     compress_max_target_mb: int = 2000          # biggest custom size target
     compress_threads: int = 0                   # encoder threads per job (0 = ffmpeg decides)
 
+    # ---- Video Splitter. See app/split/. Uses the shared uploads and the downloader's links.
+    split_max_duration_sec: int = 3 * 3600      # longest video a project accepts (Fast cuts are cheap)
+    split_precise_max_sec: int = 60 * 60        # most output one Precise (re-encoded) split may make
+    split_max_parts: int = 100                  # parts per split
+    split_min_part_sec: float = 0.3             # shortest part
+    split_daily_per_ip: int = 0                 # splits per visitor per 24 h (re-splits included, 0 = no limit)
+    split_workers: int = 1                      # projects worked on at the same time (Precise is CPU heavy)
+    split_queue_max: int = 30
+    split_active_per_ip: int = 2                # projects one visitor can have preparing/splitting at once
+    split_scenes_max_sec: int = 30 * 60         # scene detection (a full decode) only for videos up to this long
+    split_crf: int = 18                         # Precise cuts: x264 quality (18 = visually the same as the source)
+    split_preset: str = "veryfast"              # Precise cuts: x264 speed
+    split_threads: int = 0                      # encoder threads per job (0 = ffmpeg decides)
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -195,6 +195,6 @@ def test_site_wide_integration(browser):  # noqa: F811
         og = page.locator('meta[property="og:image"]').first.get_attribute("content")
         assert og and page.request.get(og.replace("http://localhost:3000", BASE)).status == 200
     page.goto(f"{BASE}/privacy")
-    assert page.get_by_role("heading", name="Videos you upload (Video Compressor)").is_visible()
+    assert page.get_by_role("heading", name="Videos you upload (Video Compressor and Video Splitter)").is_visible()
     assert not errors, errors
     page.close()

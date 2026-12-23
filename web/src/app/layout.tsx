@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     description: SITE.description,
   },
   twitter: { card: "summary_large_image", title: `${SITE.name}: Free AI Clip Generator`, description: SITE.description },
-  keywords: ["AI clip generator", "long video to shorts", "podcast clips", "auto captions", "Urdu subtitles", "Roman Urdu captions", "video to 9:16", "video compressor", "compress video for WhatsApp", "video downloader"],
+  keywords: ["AI clip generator", "long video to shorts", "podcast clips", "auto captions", "Urdu subtitles", "Roman Urdu captions", "video to 9:16", "video compressor", "compress video for WhatsApp", "video splitter", "split video into parts", "video downloader"],
   category: "technology",
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
   formatDetection: { telephone: false },

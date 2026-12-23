@@ -1,6 +1,5 @@
 /**
- * Every fixed page of the site, in one list: the sitemap and the ZACBOS connector both read it.
- * Blog posts are not here; they live in the database (see seoDb.ts).
+ * Every page of the site, in one list: the sitemap and the ZACBOS connector both read it.
  *
  * `id` is the stable key ZACBOS uses for a page and the key of its SEO overrides: "home" for "/", else the path
  * without the leading slash. Never change an id: its saved SEO fields would be orphaned.
@@ -11,6 +10,7 @@ import { COMPRESS_PAGES } from "./compressTools";
 import { CONTENT } from "./content";
 import { PLATFORMS } from "./platforms";
 import { SITE } from "./site";
+import { SPLIT_PAGES } from "./splitTools";
 import { TOOL_PAGES } from "./tools";
 
 // Bump a date when that group's pages change: search engines re-crawl what changed first.
@@ -20,12 +20,13 @@ const REFRAME_UPDATED = "2026-12-04";
 const CAPTIONS_UPDATED = "2026-12-04";
 const CLIPS_UPDATED = "2026-12-04";
 const COMPRESS_UPDATED = "2026-12-04";
+const SPLIT_UPDATED = "2026-12-21";
 const LEGAL_UPDATED = "2026-12-04";
 
 export type SitePage = {
   id: string;
   path: string;
-  type: "home" | "tool" | "downloader" | "legal" | "blog";
+  type: "home" | "tool" | "downloader" | "legal";
   title: string;
   description: string;
   updated: string;
@@ -42,17 +43,13 @@ export const FIXED = {
     description:
       "Download YouTube, TikTok, Instagram, Facebook and X videos in HD without watermark, or as MP3. One paste, no sign-up, no pop-up ads. Free.",
   },
-  blog: {
-    title: "Blog",
-    description: `Guides and tips from ${SITE.name}: turning long videos into Shorts, captions that get watched, and posting to TikTok, Reels and YouTube.`,
-  },
   about: {
     title: "About",
-    description: `${SITE.name} is a free AI studio for creators: AI Clips turns long videos into Shorts, plus AI Captions, Smart Reframe, a Video Compressor and a video downloader.`,
+    description: `${SITE.name} is a free AI studio for creators: AI Clips turns long videos into Shorts, plus AI Captions, Smart Reframe, a Video Compressor, a Video Splitter and a video downloader.`,
   },
   contact: {
     title: "Contact",
-    description: `Contact the ${SITE.name} team: questions, feedback or a problem with AI Clips, Captions, Reframe, the Video Compressor or the video downloader. We reply within two days.`,
+    description: `Contact the ${SITE.name} team: questions, feedback or a problem with AI Clips, Captions, Reframe, the Video Compressor, the Splitter or the video downloader. We reply within two days.`,
   },
   privacy: {
     title: "Privacy Policy",
@@ -60,7 +57,7 @@ export const FIXED = {
   },
   terms: {
     title: "Terms of Service",
-    description: `The terms for using ${SITE.name} AI Clips, Captions, Reframe, the Video Compressor and the video downloader: fair use, your content and AI results.`,
+    description: `The terms for using ${SITE.name} AI Clips, Captions, Reframe, the Video Compressor, the Video Splitter and the video downloader: fair use, your content and AI results.`,
   },
   dmca: {
     title: "Copyright & DMCA",
@@ -97,6 +94,7 @@ export const SITE_PAGES: SitePage[] = [
   ...CAPTION_PAGES.map(tool(CAPTIONS_UPDATED)),
   ...TOOL_PAGES.map(tool(REFRAME_UPDATED)),
   ...COMPRESS_PAGES.map(tool(COMPRESS_UPDATED)),
+  ...SPLIT_PAGES.map(tool(SPLIT_UPDATED)),
   { id: "video-downloader", path: "/video-downloader", type: "downloader", ...FIXED.downloader, updated: DOWNLOADER_UPDATED, priority: 0.9, changeFrequency: "weekly" },
   ...PLATFORMS.map((p): SitePage => ({
     id: p.slug,
@@ -108,7 +106,6 @@ export const SITE_PAGES: SitePage[] = [
     priority: 0.8,
     changeFrequency: "weekly",
   })),
-  { id: "blog", path: "/blog", type: "blog", ...FIXED.blog, updated: SITE_UPDATED, priority: 0.7, changeFrequency: "weekly" },
   ...(["about", "contact", "privacy", "terms", "dmca"] as const).map(legal),
 ];
 

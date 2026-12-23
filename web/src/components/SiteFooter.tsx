@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line bg-elev">
+    <footer className="mt-16 border-t border-line bg-elev">
       <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
         <div className="flex flex-col gap-4 border-b border-line pb-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
@@ -17,7 +17,7 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:grid-cols-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-10 sm:grid-cols-4 sm:px-6 lg:grid-cols-7">
         {TOOLS.map((t) => (
           <div key={t.id}>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-subtle">
@@ -41,7 +41,6 @@ export function SiteFooter() {
           <ul className="mt-3.5 space-y-2.5 text-sm text-muted">
             {[
               ["/about", "About"],
-              ["/blog", "Blog"],
               ["/contact", "Contact"],
               ["/privacy", "Privacy policy"],
               ["/terms", "Terms of service"],

@@ -57,16 +57,14 @@ export default function Home() {
       <SeoSchema id="home" />
 
       <section>
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
+        <div className="mx-auto max-w-6xl px-4 pb-6 pt-6 sm:px-6 sm:pt-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h1 className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
-              Long videos in, Shorts out
-            </h1>
-            <p className="mx-auto mt-3 max-w-xl text-pretty text-base leading-relaxed text-muted">
+            <h1 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">Long videos in, Shorts out</h1>
+            <p className="mx-auto mt-2 max-w-xl text-pretty text-base leading-relaxed text-muted">
               Upload a video or paste a link. {SITE.name} finds the best moments and turns them into captioned vertical clips.
             </p>
           </div>
-          <div id="tool" className="mt-8 scroll-mt-24">
+          <div id="tool" className="mt-5 scroll-mt-20">
             <ClipTool />
           </div>
           <TrustRow />

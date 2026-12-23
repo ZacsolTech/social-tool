@@ -5,7 +5,7 @@ export const alt = `${SITE.name} AI Clips: turn long videos into Shorts, free`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const TOOLS = ["AI Clips", "Captions", "Reframe", "Downloader", "Compressor"];
+const TOOLS = ["AI Clips", "Captions", "Reframe", "Downloader", "Compressor", "Splitter"];
 
 export default function OgImage() {
   return new ImageResponse(

@@ -5,53 +5,34 @@
  *  WHAT THIS FILE DOES
  *    Lets ZACBOS (an SEO platform) read this website's pages and apply the SEO
  *    fixes the site owner approved in ZACBOS: SEO titles, meta descriptions,
- *    canonical URLs, noindex, structured data (JSON-LD), image alt text,
- *    redirects and new blog posts. It also serves /sitemap.xml and /robots.txt
- *    and applies redirects. It can never change page content, prices or users.
+ *    canonical URLs, noindex, structured data (JSON-LD) and redirects. It also
+ *    serves /sitemap.xml and /robots.txt and applies redirects. It can never
+ *    change page content, prices or users. (The site has no blog, so it takes
+ *    no posts.)
  *
  *  HOW IT IS WIRED IN THIS PROJECT (Klyprima)
  *    - Endpoint:   src/app/api/zacbos/route.ts  (POST /api/zacbos)
  *    - Redirects:  src/proxy.ts (Next 16 renamed middleware.ts to proxy.ts; it always runs on Node.js)
  *    - Storage:    src/lib/seoDb.ts, a SQLite file (ZACBOS_DB_PATH, default web/.data/zacbos.db) with
- *                  migrations: tables seo, redirects, posts, post_images.
- *    - Pages:      the site's fixed pages come from src/lib/pages.ts (code, not a CMS); blog posts from the
- *                  database. Page ids are "home", the page's path ("about", "tiktok-downloader") or "post-<n>".
+ *                  migrations: tables seo, redirects.
+ *    - Pages:      the site's pages come from src/lib/pages.ts (code, not a CMS). Page ids are "home" or the
+ *                  page's path ("about", "tiktok-downloader").
  *    - Rendering:  every page's generateMetadata() goes through withSeo() (src/lib/seoData.ts) and renders
- *                  <SeoSchema>; blog posts render at /blog/<slug>.
- *    - Sitemap / robots: the project keeps its own src/app/sitemap.ts and robots.ts (the sitemap now also lists
- *                  blog posts and leaves out noindex pages), so zacbosSitemap / zacbosRobots below are not routed.
+ *                  <SeoSchema>.
+ *    - Sitemap / robots: the project keeps its own src/app/sitemap.ts and robots.ts (the sitemap leaves out
+ *                  noindex pages), so zacbosSitemap / zacbosRobots below are not routed.
  *    - Key:        the environment variable ZACBOS_CONNECTION_KEY.
  * ========================================================================== */
 import crypto from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { SITE_PAGES, sitePageById, type SitePage } from "./pages";
-import { bodyImages, markdownToBasicHtml, sanitizePostHtml, setBodyImageAlts } from "./postHtml";
-import {
-  inTransaction,
-  postById,
-  postBySlug,
-  postImageSave,
-  postImageSetAlt,
-  postSave,
-  postSetHtml,
-  postsPublished,
-  redirectCreate,
-  redirectDelete,
-  redirectsAll,
-  seoAll,
-  seoGet,
-  seoSave,
-  type PostRow,
-  type SeoPatch,
-  type SeoRow,
-  ZACBOS_TAG,
-} from "./seoDb";
+import { redirectCreate, redirectDelete, redirectsAll, seoAll, seoGet, seoSave, type SeoPatch, type SeoRow, ZACBOS_TAG } from "./seoDb";
 import { SITE } from "./site";
 
 const KEY = process.env.ZACBOS_CONNECTION_KEY ?? "";
 const ALLOWED_FIELDS = ["meta_title", "meta_description", "canonical", "noindex", "schema"];
-const CAPABILITIES = [...ALLOWED_FIELDS, "image_alt", "redirect", "post"];
+const CAPABILITIES = [...ALLOWED_FIELDS, "redirect"];
 
 class NotConnected extends Error {}
 /** Input ZACBOS sent that can't be saved: answered with 400 and the message. */
@@ -86,8 +67,7 @@ export async function zacbosApi(req: NextRequest) {
       }
       case "update_page": {
         const fields = Object.fromEntries(Object.entries(body.fields ?? {}).filter(([k]) => ALLOWED_FIELDS.includes(k)));
-        const images = (body.images ?? []).map((i: { id: unknown; alt?: unknown }) => ({ id: String(i.id), alt: String(i.alt ?? "") }));
-        await saveSeo(String(body.id), fields, images);
+        await saveSeo(String(body.id), fields);
         return NextResponse.json({ page: await getPage(String(body.id)) });
       }
       case "list_redirects":
@@ -98,8 +78,6 @@ export async function zacbosApi(req: NextRequest) {
         return (await deleteRedirect(String(body.id)))
           ? NextResponse.json({ deleted: true })
           : NextResponse.json({ error: "Redirect not found" }, { status: 404 });
-      case "publish_post":
-        return NextResponse.json({ post: await publishPost(body) });
       default:
         return NextResponse.json({ error: "Unknown action" }, { status: 400 });
     }
@@ -164,19 +142,8 @@ export type Page = {
   images?: { id: string; src: string; alt: string }[];
 };
 export type Redirect = { id: string; source: string; target: string; status_code: number };
-export type Post = {
-  title: string; slug: string; html: string; markdown: string; excerpt: string;
-  meta_title: string; meta_description: string; tags: string[]; category: string; author: string;
-  status: "draft" | "published"; date: string | null; schema: object[]; remote_id: string | null;
-  image: null | { filename: string; mime_type: string; alt: string; data_base64: string };
-};
 
-const POST_ID = /^post-(\d+)$/;
-const postPageId = (id: number) => `post-${id}`;
 const pageUrl = (path: string) => (path === "/" ? SITE.url : `${SITE.url}${path}`);
-const postUrl = (slug: string) => `${SITE.url}/blog/${slug}`;
-/** Changes with the image, so browsers and crawlers never keep an old one. */
-const coverSrc = (p: PostRow) => `${SITE.url}/blog/media/${p.id}?v=${encodeURIComponent(p.image!.updated_at)}`;
 
 function seoFields(seo: SeoRow | null | undefined) {
   return {
@@ -197,42 +164,19 @@ function sitePageToPage(p: SitePage, seo: SeoRow | null | undefined): Page {
     excerpt: p.description,
     updated_at: p.updated,
     ...seoFields(seo),
-    images: [], // the fixed pages have no content images (their pictures are icons and generated share cards)
-  };
-}
-
-function postToPage(p: PostRow, seo: SeoRow | null | undefined): Page {
-  return {
-    id: postPageId(p.id),
-    url: postUrl(p.slug),
-    type: "post",
-    title: p.title,
-    excerpt: p.excerpt,
-    updated_at: p.updated_at,
-    ...seoFields(seo),
-    images: [...(p.image ? [{ id: "cover", src: coverSrc(p), alt: p.image.alt }] : []), ...bodyImages(p.html)],
+    images: [], // the pages have no content images (their pictures are icons and generated share cards)
   };
 }
 
 /** Published pages after `cursor` (null = from the start), oldest first. */
 async function listPages(cursor: string | null, limit: number): Promise<{ pages: Page[]; nextCursor: string | null }> {
   const seo = seoAll();
-  const fixed = SITE_PAGES.map((p) => sitePageToPage(p, seo.get(p.id)));
-  const posts = postsPublished();
-  const all = [...fixed, ...posts.map((p) => postToPage(p, seo.get(postPageId(p.id))))];
+  const all = SITE_PAGES.map((p) => sitePageToPage(p, seo.get(p.id)));
 
   let start = 0;
   if (cursor) {
     const at = all.findIndex((p) => p.id === cursor);
-    if (at >= 0) start = at + 1;
-    else {
-      // The cursor's post was unpublished meanwhile: carry on with the next newer post.
-      const m = String(cursor).match(POST_ID);
-      if (m) {
-        const next = posts.findIndex((p) => p.id > Number(m[1]));
-        start = next >= 0 ? fixed.length + next : all.length;
-      }
-    }
+    start = at >= 0 ? at + 1 : all.length;
   }
   const take = Math.min(Math.max(Math.floor(limit), 1), 500);
   const pages = all.slice(start, start + take);
@@ -241,11 +185,8 @@ async function listPages(cursor: string | null, limit: number): Promise<{ pages:
 
 /** One page by id, or null. */
 async function getPage(id: string): Promise<Page | null> {
-  const fixed = sitePageById(id);
-  if (fixed) return sitePageToPage(fixed, seoGet(id));
-  const m = id.match(POST_ID);
-  const post = m ? postById(Number(m[1])) : null;
-  return post ? postToPage(post, seoGet(id)) : null;
+  const page = sitePageById(id);
+  return page ? sitePageToPage(page, seoGet(id)) : null;
 }
 
 const optionalText = (v: unknown) => {
@@ -292,24 +233,11 @@ function toSeoPatch(fields: Record<string, unknown>): SeoPatch {
 /** Pages re-read the database on their next visit. */
 const refreshPages = () => revalidateTag(ZACBOS_TAG, { expire: 0 });
 
-/** Save only the keys present in `fields` (schema is an array: store as JSON) and each image's alt. */
-async function saveSeo(id: string, fields: Record<string, unknown>, images: { id: string; alt: string }[]): Promise<void> {
-  const fixed = sitePageById(id);
-  const m = id.match(POST_ID);
-  const post = !fixed && m ? postById(Number(m[1])) : null;
-  if (!fixed && !post) throw new PageNotFound();
+/** Save only the keys present in `fields` (schema is an array: store as JSON). */
+async function saveSeo(id: string, fields: Record<string, unknown>): Promise<void> {
+  if (!sitePageById(id)) throw new PageNotFound();
   const patch = toSeoPatch(fields);
-
-  inTransaction(() => {
-    if (Object.keys(patch).length) seoSave(id, patch);
-    // Only posts have images whose alt text is stored; ids that aren't on the page are ignored.
-    if (post && images.length) {
-      const cover = images.find((i) => i.id === "cover");
-      if (cover && post.image) postImageSetAlt(post.id, cover.alt.trim());
-      const inBody = new Map(images.filter((i) => i.id.startsWith("img-")).map((i) => [i.id, i.alt.trim()]));
-      if (inBody.size) postSetHtml(post.id, setBodyImageAlts(post.html, inBody));
-    }
-  });
+  if (Object.keys(patch).length) seoSave(id, patch);
   refreshPages();
 }
 
@@ -344,74 +272,4 @@ async function saveRedirect(source: string, target: string, statusCode: number):
 async function deleteRedirect(id: string): Promise<boolean> {
   const n = Number(id);
   return Number.isInteger(n) && redirectDelete(n);
-}
-
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-
-const slugify = (s: string) =>
-  s
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 120)
-    .replace(/-+$/, "");
-
-function toDate(v: unknown): string | null {
-  if (!v) return null;
-  const d = new Date(String(v));
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
-}
-
-/** Create a blog post, or update the one with the same slug (or post.remote_id). */
-async function publishPost(post: Post): Promise<{ id: string; url: string; status: "draft" | "published" }> {
-  const title = String(post.title ?? "").trim();
-  if (!title) throw new BadRequest("A post needs a title");
-  const slug = slugify(String(post.slug || title));
-  if (!slug) throw new BadRequest("A post needs a slug made of letters or numbers");
-
-  const remote = String(post.remote_id ?? "").match(/^(?:post-)?(\d+)$/);
-  const byRemote = remote ? postById(Number(remote[1])) : null;
-  const bySlug = postBySlug(slug);
-  if (byRemote && bySlug && bySlug.id !== byRemote.id) throw new BadRequest(`Another post already uses the slug "${slug}"`);
-  const existing = byRemote ?? bySlug;
-
-  const status = post.status === "published" ? "published" : "draft";
-  const html = post.html ? sanitizePostHtml(String(post.html)) : markdownToBasicHtml(String(post.markdown ?? ""));
-  const date = toDate(post.date) ?? existing?.published_at ?? (status === "published" ? new Date().toISOString() : null);
-
-  let image: { filename: string; mime_type: string; alt: string; data: Uint8Array } | null = null;
-  if (post.image?.data_base64) {
-    const mime = String(post.image.mime_type ?? "").toLowerCase();
-    if (!IMAGE_TYPES.includes(mime)) throw new BadRequest(`The image must be one of: ${IMAGE_TYPES.join(", ")}`);
-    const data = Buffer.from(String(post.image.data_base64), "base64");
-    if (!data.length || data.length > MAX_IMAGE_BYTES) throw new BadRequest("The image must be between 1 byte and 8 MB");
-    image = { filename: String(post.image.filename ?? ""), mime_type: mime, alt: String(post.image.alt ?? "").trim(), data };
-  }
-
-  const id = inTransaction(() => {
-    const id = postSave(existing?.id ?? null, {
-      slug,
-      title,
-      html,
-      excerpt: String(post.excerpt ?? "").trim(),
-      tags: Array.isArray(post.tags) ? post.tags.map((t) => String(t).trim()).filter(Boolean) : [],
-      category: String(post.category ?? "").trim(),
-      author: String(post.author ?? "").trim(),
-      status,
-      published_at: date,
-    });
-    // A post sent again without an image keeps the one it has.
-    if (image) postImageSave(id, image);
-    const seo: SeoPatch = {};
-    if ("meta_title" in post) seo.meta_title = optionalText(post.meta_title);
-    if ("meta_description" in post) seo.meta_description = optionalText(post.meta_description);
-    if ("schema" in post) seo.schema = toSchema(post.schema);
-    if (Object.keys(seo).length) seoSave(postPageId(id), seo);
-    return id;
-  });
-  refreshPages();
-  return { id: postPageId(id), url: postUrl(slug), status };
 }

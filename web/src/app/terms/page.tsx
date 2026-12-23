@@ -23,8 +23,8 @@ export default function Page() {
       </p>
       <h2>Uploads and the AI tools</h2>
       <p>
-        When you upload a video, or send a link to AI Clips, Captions, Reframe or the Video Compressor, you confirm you have the right
-        to edit and repost it. We process it only to create what you asked for (clips, captions, vertical or compressed videos), keep the files only so you can
+        When you upload a video, or send a link to AI Clips, Captions, Reframe, the Video Compressor or the Video Splitter, you confirm you have the right
+        to edit and repost it. We process it only to create what you asked for (clips, captions, vertical, compressed or split videos), keep the files only so you can
         download them, and delete them automatically within 24 hours. Fair-use limits (file size, video length and uses per day)
         keep the service fast and free for everyone.
       </p>
