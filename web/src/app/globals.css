@@ -3,44 +3,52 @@
 /* Theme switch: data-theme on <html> (set before paint by the inline script in layout). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Cinema Studio palette: crisp neutral surfaces with an eye-catching studio crimson accent for video tools. */
+/* System 1: Mogok Ruby × Pyrite Champagne × Dolomite Marble (zero blue, 520-700nm mineral band). */
 :root {
-  --bg: #fafaf9;
-  --bg-elev: #ffffff;
-  --raised: #f4f4f2;
-  --fg: #141413;
-  --muted: #52524e;
-  --subtle: #73736e;
-  --line: rgba(20, 20, 19, 0.08);
-  --line-strong: rgba(20, 20, 19, 0.16);
-  --accent: #e11d48;
-  --accent-hover: #be123c;
-  --accent-fg: #ffffff;
-  --accent-ink: #be123c;
-  --accent-soft: #fff1f2;
-  --ok: #16a34a;
-  --danger: #dc2626;
-  --shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 4px 12px rgba(20, 20, 19, 0.03);
+  --bg: #faf6f0;
+  --bg-elev: #fffdf9;
+  --raised: #f2ece3;
+  --fg: #1b1415;
+  --muted: #5e5152;
+  --subtle: #8c7d7e;
+  --line: rgba(27, 20, 21, 0.09);
+  --line-strong: rgba(27, 20, 21, 0.17);
+  --accent: #7a1828;
+  --accent-hover: #a62639;
+  --accent-fg: #fff9f5;
+  --accent-ink: #7a1828;
+  --accent-soft: rgba(122, 24, 40, 0.08);
+  --gold: #b08238;
+  --gold-soft: rgba(176, 130, 56, 0.12);
+  --ok: #1f5e43;
+  --danger: #9b1c31;
+  --sheen-page: radial-gradient(ellipse 85% 48% at 50% -8%, rgba(255, 255, 255, 0.95), rgba(176, 130, 56, 0.08) 48%, transparent 76%);
+  --sheen-card: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 46%);
+  --shadow: 0 1px 2px rgba(27, 20, 21, 0.05), 0 10px 28px rgba(27, 20, 21, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f1014;
-  --bg-elev: #17191f;
-  --raised: #22252e;
-  --fg: #f4f4f5;
-  --muted: #a1a1aa;
-  --subtle: #71717a;
-  --line: rgba(244, 244, 245, 0.08);
-  --line-strong: rgba(244, 244, 245, 0.16);
-  --accent: #f43f5e;
-  --accent-hover: #fb7185;
-  --accent-fg: #ffffff;
-  --accent-ink: #fb7185;
-  --accent-soft: rgba(244, 63, 94, 0.14);
-  --ok: #22c55e;
-  --danger: #ef4444;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --bg: #171213;
+  --bg-elev: #211a1b;
+  --raised: #2c2325;
+  --fg: #f7f2ed;
+  --muted: #c2b4b5;
+  --subtle: #8f8182;
+  --line: rgba(247, 242, 237, 0.11);
+  --line-strong: rgba(247, 242, 237, 0.21);
+  --accent: #b83246;
+  --accent-hover: #d1455a;
+  --accent-fg: #fff9f5;
+  --accent-ink: #f07585;
+  --accent-soft: rgba(184, 50, 70, 0.2);
+  --gold: #e0b86e;
+  --gold-soft: rgba(224, 184, 110, 0.16);
+  --ok: #5ec495;
+  --danger: #f07585;
+  --sheen-page: radial-gradient(ellipse 85% 48% at 50% -8%, rgba(224, 184, 110, 0.13), rgba(184, 50, 70, 0.08) 48%, transparent 76%);
+  --sheen-card: linear-gradient(180deg, rgba(255, 248, 240, 0.07) 0%, rgba(255, 248, 240, 0) 46%);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.36), 0 14px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 248, 240, 0.12);
   color-scheme: dark;
 }
 
@@ -58,9 +66,12 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --shadow-card: var(--shadow);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -74,10 +85,23 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--sheen-page), radial-gradient(rgba(128, 120, 110, 0.04) 1px, transparent 0);
+  background-size: 100% 620px, 20px 20px;
+  background-repeat: no-repeat, repeat;
   color: var(--fg);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
+}
+
+/* Polished stone & faceted ruby luster across both light and dark modes */
+.shadow-card {
+  background-image: var(--sheen-card);
+}
+
+.bg-accent {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px rgba(122, 24, 40, 0.24);
 }
 
 ::selection {
