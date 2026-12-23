@@ -457,9 +457,11 @@ export function SplitEditor(p: EditorProps) {
       </header>
       {p.messages}
 
-      <div className={clsx("flex min-h-0 flex-1 flex-col lg:flex-row", p.locked && "pointer-events-none select-none opacity-60")} aria-disabled={p.locked || undefined}>
+      <div className={clsx("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain lg:flex-row lg:overflow-hidden", p.locked && "pointer-events-none select-none opacity-60")} aria-disabled={p.locked || undefined}>
         {/* the video, the tools and the timeline */}
-        <div className="flex min-w-0 flex-col lg:flex-1">
+        {/* Phones scroll the whole editor (video, timeline, output, parts) as one page; on desktop the video and
+            timeline fill the left and the parts list scrolls on its own. */}
+        <div className="flex min-w-0 shrink-0 flex-col lg:min-h-0 lg:flex-1 lg:shrink">
           <div className="relative grid h-[34vh] shrink-0 place-items-center bg-raised p-2 [container-type:size] sm:h-[42vh] sm:p-4 lg:h-auto lg:min-h-0 lg:flex-1 lg:p-6">
             <div
               className="relative grid max-h-full place-items-center overflow-hidden rounded-lg bg-black shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] ring-1 ring-black/10 sm:rounded-xl dark:ring-white/10"
@@ -546,11 +548,11 @@ export function SplitEditor(p: EditorProps) {
         </div>
 
         {/* what you get: the output and the parts */}
-        <aside className="flex min-h-0 flex-1 flex-col border-t border-line lg:w-80 lg:flex-none lg:border-l lg:border-t-0 xl:w-96">
+        <aside className="flex shrink-0 flex-col border-t border-line lg:min-h-0 lg:w-80 lg:border-l lg:border-t-0 xl:w-96">
           <div className="shrink-0 border-b border-line p-3 sm:px-4">
             <OutputOptions output={p.output} setOutput={p.setOutput} locked={p.locked} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:px-4">
+          <div className="p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-3">
             <PartsList
               cuts={cuts}
               duration={duration}
