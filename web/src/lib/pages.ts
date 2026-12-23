@@ -1,6 +1,5 @@
 /**
- * Every fixed page of the site, in one list: the sitemap and the ZACBOS connector both read it.
- * Blog posts are not here; they live in the database (see seoDb.ts).
+ * Every page of the site, in one list: the sitemap and the ZACBOS connector both read it.
  *
  * `id` is the stable key ZACBOS uses for a page and the key of its SEO overrides: "home" for "/", else the path
  * without the leading slash. Never change an id: its saved SEO fields would be orphaned.
@@ -27,7 +26,7 @@ const LEGAL_UPDATED = "2026-12-04";
 export type SitePage = {
   id: string;
   path: string;
-  type: "home" | "tool" | "downloader" | "legal" | "blog";
+  type: "home" | "tool" | "downloader" | "legal";
   title: string;
   description: string;
   updated: string;
@@ -43,10 +42,6 @@ export const FIXED = {
     title: "Free Video Downloader: No Watermark, HD & MP3",
     description:
       "Download YouTube, TikTok, Instagram, Facebook and X videos in HD without watermark, or as MP3. One paste, no sign-up, no pop-up ads. Free.",
-  },
-  blog: {
-    title: "Blog",
-    description: `Guides and tips from ${SITE.name}: turning long videos into Shorts, captions that get watched, and posting to TikTok, Reels and YouTube.`,
   },
   about: {
     title: "About",
@@ -111,7 +106,6 @@ export const SITE_PAGES: SitePage[] = [
     priority: 0.8,
     changeFrequency: "weekly",
   })),
-  { id: "blog", path: "/blog", type: "blog", ...FIXED.blog, updated: SITE_UPDATED, priority: 0.7, changeFrequency: "weekly" },
   ...(["about", "contact", "privacy", "terms", "dmca"] as const).map(legal),
 ];
 

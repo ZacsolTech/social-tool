@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { ZACBOS_TAG, postBySlug, postsPublished, seoAll, seoGet, type PostRow, type SeoRow } from "./seoDb";
+import { ZACBOS_TAG, seoAll, seoGet, type SeoRow } from "./seoDb";
 
 /** A broken or missing database must never break a page: it just means "no overrides". */
 function safely<T>(read: () => T, fallback: T): T {
@@ -30,25 +30,6 @@ export async function getNoindexIds(): Promise<string[]> {
   cacheTag(ZACBOS_TAG);
   cacheLife("minutes");
   return safely(() => [...seoAll()].filter(([, s]) => s.noindex).map(([id]) => id), []);
-}
-
-/** Published posts, newest first. */
-export async function getPublishedPosts(): Promise<PostRow[]> {
-  "use cache";
-  cacheTag(ZACBOS_TAG);
-  cacheLife("minutes");
-  return safely(() => postsPublished().reverse(), []);
-}
-
-/** A published post, or null (drafts are never shown). */
-export async function getPublishedPost(slug: string): Promise<PostRow | null> {
-  "use cache";
-  cacheTag(ZACBOS_TAG);
-  cacheLife("minutes");
-  return safely(() => {
-    const p = postBySlug(slug);
-    return p?.status === "published" ? p : null;
-  }, null);
 }
 
 /**
