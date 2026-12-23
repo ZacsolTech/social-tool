@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="oct-clip">
+      <path d="M20 6H44L58 20V44L44 58H20L6 44V20L20 6Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#oct-clip)">
+    <polygon points="0,0 64,0 0,64" fill="#A62639"/>
+    <polygon points="64,0 64,64 0,64" fill="#1B1415"/>
+  </g>
+  <path d="M22.5 12H41.5L52 22.5V41.5L41.5 52H22.5L12 41.5V22.5L22.5 12Z" stroke="#D9AE62" stroke-width="1.4" opacity="0.78"/>
+  <rect x="20" y="18" width="6.5" height="28" rx="3.25" fill="#FFF9F5"/>
+  <path d="M29 32L40.5 20.5C41.8 19.2 44 20.1 44 22V26.5L34.5 36L29 32Z" fill="#FFF9F5"/>
+  <path d="M29 32L34.5 28L44 37.5V42C44 43.9 41.8 44.8 40.5 43.5L29 32Z" fill="#D9AE62"/>
+</svg>

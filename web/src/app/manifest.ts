@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
-    background_color: "#fafaf9",
-    theme_color: "#e11d48",
+    background_color: "#faf6f0",
+    theme_color: "#7a1828",
     categories: ["photo", "productivity", "utilities"],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
