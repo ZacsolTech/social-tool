@@ -14,6 +14,7 @@ export function SourcePicker({
   maxUploadMb,
   dropTitle,
   initialTab = "upload",
+  hideNote = false,
   onFile,
   onLink,
 }: {
@@ -21,6 +22,8 @@ export function SourcePicker({
   maxUploadMb: number;
   dropTitle: string;
   initialTab?: "upload" | "link";
+  /** The tool shows its own "only use videos you own" line under the picker. */
+  hideNote?: boolean;
   onFile: (f: File) => void;
   onLink: (l: LinkHandoff) => void;
 }) {
@@ -88,13 +91,13 @@ export function SourcePicker({
           />
         </label>
       ) : (
-        <LinkInput onLink={onLink} />
+        <LinkInput onLink={onLink} hideNote={hideNote} />
       )}
     </div>
   );
 }
 
-function LinkInput({ onLink }: { onLink: (l: LinkHandoff) => void }) {
+function LinkInput({ onLink, hideNote }: { onLink: (l: LinkHandoff) => void; hideNote: boolean }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -127,7 +130,7 @@ function LinkInput({ onLink }: { onLink: (l: LinkHandoff) => void }) {
 
   return (
     <div className="space-y-3">
-      <form onSubmit={go} className="flex gap-2 rounded-xl border border-line-strong bg-bg p-1.5 transition-colors focus-within:border-accent">
+      <form onSubmit={go} className="flex gap-2 rounded-xl border border-line-strong bg-bg p-1.5 transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15">
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -156,7 +159,7 @@ function LinkInput({ onLink }: { onLink: (l: LinkHandoff) => void }) {
           </div>
         </div>
       )}
-      <p className="text-xs text-subtle">Only use videos you own or have permission to repost.</p>
+      {!hideNote && <p className="text-xs text-subtle">Only use videos you own or have permission to repost.</p>}
     </div>
   );
 }

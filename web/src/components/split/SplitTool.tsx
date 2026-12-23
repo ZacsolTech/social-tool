@@ -357,6 +357,7 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
               maxUploadMb={maxMb}
               dropTitle="Drop the video you want to split"
               initialTab={preset?.source}
+              hideNote
               onFile={startUpload}
               onLink={startLink}
             />

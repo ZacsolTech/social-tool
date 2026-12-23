@@ -148,10 +148,13 @@ video:-webkit-full-screen {
   button:disabled { cursor: not-allowed; }
 }
 
-/* Keyboard focus: one visible ring, in the accent */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Keyboard focus: one visible ring, in the accent. In the base layer so a field that shows focus its own way
+ * (outline-none + a coloured border on its box) doesn't also get a square ring inside its rounded box. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* One icon weight everywhere (lucide) */

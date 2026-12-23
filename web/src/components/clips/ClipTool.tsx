@@ -617,7 +617,7 @@ function LinkInput({ onLink }: { onLink: (l: ClipsHandoff) => void }) {
 
   return (
     <div className="space-y-3">
-      <form onSubmit={go} className="flex gap-2 rounded-2xl border border-line-strong bg-bg p-1.5 focus-within:border-accent">
+      <form onSubmit={go} className="flex gap-2 rounded-2xl border border-line-strong bg-bg p-1.5 transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15">
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}

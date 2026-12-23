@@ -122,8 +122,8 @@ export function Downloader({ platformHint }: { platformHint?: PlatformId }) {
           submit(value);
         }}
         className={clsx(
-          "group relative flex items-center gap-2 rounded-2xl border bg-elev p-2 shadow-card transition-colors sm:rounded-[20px]",
-          phase === "error" ? "border-danger/60" : "border-line-strong focus-within:border-accent",
+          "group relative flex items-center gap-2 rounded-2xl border bg-elev p-2 shadow-card transition-[border-color,box-shadow] sm:rounded-[20px]",
+          phase === "error" ? "border-danger/60" : "border-line-strong focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15",
         )}
       >
         <span className="grid size-10 shrink-0 place-items-center">
