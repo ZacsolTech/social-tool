@@ -8,6 +8,7 @@ import {
   addCut,
   blockReason,
   cutRange,
+  deleteSide,
   fitTo,
   formatLength,
   formatTime,
@@ -82,6 +83,22 @@ test("a new cut keeps the part's name on the first half and its removed state on
     { name: "Ending", keep: false },
     { name: "", keep: false },
   ]);
+});
+
+test("Q / W delete the piece before or after the playhead in one step", () => {
+  const before = deleteSide(EMPTY, 4, "before", 10)!;
+  assert.deepEqual(before.cuts.cuts, [4]);
+  assert.equal(before.part, 0);
+  assert.deepEqual(before.cuts.parts.map((p) => p.keep), [false, true]);
+  const after = deleteSide(before.cuts, 7, "after", 10)!;
+  assert.deepEqual(after.cuts.cuts, [4, 7]);
+  assert.deepEqual(after.cuts.parts.map((p) => p.keep), [false, true, false]);
+  // On a cut already: the whole part on that side goes, no new cut.
+  const onCut = deleteSide(fromCuts([3, 6], 10), 6, "before", 10)!;
+  assert.deepEqual(onCut.cuts.cuts, [3, 6]);
+  assert.deepEqual(onCut.cuts.parts.map((p) => p.keep), [true, false, true]);
+  assert.equal(deleteSide(EMPTY, 0, "before", 10), null);
+  assert.equal(deleteSide(EMPTY, 10, "after", 10), null);
 });
 
 test("removing a cut merges its parts (kept if either was)", () => {
@@ -264,5 +281,5 @@ test("the main button says what will happen, and a split that can't run says why
   assert.match(blockReason(c, D, { ...o, preciseMaxSec: 30 })!, /Choose Fast/);
   assert.match(blockReason(c, D, { ...o, maxParts: 1 })!, /up to 1 at a time/);
   const none = setPart(setPart(setPart(c, 0, { keep: false }), 1, { keep: false }), 2, { keep: false });
-  assert.match(blockReason(none, D, o)!, /Keep at least one/);
+  assert.match(blockReason(none, D, o)!, /Restore at least one/);
 });

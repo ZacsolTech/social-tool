@@ -98,7 +98,7 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
   const [output, setOutput] = useState<SplitOutput>(preset?.output ?? "separate");
   const [smart, setSmart] = useState(true);
   const [auto, setAuto] = useState<AutoChoice>(() => initialAuto(preset));
-  const [autoOpen, setAutoOpen] = useState(true);
+  const [autoOpen, setAutoOpen] = useState(!!preset?.auto);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -319,7 +319,7 @@ export function SplitTool({ preset }: { preset?: SplitPreset }) {
     setEditing(false);
     setError(null);
     setNotice(null);
-    setAutoOpen(true);
+    setAutoOpen(!!preset?.auto);
     autoApplied.current = null;
     restored.current = false;
     writeSession(SPLIT_JOB_KEY, null);

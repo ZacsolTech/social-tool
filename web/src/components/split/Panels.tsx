@@ -3,7 +3,7 @@
 /** The splitter editor's panels: Auto split, the list of parts, and the output options. */
 
 import clsx from "clsx";
-import { Check, ChevronDown, Eye, EyeOff, Info, Play, Sparkles, Wand2 } from "lucide-react";
+import { Check, ChevronDown, Info, Play, RotateCcw, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { formatSize } from "@/lib/compressCore";
 import type { Filmstrip } from "@/lib/split";
@@ -263,9 +263,9 @@ export function PartsList({
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-medium">
-          Parts <span className="text-muted">({segs.filter((s) => s.keep).length} kept{segs.some((s) => !s.keep) ? `, ${segs.filter((s) => !s.keep).length} removed` : ""})</span>
+          Parts <span className="text-muted">({segs.filter((s) => s.keep).length} kept{segs.some((s) => !s.keep) ? `, ${segs.filter((s) => !s.keep).length} deleted` : ""})</span>
         </h3>
-        <span className="text-xs text-subtle">Click a part to jump to it</span>
+        <span className="hidden text-xs text-subtle sm:inline">Each part becomes its own video</span>
       </div>
       <ol className="max-h-[22rem] space-y-1.5 overflow-y-auto pr-1 [scrollbar-width:thin]" data-testid="parts">
         {segs.map((s) => {
@@ -317,6 +317,7 @@ export function PartsList({
                 type="button"
                 disabled={locked}
                 aria-pressed={!s.keep}
+                title={s.keep ? "Delete this part" : "Restore this part"}
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleKeep(s.index);
@@ -326,9 +327,9 @@ export function PartsList({
                   s.keep ? "border-line-strong text-muted hover:border-danger hover:text-danger" : "border-ok/50 text-ok hover:bg-ok/10",
                 )}
               >
-                {s.keep ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                {s.keep ? <Trash2 className="size-3.5" /> : <RotateCcw className="size-3.5" />}
                 {/* icon only on phones, so the part's times fit */}
-                <span className="sr-only sm:not-sr-only">{s.keep ? "Remove" : "Keep"}</span>
+                <span className="sr-only sm:not-sr-only">{s.keep ? "Delete" : "Restore"}</span>
               </button>
             </li>
           );
@@ -422,7 +423,7 @@ export function OutputOptions({
             ? `Fast copies the original video bit for bit, in seconds. A lossless cut can only land on a keyframe${keySpacing ? ` (about every ${keySpacing < 10 ? keySpacing.toFixed(1) : Math.round(keySpacing)} s in this video)` : ""}, so the cuts sit there.`
             : "Precise cuts on the exact frame and re-encodes each part at a quality that looks the same as the original."}{" "}
           {kept.length} part{kept.length === 1 ? "" : "s"} kept · {formatLength(keptLen)}
-          {removed ? ` · ${removed} removed (${formatLength(duration - keptLen)})` : ""}.
+          {removed ? ` · ${removed} deleted (${formatLength(duration - keptLen)})` : ""}.
         </span>
       </p>
     </div>

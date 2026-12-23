@@ -1,19 +1,23 @@
 "use client";
 
-/** The splitter's timeline: ruler, filmstrip, waveform with the pauses shaded, scene markers, the parts as
- * coloured blocks, draggable cuts that snap to pauses / scene changes / the playhead (or to keyframes in Fast
- * mode), click-or-drag to scrub, double-click to cut, Ctrl+wheel or the buttons to zoom. */
+/** The splitter's timeline, laid out like a video editor's: a ruler you scrub on, the video as clips (pictures with
+ * the sound under them) with a gap at every cut, the selected clip outlined, deleted clips greyed out. Drag a cut's
+ * edge to move it (it snaps to pauses and the playhead, or to keyframes in Fast mode), double-click to cut, zoom
+ * with the slider, + / - or Ctrl+wheel. */
 
 import clsx from "clsx";
-import { Minus, Plus, Scan } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Filmstrip } from "@/lib/split";
-import { type Cuts, type Pause, formatTime, nearestKeyframe, pauseMid, segments, snapTime, thumbIndex, tickStep } from "@/lib/splitCore";
+import { type Cuts, type Pause, type Segment, formatTime, nearestKeyframe, pauseMid, segments, snapTime, thumbIndex, tickStep } from "@/lib/splitCore";
 import { PART_COLORS } from "./colors";
 
-const RULER_H = 22;
-const STRIP_H = 56;
-const WAVE_H = 34;
+const RULER_H = 24;
+const TOP = RULER_H + 6;
+const STRIP_H = 60;
+const WAVE_H = 26;
+const BOTTOM = 8;
+const GAP = 1.5;
 const SNAP_PX = 10;
 const MAX_PX_PER_SEC = 240;
 const MAX_INNER_PX = 60_000;
@@ -23,14 +27,16 @@ export type TimelineProps = {
   cuts: Cuts;
   time: number;
   playing: boolean;
-  selected: number | null;
+  /** The clip Delete acts on (outlined). */
+  selected: number;
   filmstrip: Filmstrip | null;
   peaks: number[] | null;
   pauses: Pause[];
-  scenes: number[] | null;
   /** Fast mode: cuts can only sit on these. */
   keyframes: number[] | null;
   preparing: boolean;
+  /** Buttons shown left of the zoom control. */
+  controls: React.ReactNode;
   onSeek: (t: number) => void;
   onScrub: (active: boolean) => void;
   onMoveCut: (i: number, t: number, commit: boolean) => void;
@@ -39,7 +45,7 @@ export type TimelineProps = {
   onSelect: (part: number) => void;
 };
 
-type Snap = "pause" | "scene" | "playhead" | "keyframe" | null;
+type Snap = "pause" | "playhead" | "keyframe" | null;
 type Drag = { kind: "cut"; index: number; snapped: Snap; t: number } | { kind: "scrub" };
 
 export function Timeline(p: TimelineProps) {
@@ -68,7 +74,7 @@ export function Timeline(p: TimelineProps) {
   const z = Math.min(zoom, maxZoom);
   const innerW = viewW * z;
   const pxPerSec = innerW / Math.max(0.001, duration);
-  const pct = (t: number) => `${(Math.max(0, Math.min(duration, t)) / duration) * 100}%`;
+  const x = (t: number) => (Math.max(0, Math.min(duration, t)) / duration) * innerW;
 
   // Keep the point under the cursor (or the playhead) still while zooming.
   const zoomTo = useCallback(
@@ -76,7 +82,7 @@ export function Timeline(p: TimelineProps) {
       const el = scroller.current;
       if (!el || !viewW) return;
       const nz = Math.max(1, Math.min(maxZoom, next));
-      const ax = anchorX ?? (p.time / duration) * innerW - el.scrollLeft;
+      const ax = anchorX ?? Math.max(0, Math.min(el.clientWidth, (p.time / duration) * innerW - el.scrollLeft));
       const t = ((el.scrollLeft + ax) / innerW) * duration;
       pendingScroll.current = (t / duration) * viewW * nz - ax;
       setZoom(nz);
@@ -104,44 +110,55 @@ export function Timeline(p: TimelineProps) {
     return () => el.removeEventListener("wheel", onWheel);
   }, [z, zoomTo]);
 
-  // Follow the playhead while playing.
+  // + / - zoom around the playhead.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)))) return;
+      if (e.key === "+" || e.key === "=") zoomTo(z * 1.6);
+      else if (e.key === "-" || e.key === "_") zoomTo(z / 1.6);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [z, zoomTo]);
+
+  // Keep the playhead in view while playing or stepping.
   useEffect(() => {
     const el = scroller.current;
-    if (!el || !p.playing || drag || z <= 1) return;
-    const x = (p.time / duration) * innerW;
-    if (x < el.scrollLeft || x > el.scrollLeft + el.clientWidth - 24) el.scrollLeft = Math.max(0, x - el.clientWidth * 0.15);
-  }, [p.time, p.playing, drag, z, innerW, duration]);
+    if (!el || drag || z <= 1) return;
+    const px = x(p.time);
+    if (px < el.scrollLeft || px > el.scrollLeft + el.clientWidth - 24) el.scrollLeft = Math.max(0, px - el.clientWidth * 0.15);
+  }, [p.time, drag, z, innerW]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const timeAt = (clientX: number) => {
     const r = inner.current!.getBoundingClientRect();
     return Math.max(0, Math.min(duration, ((clientX - r.left) / r.width) * duration));
   };
+  const partIndexAt = (t: number) => {
+    let i = 0;
+    while (i < p.cuts.cuts.length && t >= p.cuts.cuts[i]) i++;
+    return i;
+  };
 
-  const snapTargets = useMemo(() => {
-    const out: { t: number; kind: "pause" | "scene" }[] = [];
-    for (const s of p.pauses) out.push({ t: pauseMid(s), kind: "pause" });
-    for (const s of p.scenes ?? []) out.push({ t: s, kind: "scene" });
-    return out;
-  }, [p.pauses, p.scenes]);
-
+  const pauseMids = useMemo(() => p.pauses.map(pauseMid), [p.pauses]);
   function snapCut(t: number, free: boolean): { t: number; snapped: Snap } {
     if (p.keyframes?.length) return { t: nearestKeyframe(t, p.keyframes, duration), snapped: "keyframe" };
     if (free) return { t, snapped: null };
     const tol = SNAP_PX / pxPerSec;
     if (Math.abs(p.time - t) <= tol) return { t: p.time, snapped: "playhead" };
-    const hit = snapTime(t, snapTargets.map((s) => s.t), tol);
-    if (hit == null) return { t, snapped: null };
-    return { t: hit, snapped: snapTargets.find((s) => s.t === hit)!.kind };
+    const hit = snapTime(t, pauseMids, tol);
+    return hit == null ? { t, snapped: null } : { t: hit, snapped: "pause" };
   }
 
-  /* ------------------------------------------------------------ pointer: scrub */
+  /* ------------------------------------------------------------ pointer: scrub (ruler) / select + scrub (clips) */
 
   function onTrackDown(e: React.PointerEvent) {
     if (e.button !== 0) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const t = timeAt(e.clientX);
+    const onRuler = e.clientY - inner.current!.getBoundingClientRect().top < RULER_H;
+    if (!onRuler) p.onSelect(partIndexAt(t));
     p.onSeek(t);
-    p.onSelect(partIndexAt(t));
     p.onScrub(true);
     setDrag({ kind: "scrub" });
   }
@@ -154,18 +171,14 @@ export function Timeline(p: TimelineProps) {
     if (drag?.kind === "scrub") p.onScrub(false);
     setDrag(null);
   }
-  const partIndexAt = (t: number) => {
-    let i = 0;
-    while (i < p.cuts.cuts.length && t >= p.cuts.cuts[i]) i++;
-    return i;
-  };
 
-  /* ------------------------------------------------------------ pointer: cuts */
+  /* ------------------------------------------------------------ pointer: cut edges */
 
   function onCutDown(e: React.PointerEvent, i: number) {
     if (e.button !== 0) return;
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setHover(null);
     setDrag({ kind: "cut", index: i, snapped: null, t: p.cuts.cuts[i] });
   }
   function onCutMove(e: React.PointerEvent, i: number) {
@@ -209,47 +222,41 @@ export function Timeline(p: TimelineProps) {
     for (let t = 0; t <= duration + 1e-6 && out.length < 2000; t += step) out.push(Math.round(t * 1000) / 1000);
     return out;
   }, [step, duration]);
-  const minor = step / (step >= 60 ? 6 : step >= 10 ? 5 : step >= 1 ? 5 : 2);
+  const minor = step / (step >= 1 ? 5 : 2);
 
   const segs = segments(p.cuts, duration);
-  const fs = p.filmstrip;
-  const tileW = fs ? (STRIP_H * fs.tile_w) / fs.tile_h : 0;
-  const tiles = fs && innerW > 0 ? Math.min(600, Math.ceil(innerW / tileW)) : 0;
-  const hasWave = !!p.peaks?.length;
-  const totalH = RULER_H + STRIP_H + (hasWave ? WAVE_H : 0);
+  const loud = !!p.peaks?.length && Math.max(...p.peaks) > 0.05;
+  const totalH = TOP + STRIP_H + (loud ? WAVE_H : 0) + BOTTOM;
   const draggingCut = drag?.kind === "cut" ? drag : null;
 
   return (
     <div className="select-none">
-      <div className="mb-2 flex items-center justify-end gap-1">
-        <span className="mr-auto hidden text-xs text-subtle sm:block">
-          {p.keyframes?.length ? "Fast mode: cuts click onto keyframes" : "Drag a cut to move it · Alt to move freely · double-click to cut"}
-        </span>
-        <ZoomButton label="Zoom out" onClick={() => zoomTo(z / 1.6)} disabled={z <= 1}>
-          <Minus className="size-3.5" />
-        </ZoomButton>
-        <input
-          type="range"
-          aria-label="Zoom"
-          min={0}
-          max={100}
-          value={maxZoom > 1 ? Math.round((Math.log(z) / Math.log(maxZoom)) * 100) : 0}
-          onChange={(e) => zoomTo(Math.exp((Number(e.target.value) / 100) * Math.log(maxZoom)))}
-          disabled={maxZoom <= 1}
-          className="h-1 w-20 accent-[var(--accent)] sm:w-28"
-        />
-        <ZoomButton label="Zoom in" onClick={() => zoomTo(z * 1.6)} disabled={z >= maxZoom}>
-          <Plus className="size-3.5" />
-        </ZoomButton>
-        <ZoomButton label="Fit the whole video" onClick={() => setZoom(1)} disabled={z <= 1}>
-          <Scan className="size-3.5" />
-        </ZoomButton>
+      {/* toolbar */}
+      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-2">
+        {p.controls}
+        <div className="ml-auto flex items-center gap-1">
+          <ZoomButton label="Zoom out (-)" onClick={() => zoomTo(z / 1.6)} disabled={z <= 1}>
+            <Minus className="size-3.5" />
+          </ZoomButton>
+          <input
+            type="range"
+            aria-label="Zoom"
+            min={0}
+            max={100}
+            value={maxZoom > 1 ? Math.round((Math.log(z) / Math.log(maxZoom)) * 100) : 0}
+            onChange={(e) => zoomTo(Math.exp((Number(e.target.value) / 100) * Math.log(maxZoom)))}
+            disabled={maxZoom <= 1}
+            className="h-1 w-16 accent-[var(--accent)] sm:w-24"
+          />
+          <ZoomButton label="Zoom in (+)" onClick={() => zoomTo(z * 1.6)} disabled={z >= maxZoom}>
+            <Plus className="size-3.5" />
+          </ZoomButton>
+        </div>
       </div>
 
       <div
         ref={scroller}
-        className="relative overflow-x-auto overflow-y-hidden rounded-xl border border-line bg-raised [scrollbar-width:thin]"
-        style={{ height: totalH + 10 }}
+        className={clsx("relative rounded-xl border border-line bg-raised [scrollbar-width:thin]", z > 1 ? "overflow-x-auto" : "overflow-hidden")}
       >
         <div
           ref={inner}
@@ -271,96 +278,46 @@ export function Timeline(p: TimelineProps) {
           onDoubleClick={(e) => p.onAddCut(timeAt(e.clientX))}
         >
           {/* ruler */}
-          <div className="absolute inset-x-0 top-0 border-b border-line" style={{ height: RULER_H }}>
+          <div className="absolute inset-x-0 top-0 cursor-ew-resize border-b border-line" style={{ height: RULER_H }}>
             {ticks.map((t) => (
-              <div key={t} className="absolute top-0 h-full" style={{ left: pct(t) }}>
-                <div className="h-2 w-px bg-line-strong" />
-                <span className="absolute left-1 top-[5px] whitespace-nowrap font-mono text-[10px] leading-none text-subtle">
-                  {formatTime(t, 1).replace(/\.0$/, "")}
-                </span>
+              <div key={t} className="absolute bottom-0 h-full" style={{ left: x(t) }}>
+                <div className="absolute bottom-0 h-2 w-px bg-line-strong" />
+                <span className="absolute left-1 top-1 whitespace-nowrap font-mono text-[10px] leading-none text-subtle">{formatTime(t, 1).replace(/\.0$/, "")}</span>
               </div>
             ))}
-            {pxPerSec * minor >= 6 &&
+            {pxPerSec * minor >= 8 &&
               ticks.flatMap((t) =>
                 Array.from({ length: Math.round(step / minor) - 1 }, (_, k) => t + (k + 1) * minor)
                   .filter((m) => m < duration)
-                  .map((m) => <div key={`m${m}`} className="absolute top-0 h-1 w-px bg-line-strong/70" style={{ left: pct(m) }} />),
+                  .map((m) => <div key={`m${m}`} className="absolute bottom-0 h-1 w-px bg-line-strong/70" style={{ left: x(m) }} />),
               )}
           </div>
 
-          {/* filmstrip */}
-          <div className="absolute inset-x-0 overflow-hidden bg-black/80" style={{ top: RULER_H, height: STRIP_H }}>
-            {fs
-              ? Array.from({ length: tiles }, (_, k) => {
-                  const t = ((k + 0.5) * tileW * duration) / innerW;
-                  const idx = thumbIndex(t, fs.interval, fs.count);
-                  const col = idx % fs.cols;
-                  const row = Math.floor(idx / fs.cols);
-                  return (
-                    <div
-                      key={k}
-                      className="absolute top-0 h-full"
-                      style={{
-                        left: k * tileW,
-                        width: tileW,
-                        backgroundImage: `url(${fs.url})`,
-                        backgroundSize: `${fs.cols * tileW}px ${fs.rows * STRIP_H}px`,
-                        backgroundPosition: `-${col * tileW}px -${row * STRIP_H}px`,
-                      }}
-                    />
-                  );
-                })
-              : p.preparing && <div className="shimmer absolute inset-0 opacity-40" />}
-            {(p.scenes ?? []).map((s) => (
-              <span key={s} title={`Scene change ${formatTime(s)}`} className="absolute top-0 -ml-[5px] size-0 border-x-[5px] border-t-[7px] border-x-transparent border-t-amber-300" style={{ left: pct(s) }} />
+          {/* clips */}
+          {innerW > 0 &&
+            segs.map((s) => (
+              <Clip
+                key={`${s.index}-${s.start}`}
+                seg={s}
+                left={x(s.start)}
+                right={x(s.end)}
+                selected={p.selected === s.index}
+                filmstrip={p.filmstrip}
+                peaks={loud ? p.peaks : null}
+                duration={duration}
+                innerW={innerW}
+                preparing={p.preparing}
+              />
             ))}
-          </div>
 
-          {/* waveform + pauses */}
-          {hasWave && (
-            <div className="absolute inset-x-0 border-t border-line bg-elev" style={{ top: RULER_H + STRIP_H, height: WAVE_H }}>
-              {p.pauses.length < 3000 &&
-                p.pauses.map(([a, b]) => (
-                  <div key={a} className="absolute inset-y-0 bg-sky-500/10 dark:bg-sky-400/10" style={{ left: pct(a), width: `${((b - a) / duration) * 100}%` }} />
-                ))}
-              <Waveform peaks={p.peaks!} />
-            </div>
-          )}
-
-          {/* parts */}
-          {segs.map((s) => {
-            const c = PART_COLORS[s.index % PART_COLORS.length];
-            return (
-              <div
-                key={s.index}
-                className={clsx(
-                  "pointer-events-none absolute border-x border-black/20",
-                  s.keep ? c.fill : "split-removed",
-                  p.selected === s.index && "z-[1] ring-2 ring-inset ring-fg",
-                )}
-                style={{ left: pct(s.start), width: `${((s.end - s.start) / duration) * 100}%`, top: RULER_H, bottom: 0 }}
-              >
-                <div className={clsx("absolute inset-x-0 top-0 h-1", s.keep ? c.bar : "bg-transparent")} />
-                <span
-                  className={clsx(
-                    "absolute left-1 top-1.5 max-w-[calc(100%-0.5rem)] truncate rounded px-1 text-[10px] font-semibold leading-4",
-                    s.keep ? `${c.chip} text-white` : "bg-black/70 text-white/80",
-                  )}
-                >
-                  {s.keep ? (s.name || s.index + 1) : "Removed"}
-                </span>
-              </div>
-            );
-          })}
-
-          {/* hover ghost */}
+          {/* hover: where a double-click would cut */}
           {hover != null && !drag && (
-            <div className="pointer-events-none absolute top-0 z-[2] w-px bg-fg/40" style={{ left: pct(hover), height: totalH }}>
-              <span className="absolute -top-0.5 left-1 whitespace-nowrap rounded bg-fg px-1 font-mono text-[10px] text-bg">{formatTime(hover, 2)}</span>
+            <div className="pointer-events-none absolute top-0 z-[2] w-px bg-fg/50" style={{ left: x(hover), height: totalH }}>
+              <span className="absolute left-1 top-1 whitespace-nowrap rounded bg-fg px-1 font-mono text-[10px] leading-4 text-bg">{formatTime(hover, 2)}</span>
             </div>
           )}
 
-          {/* cuts */}
+          {/* cut edges */}
           {p.cuts.cuts.map((t, i) => {
             const active = draggingCut?.index === i;
             return (
@@ -373,10 +330,10 @@ export function Timeline(p: TimelineProps) {
                 aria-valuemax={Math.round(duration * 10) / 10}
                 aria-valuenow={Math.round(t * 100) / 100}
                 aria-valuetext={formatTime(t, 2)}
-                title="Drag to move · double-click or Delete to remove"
+                title="Drag to move this cut · double-click to remove it"
                 data-testid="cut"
-                className="group absolute top-0 z-[3] -ml-3 flex w-6 cursor-ew-resize touch-none justify-center outline-none"
-                style={{ left: pct(t), height: totalH }}
+                className="group absolute z-[3] -ml-2.5 flex w-5 cursor-ew-resize touch-none justify-center outline-none"
+                style={{ left: x(t), top: TOP - 3, height: totalH - TOP - BOTTOM + 6 }}
                 onPointerDown={(e) => onCutDown(e, i)}
                 onPointerMove={(e) => onCutMove(e, i)}
                 onPointerUp={(e) => onCutUp(e, i)}
@@ -387,17 +344,14 @@ export function Timeline(p: TimelineProps) {
                 }}
                 onKeyDown={(e) => onCutKey(e, i)}
               >
-                <div className={clsx("h-full w-0.5 shadow-[0_0_0_1px_rgba(0,0,0,0.35)] transition-colors", active ? "bg-accent" : "bg-white group-hover:bg-accent group-focus-visible:bg-accent")} />
                 <div
                   className={clsx(
-                    "absolute top-0 grid h-[18px] w-4 place-items-center rounded-[5px] border shadow-sm transition-colors",
-                    active ? "border-accent bg-accent" : "border-line-strong bg-elev group-hover:border-accent group-focus-visible:border-accent group-focus-visible:ring-2 group-focus-visible:ring-accent/40",
+                    "h-full w-1 rounded-full transition-colors",
+                    active ? "bg-accent" : "bg-transparent group-hover:bg-white group-hover:shadow-[0_0_0_1px_rgba(0,0,0,0.4)] group-focus-visible:bg-accent",
                   )}
-                >
-                  <span className={clsx("h-2 w-0.5 rounded-full", active ? "bg-white" : "bg-subtle")} />
-                </div>
+                />
                 {active && (
-                  <span className="absolute -top-0.5 left-3 z-[4] whitespace-nowrap rounded bg-accent px-1.5 py-px font-mono text-[10px] font-medium text-white shadow">
+                  <span className="absolute -top-6 left-1/2 z-[4] -translate-x-1/2 whitespace-nowrap rounded bg-accent px-1.5 py-px font-mono text-[10px] font-medium text-white shadow">
                     {formatTime(draggingCut.t, 2)}
                     {draggingCut.snapped ? ` · ${draggingCut.snapped}` : ""}
                   </span>
@@ -407,11 +361,114 @@ export function Timeline(p: TimelineProps) {
           })}
 
           {/* playhead */}
-          <div className="pointer-events-none absolute top-0 z-[2] w-0.5 -translate-x-1/2 bg-accent" style={{ left: pct(p.time), height: totalH }}>
-            <span className="absolute -left-[5px] top-0 size-0 border-x-[6px] border-t-[8px] border-x-transparent border-t-accent" />
+          <div className="pointer-events-none absolute top-0 z-[5] w-0.5 -translate-x-1/2 bg-accent" style={{ left: x(p.time), height: totalH }}>
+            <span className="absolute -left-[5px] top-0 h-3.5 w-3 rounded-b-[4px] rounded-t-sm bg-accent shadow" />
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** One clip: its pictures (from the filmstrip sprite) and its sound, with a gap at each end. */
+function Clip(props: {
+  seg: Segment;
+  left: number;
+  right: number;
+  selected: boolean;
+  filmstrip: Filmstrip | null;
+  peaks: number[] | null;
+  duration: number;
+  innerW: number;
+  preparing: boolean;
+}) {
+  const { seg: s, left, right, selected, filmstrip: fs, peaks, duration, innerW } = props;
+  const w = Math.max(2, right - left - 2 * GAP);
+  const c = PART_COLORS[s.index % PART_COLORS.length];
+  const tileW = fs ? (STRIP_H * fs.tile_w) / fs.tile_h : 0;
+
+  // Only the tiles under this clip, placed on the timeline's grid so pictures don't jump when a cut moves.
+  const tiles = useMemo(() => {
+    if (!fs || !tileW) return [];
+    const first = Math.floor(left / tileW);
+    const last = Math.min(Math.ceil(right / tileW), first + 400);
+    const out: { k: number; col: number; row: number }[] = [];
+    for (let k = first; k < last; k++) {
+      const idx = thumbIndex(((k + 0.5) * tileW * duration) / innerW, fs.interval, fs.count);
+      out.push({ k, col: idx % fs.cols, row: Math.floor(idx / fs.cols) });
+    }
+    return out;
+  }, [fs, tileW, left, right, duration, innerW]);
+
+  const wave = useMemo(() => {
+    if (!peaks?.length) return null;
+    const n = peaks.length;
+    const a = Math.max(0, Math.floor((s.start / duration) * n));
+    const b = Math.min(n, Math.max(a + 2, Math.ceil((s.end / duration) * n)));
+    const slice = peaks.slice(a, b);
+    const top = slice.map((h, i) => `${i},${(100 - Math.max(3, h * 92)).toFixed(1)}`);
+    return { d: `M0,100 L${top.join(" L")} L${slice.length - 1},100 Z`, n: slice.length };
+  }, [peaks, s.start, s.end, duration]);
+
+  return (
+    <div
+      data-testid="clip"
+      data-deleted={!s.keep || undefined}
+      aria-selected={selected}
+      className={clsx(
+        "pointer-events-none absolute overflow-hidden rounded-md bg-neutral-800",
+        selected ? "z-[1] ring-2 ring-accent" : "ring-1 ring-black/15 dark:ring-white/10",
+      )}
+      style={{ left: left + GAP, width: w, top: TOP, height: STRIP_H + (peaks ? WAVE_H : 0) }}
+    >
+      {/* pictures */}
+      <div className={clsx("absolute inset-x-0 top-0", !s.keep && "opacity-35 grayscale")} style={{ height: STRIP_H }}>
+        {fs
+          ? tiles.map(({ k, col, row }) => (
+              <div
+                key={k}
+                className="absolute top-0 h-full"
+                style={{
+                  left: k * tileW - left - GAP,
+                  width: tileW,
+                  backgroundImage: `url(${fs.url})`,
+                  backgroundSize: `${fs.cols * tileW}px ${fs.rows * STRIP_H}px`,
+                  backgroundPosition: `-${col * tileW}px -${row * STRIP_H}px`,
+                }}
+              />
+            ))
+          : props.preparing && <div className="shimmer absolute inset-0 opacity-30" />}
+      </div>
+      {/* sound */}
+      {wave && (
+        <div className={clsx("absolute inset-x-0 bottom-0 border-t border-black/20 bg-teal-950/80", !s.keep && "opacity-40")} style={{ height: WAVE_H }}>
+          <svg viewBox={`0 0 ${Math.max(1, wave.n - 1)} 100`} preserveAspectRatio="none" className="absolute inset-0 size-full text-teal-300/80" aria-hidden>
+            <path d={wave.d} fill="currentColor" />
+          </svg>
+        </div>
+      )}
+      {/* part colour + label */}
+      {s.keep && <div className={clsx("absolute inset-x-0 top-0 h-[3px]", c.bar)} />}
+      {w > 26 && (
+        <span
+          className={clsx(
+            "absolute left-1 top-1.5 max-w-[calc(100%-0.5rem)] truncate rounded px-1 text-[10px] font-semibold leading-4 text-white",
+            selected ? "bg-accent" : "bg-black/65",
+          )}
+        >
+          {s.index + 1}
+          {s.name && w > 80 ? ` · ${s.name}` : ""}
+        </span>
+      )}
+      {!s.keep && (
+        <div className="split-removed absolute inset-0 grid place-items-center">
+          {w > 70 && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-medium text-white">
+              <Trash2 className="size-3" /> Deleted
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -428,20 +485,5 @@ function ZoomButton({ label, onClick, disabled, children }: { label: string; onC
     >
       {children}
     </button>
-  );
-}
-
-/** A mirrored waveform as one SVG path: stretches to any zoom without redrawing. */
-function Waveform({ peaks }: { peaks: number[] }) {
-  const d = useMemo(() => {
-    const n = peaks.length;
-    const top = peaks.map((h, i) => `${i},${(50 - Math.max(1.5, h * 46)).toFixed(1)}`);
-    const bottom = peaks.map((h, i) => `${n - 1 - i},${(50 + Math.max(1.5, peaks[n - 1 - i] * 46)).toFixed(1)}`);
-    return `M0,50 L${top.join(" L")} L${n - 1},50 L${bottom.join(" L")} Z`;
-  }, [peaks]);
-  return (
-    <svg viewBox={`0 0 ${Math.max(1, peaks.length - 1)} 100`} preserveAspectRatio="none" className="absolute inset-0 size-full text-fg/35" aria-hidden>
-      <path d={d} fill="currentColor" />
-    </svg>
   );
 }

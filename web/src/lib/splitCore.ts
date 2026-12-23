@@ -75,6 +75,17 @@ export function setPart(c: Cuts, i: number, patch: Partial<PartMeta>): Cuts {
   return { ...c, parts: c.parts.map((p, k) => (k === i ? { ...p, ...patch } : p)) };
 }
 
+/** Q / W: cut at `t` and delete the piece of that part before (or after) it, in one step. When `t` sits on a cut
+ * already, the whole part on that side is deleted. Returns the edit and the deleted part, or null if there's
+ * nothing on that side (`t` at the very start / end). */
+export function deleteSide(c: Cuts, t: number, side: "before" | "after", duration: number, minPart = MIN_PART): { cuts: Cuts; part: number } | null {
+  const probe = side === "before" ? t - minPart / 2 : t + minPart / 2;
+  if (probe <= 0 || probe >= duration) return null;
+  const cut = addCut(c, t, duration, minPart) ?? c;
+  const part = partAt(cut, probe);
+  return { cuts: setPart(cut, part, { keep: false }), part };
+}
+
 /** A fresh model from cut times (auto split): sorted, deduplicated, too-close ones dropped, every part kept. */
 export function fromCuts(times: number[], duration: number, minPart = MIN_PART): Cuts {
   const cuts: number[] = [];
@@ -86,7 +97,7 @@ export function fromCuts(times: number[], duration: number, minPart = MIN_PART):
   return { cuts, parts: Array.from({ length: cuts.length + 1 }, () => ({ name: "", keep: true })) };
 }
 
-/** Keep only [start, end]: the two outer parts are marked removed (trim). */
+/** Keep only [start, end]: the two outer parts are marked deleted (trim). */
 export function setPartEdge(c: Cuts, i: number, edge: "start" | "end", t: number, duration: number, minPart = MIN_PART): Cuts {
   const segs = segments(c, duration);
   const s = segs[i];
@@ -391,7 +402,7 @@ export type SplitOutput = "separate" | "join";
 /** The main button's words. */
 export function actionLabel(c: Cuts, duration: number, output: SplitOutput): string {
   const kept = keptSegments(c, duration);
-  if (!kept.length) return "Keep at least one part";
+  if (!kept.length) return "Restore at least one part";
   if (output === "join") return kept.length === 1 ? `Export the video (${formatLength(kept[0].end - kept[0].start)})` : `Join ${kept.length} parts into one video`;
   return kept.length === 1 ? "Export 1 video" : `Split into ${kept.length} videos`;
 }
@@ -399,7 +410,7 @@ export function actionLabel(c: Cuts, duration: number, output: SplitOutput): str
 /** A reason the split can't start yet, or null. */
 export function blockReason(c: Cuts, duration: number, o: { output: SplitOutput; mode: SplitMode; maxParts: number; preciseMaxSec: number }): string | null {
   const kept = keptSegments(c, duration);
-  if (!kept.length) return "Every part is removed. Keep at least one.";
+  if (!kept.length) return "Every part is deleted. Restore at least one.";
   if (o.output === "separate" && kept.length > o.maxParts) return `That's ${kept.length} parts. Please make up to ${o.maxParts} at a time.`;
   if (o.mode === "precise" && keptDuration(c, duration) > o.preciseMaxSec + 1)
     return `Precise cuts can make up to ${formatLength(o.preciseMaxSec)} of video at a time. Choose Fast, or keep fewer parts.`;

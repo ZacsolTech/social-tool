@@ -112,10 +112,10 @@ def test_equal_parts_edit_and_split(browser, shots):  # noqa: F811
     assert after[0] > before[0] + 0.3, (before, after)
     assert after[1] == before[1]
 
-    # Name the first part, remove the second.
+    # Name the first part, delete the second from the list.
     page.get_by_label("Name of part 1").fill("Intro / hello")
     page.get_by_label("Name of part 1").press("Tab")
-    page.get_by_test_id("part-row").nth(1).get_by_role("button", name="Remove").click()
+    page.get_by_test_id("part-row").nth(1).get_by_role("button", name="Delete").click()
     page.get_by_test_id("split-button").filter(has_text="Split into 2 videos").wait_for()
     _snap(page, "split-3-edited")
 
@@ -161,11 +161,25 @@ def test_cutter_fast_join(browser, shots, tmp_path):  # noqa: F811
     cuts = _cuts(page)
     assert all(abs(c / 2 - round(c / 2)) < 0.02 for c in cuts), cuts
 
-    # Remove the middle with the keyboard: go to it and press Delete.
-    page.keyboard.press("Home")
-    page.keyboard.press("ArrowDown")
+    # Like in an editor: the second split selected the piece it ended, so Delete deletes the middle straight away.
     page.keyboard.press("Delete")
-    page.get_by_test_id("current-part").get_by_text("Removed").wait_for()
+    page.wait_for_function("() => document.querySelectorAll('[data-testid=clip]')[1]?.dataset.deleted === 'true'")
+    assert page.get_by_test_id("status").get_by_text("deleted").is_visible()
+    assert page.get_by_role("button", name="Restore Del").is_visible()
+
+    # Q / W delete what's before / after the playhead in its clip, in one step each; undo takes them back.
+    _seek(page, 0.1)
+    page.keyboard.press("w")
+    page.wait_for_function("() => document.querySelectorAll('[data-testid=cut]').length === 3")
+    assert page.locator("[data-testid=clip][data-deleted]").count() == 2
+    page.keyboard.press("Control+z")
+    page.wait_for_function("() => document.querySelectorAll('[data-testid=cut]').length === 2")
+    _seek(page, 0.9)
+    page.keyboard.press("q")
+    page.wait_for_function("() => document.querySelectorAll('[data-testid=cut]').length === 3")
+    page.keyboard.press("Control+z")
+    page.wait_for_function("() => document.querySelectorAll('[data-testid=cut]').length === 2")
+    assert _cuts(page) == cuts
     label = page.get_by_test_id("split-button").inner_text()
     assert "Join 2 parts into one video" in label, label
     _snap(page, "split-5-cutter")
